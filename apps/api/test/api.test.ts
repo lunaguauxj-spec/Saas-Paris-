@@ -1,29 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it, beforeAll, afterAll } from 'vitest';
-import type { AddressInfo } from 'node:net';
-import type { Server } from 'node:http';
-import { generateFootballLeague, SYNTHETIC_SOURCE, type EventFixture, type TeamMatchRecord } from '@sportiq/engine';
+import { generateFootballLeague, SYNTHETIC_SOURCE, type TeamMatchRecord } from '@sportiq/engine';
 import { openDb } from '../src/db.ts';
 import { Repository } from '../src/repository.ts';
 import { SportIQService } from '../src/service.ts';
-import { createApp } from '../src/http/server.ts';
 import { ingest } from '../src/ingest/service.ts';
+import { startEnv, Client, TEST_SOURCE, type TestEnv } from './helpers.ts';
 import { parseFootballData } from '../src/ingest/footballData.ts';
 import { parseSackmann } from '../src/ingest/sackmann.ts';
 import { parseCsv } from '../src/ingest/csv.ts';
 import { allowedPercentages, checkGrounding } from '../src/ai/grounding.ts';
 import { deterministicAnswer } from '../src/ai/fallback.ts';
 
-/**
- * Données "réelles" de test : le registre refuse les données synthétiques, on ré-étiquette donc
- * une ligue simulée sous une source de test non synthétique UNIQUEMENT dans ce test d'intégration
- * pour vérifier le cycle complet (prévision pré-match → résultat → calibration).
- */
-const TEST_SOURCE = { id: 'integration-test', name: 'Source de test d’intégration', reliability: 0.8, kind: 'manual' as const };
-
-function relabel<T extends { sourceId: string }>(xs: T[]): T[] {
-  return xs.map((x) => ({ ...x, sourceId: TEST_SOURCE.id }));
-}
 
 describe('registre immuable', () => {
   it('interdit modification et suppression, refuse les prévisions tardives', () => {
@@ -91,77 +79,65 @@ describe('contrôle d’ancrage de SportIQ AI', () => {
 });
 
 describe('cycle complet : analyse → registre → résultat → calibration', () => {
-  let server: Server;
-  let base: string;
-  const db = openDb(':memory:');
-  const repo = new Repository(db);
-  let now = '2025-01-01T00:00:00.000Z';
-  const svc = new SportIQService(repo, { now: () => now });
-  const league = generateFootballLeague({ seed: 12, nTeams: 12, seasons: 2 });
-  const fixtures: EventFixture[] = relabel(league.fixtures);
-
+  let env: TestEnv;
+  const c = () => new Client(env.base);
+  let pro: Client;
   beforeAll(async () => {
-    now = new Date(Date.parse(fixtures[0].startTime) - 3 * 3_600_000).toISOString();
-    ingest(repo, {
-      source: TEST_SOURCE,
-      participants: league.teams.map((t) => ({ id: t.id, name: t.name, sport: 'football' as const })),
-      players: league.players,
-      teamMatches: relabel(league.matches),
-      playerGames: relabel(league.playerGames),
-      events: fixtures,
-    });
-    server = createApp(svc, { adminToken: 'secret' });
-    await new Promise<void>((ok) => server.listen(0, ok));
-    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    env = await startEnv({ startOffsetHours: 3 });
+    pro = c();
+    const me = await pro.signup('pro@example.test');
+    env.ctx.access.grant(me.user.id, 'pro', 'test', 'test');
   });
-  afterAll(() => server.close());
+  afterAll(() => env.close());
 
-  it('GET /api/events et /analysis enregistrent un instantané pré-match', async () => {
-    const evs = (await (await fetch(`${base}/api/events?sport=football`)).json()) as any;
-    expect(evs.length).toBe(fixtures.length);
-    const a = (await (await fetch(`${base}/api/events/${encodeURIComponent(fixtures[0].id)}/analysis`)).json()) as any;
-    expect(a.status).toBe('ok');
-    expect(a.ledger.recorded).toBeGreaterThan(50);
-    const again = (await (await fetch(`${base}/api/events/${encodeURIComponent(fixtures[0].id)}/analysis?refresh=1`)).json()) as any;
-    expect(again.ledger.recorded).toBe(0); // entrées identiques → pas de doublon
-    expect(repo.verifyLedger().ok).toBe(true);
+  it('analyse : instantané pré-match enregistré, pas de doublon', async () => {
+    const evs = (await pro.get('/api/events')).body;
+    expect(evs.length).toBe(env.fixtures.length);
+    const a = await pro.post(`/api/events/${encodeURIComponent(env.fixtures[0].id)}/analysis`);
+    expect(a.status).toBe(200);
+    expect(a.body.analysis.status).toBe('ok');
+    expect(a.body.ledger.recorded).toBeGreaterThan(50);
+    const again = await pro.post(`/api/events/${encodeURIComponent(env.fixtures[0].id)}/analysis`, { refresh: true });
+    expect(again.body.ledger.recorded).toBe(0);
+    expect(env.ctx.repo.verifyLedger().ok).toBe(true);
   });
 
-  it('scénario personnalisé et explication', async () => {
-    const id = encodeURIComponent(fixtures[0].id);
-    const r = (await (await fetch(`${base}/api/events/${id}/scenarios`, { method: 'POST', body: JSON.stringify({ specs: [{ market: 'total_goals', selection: 'over', line: 3.5 }] }) })).json()) as any;
-    expect(r[0].status).toBe('available');
-    const ex = (await (await fetch(`${base}/api/events/${id}/explain`, { method: 'POST', body: JSON.stringify({ spec: { market: 'match_result', selection: 'home' } }) })).json()) as any;
-    expect(ex.summary).toContain('%');
-    const odds = (await (await fetch(`${base}/api/events/${id}/odds`)).json()) as any;
-    expect(odds.available).toBe(false);
+  it('scénario personnalisé, explication, cotes absentes', async () => {
+    const id = encodeURIComponent(env.fixtures[0].id);
+    const r = await pro.post(`/api/events/${id}/scenarios`, { specs: [{ market: 'total_goals', selection: 'over', line: 3.5 }] });
+    expect(r.body[0].status).toBe('available');
+    const ex = await pro.post(`/api/events/${id}/explain`, { spec: { market: 'match_result', selection: 'home' } });
+    expect(ex.body.summary).toContain('%');
+    const odds = await pro.get(`/api/events/${id}/odds`);
+    expect(odds.body.available).toBe(false);
   });
 
   it('routes d’import protégées', async () => {
-    const r = await fetch(`${base}/api/admin/import/json`, { method: 'POST', body: '{}' });
+    const r = await fetch(`${env.base}/api/admin/import/json`, { method: 'POST', body: '{}' });
     expect(r.status).toBe(401);
   });
 
-  it('après le résultat : calibration pré-match calculée, prévision inchangée', async () => {
-    const ev = fixtures[0];
-    const before = repo.latestPredictions({ eventId: ev.id });
+  it('après le résultat : calibration calculée, prévision inchangée', async () => {
+    const ev = env.fixtures[0];
+    const before = env.ctx.repo.latestPredictions({ eventId: ev.id });
     const match: TeamMatchRecord = { id: 'res:1', sport: 'football', competition: ev.competition, date: ev.startTime, homeId: ev.home.id, awayId: ev.away.id, homeScore: 2, awayScore: 1, homeScoreHT: 1, awayScoreHT: 0, sourceId: TEST_SOURCE.id };
-    now = new Date(Date.parse(ev.startTime) + 3 * 3_600_000).toISOString();
-    const rep = ingest(repo, { source: TEST_SOURCE, teamMatches: [match] });
+    env.clock.t = Date.parse(ev.startTime) + 3 * 3_600_000;
+    const rep = ingest(env.ctx.repo, { source: TEST_SOURCE, teamMatches: [match] });
     expect(rep.resultsLinked).toBe(1);
-    const cal = (await (await fetch(`${base}/api/calibration`)).json()) as any;
-    expect(cal.overall.n).toBeGreaterThan(30);
-    const after = repo.latestPredictions({ eventId: ev.id });
+    const cal = await pro.get('/api/calibration');
+    expect(cal.body.overall.n).toBeGreaterThan(30);
+    const after = env.ctx.repo.latestPredictions({ eventId: ev.id });
     expect(after.map((p) => p.probability)).toEqual(before.map((p) => p.probability));
-    // une analyse après le coup d'envoi n'est jamais enregistrée comme pré-match
-    const late = svc.analyze(ev.id, { refresh: true })!;
+    const late = env.ctx.svc.analyze(ev.id, { refresh: true })!;
     expect(late.recorded.recorded).toBe(0);
   });
 
   it('mode déterministe de SportIQ AI : chiffres issus du moteur', () => {
-    const d = deterministicAnswer(svc, 'Pourquoi cette probabilité ?', fixtures[1].id);
+    const user = env.ctx.auth.userByEmail('pro@example.test')!;
+    const gw = env.ctx.gateway(user);
+    const d = deterministicAnswer(gw, 'Pourquoi cette probabilité ?', env.fixtures[1].id);
     expect(d.answer).toContain('Facteurs favorables');
-    const g = deterministicAnswer(svc, 'Quelle est la probabilité de plus de 2,5 buts ?', fixtures[1].id);
+    const g = deterministicAnswer(gw, 'Quelle est la probabilité de plus de 2,5 buts ?', env.fixtures[1].id);
     expect(g.answer).toMatch(/Plus de 2,5 buts/);
   });
 });

@@ -221,6 +221,193 @@ CREATE TABLE IF NOT EXISTS chat_logs (
   grounded INTEGER NOT NULL,
   created_at TEXT NOT NULL
 );
+
+/* ------------------------------ comptes, abonnements, quotas ------------------------------ */
+
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  stripe_customer_id TEXT UNIQUE,
+  prefs TEXT NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  last_seen_at TEXT NOT NULL,
+  user_agent TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT NOT NULL,
+  success INTEGER NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_login_key ON login_attempts(key, created_at);
+
+-- Abonnements Stripe (synchronisés par webhooks : le frontend ne peut jamais les modifier)
+CREATE TABLE IF NOT EXISTS subscriptions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  plan TEXT NOT NULL CHECK (plan IN ('starter', 'pro')),
+  status TEXT NOT NULL,
+  price_id TEXT NOT NULL,
+  current_period_end TEXT,
+  cancel_at_period_end INTEGER NOT NULL DEFAULT 0,
+  canceled_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_subs_user ON subscriptions(user_id);
+
+-- Achats Lifetime (paiement unique)
+CREATE TABLE IF NOT EXISTS lifetime_purchases (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  checkout_session_id TEXT UNIQUE,
+  payment_intent_id TEXT,
+  amount INTEGER NOT NULL,
+  currency TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('paid', 'refunded')),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_lifetime_user ON lifetime_purchases(user_id);
+
+-- Attributions manuelles par l'opérateur (CLI serveur uniquement), tracées
+CREATE TABLE IF NOT EXISTS plan_grants (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  plan TEXT NOT NULL CHECK (plan IN ('starter', 'pro', 'lifetime')),
+  reason TEXT NOT NULL,
+  granted_by TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  expires_at TEXT,
+  revoked_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  kind TEXT NOT NULL,
+  description TEXT NOT NULL,
+  amount INTEGER NOT NULL,
+  currency TEXT NOT NULL,
+  status TEXT NOT NULL,
+  invoice_url TEXT,
+  invoice_pdf TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_payments_user ON payments(user_id, created_at);
+
+-- Idempotence des webhooks Stripe
+CREATE TABLE IF NOT EXISTS stripe_events (
+  id TEXT PRIMARY KEY,
+  type TEXT NOT NULL,
+  received_at TEXT NOT NULL,
+  processed INTEGER NOT NULL,
+  error TEXT
+);
+
+-- Journal des consommations (quotas). Les crédits « consumed » sont la seule base de calcul.
+CREATE TABLE IF NOT EXISTS usage_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  kind TEXT NOT NULL CHECK (kind IN ('analysis', 'ai_message')),
+  ref TEXT NOT NULL,
+  day_key TEXT NOT NULL,
+  month_key TEXT NOT NULL,
+  outcome TEXT NOT NULL CHECK (outcome IN ('consumed', 'free_repeat', 'denied_quota', 'denied_plan', 'not_charged_failure', 'not_charged_no_result')),
+  plan TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  detail TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_usage_user_day ON usage_events(user_id, kind, day_key, outcome);
+CREATE INDEX IF NOT EXISTS idx_usage_user_month ON usage_events(user_id, kind, month_key, outcome);
+-- Une analyse donnée ne consomme qu'un crédit par jour (actualiser ou rouvrir ne recompte pas)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_usage_analysis ON usage_events(user_id, ref, day_key) WHERE kind = 'analysis' AND outcome = 'consumed';
+
+CREATE TRIGGER IF NOT EXISTS usage_no_update BEFORE UPDATE ON usage_events
+BEGIN SELECT RAISE(ABORT, 'Journal de consommation en ajout seul.'); END;
+CREATE TRIGGER IF NOT EXISTS usage_no_delete BEFORE DELETE ON usage_events
+BEGIN SELECT RAISE(ABORT, 'Journal de consommation en ajout seul.'); END;
+
+CREATE TABLE IF NOT EXISTS favorites (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('event', 'team', 'player', 'sport')),
+  ref TEXT NOT NULL,
+  label TEXT NOT NULL,
+  sport TEXT,
+  created_at TEXT NOT NULL,
+  UNIQUE (user_id, kind, ref)
+);
+
+CREATE TABLE IF NOT EXISTS user_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  event_id TEXT NOT NULL,
+  day_key TEXT NOT NULL,
+  viewed_at TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  UNIQUE (user_id, event_id, day_key)
+);
+CREATE INDEX IF NOT EXISTS idx_history_user ON user_history(user_id, viewed_at);
+
+CREATE TABLE IF NOT EXISTS conversations (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  event_id TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_conv_user ON conversations(user_id, updated_at);
+
+CREATE TABLE IF NOT EXISTS conversation_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+  content TEXT NOT NULL,
+  meta TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_convmsg ON conversation_messages(conversation_id, id);
+
+CREATE TABLE IF NOT EXISTS alerts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('probability_threshold', 'favorite_team_match')),
+  event_id TEXT,
+  team_id TEXT,
+  spec_json TEXT,
+  label TEXT NOT NULL,
+  threshold REAL,
+  direction TEXT CHECK (direction IN ('above', 'below')),
+  active INTEGER NOT NULL DEFAULT 1,
+  last_value REAL,
+  last_triggered_at TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_alerts_user ON alerts(user_id);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  link TEXT,
+  created_at TEXT NOT NULL,
+  read_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, created_at);
 `;
 
 export type Db = DatabaseSync;

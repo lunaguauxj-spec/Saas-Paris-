@@ -3,17 +3,44 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { ENGINE_NAME, ENGINE_VERSION, SPORTS, type ScenarioSpec } from '@sportiq/engine';
-import type { SportIQService } from '../service.ts';
-import { aiAvailable, AI_MODEL, chat, type ChatMessage } from '../ai/chat.ts';
+import type { AppContext } from '../context.ts';
+import { AuthError, SESSION_DAYS, type User } from '../accounts/auth.ts';
+import { QuotaError } from '../accounts/access.ts';
+import { BillingError } from '../billing/stripe.ts';
+import { publicPlans } from '../billing/plans.ts';
+import { aiAvailable, AI_MODEL, chat } from '../ai/chat.ts';
 import { parseFootballData } from '../ingest/footballData.ts';
 import { parseSackmann } from '../ingest/sackmann.ts';
 import { ingest } from '../ingest/service.ts';
 import type { IngestPayload } from '../ingest/types.ts';
 
-type Handler = (ctx: { req: IncomingMessage; params: Record<string, string>; query: URLSearchParams; body: () => Promise<string> }) => Promise<unknown> | unknown;
+/**
+ * Serveur HTTP SportIQ.
+ * Sécurité : session par cookie HttpOnly/SameSite=Lax ; toute requête modifiante exige un corps
+ * JSON et une origine autorisée (protection CSRF) ; droits et quotas vérifiés côté serveur par le
+ * gateway utilisateur ; webhooks Stripe vérifiés par signature.
+ */
+
+export const SESSION_COOKIE = 'sportiq_session';
+
+interface Ctx {
+  req: IncomingMessage;
+  res: ServerResponse;
+  params: Record<string, string>;
+  query: URLSearchParams;
+  user: User | null;
+  json: () => Promise<Record<string, unknown>>;
+  raw: () => Promise<Buffer>;
+  setCookie: (v: string) => void;
+}
+type Handler = (c: Ctx) => Promise<unknown> | unknown;
 
 class HttpError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly code = 'error',
+  ) {
     super(message);
   }
 }
@@ -27,9 +54,10 @@ const MIME: Record<string, string> = {
   '.png': 'image/png',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
+  '.map': 'application/json',
 };
 
-function readBody(req: IncomingMessage, limit = 25 * 1024 * 1024): Promise<string> {
+function readRaw(req: IncomingMessage, limit = 25 * 1024 * 1024): Promise<Buffer> {
   return new Promise((ok, ko) => {
     const chunks: Buffer[] = [];
     let size = 0;
@@ -40,9 +68,18 @@ function readBody(req: IncomingMessage, limit = 25 * 1024 * 1024): Promise<strin
         req.destroy();
       } else chunks.push(c);
     });
-    req.on('end', () => ok(Buffer.concat(chunks).toString('utf8')));
+    req.on('end', () => ok(Buffer.concat(chunks)));
     req.on('error', ko);
   });
+}
+
+function cookies(req: IncomingMessage): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of String(req.headers.cookie ?? '').split(';')) {
+    const i = part.indexOf('=');
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
 }
 
 function parseSpec(raw: unknown): ScenarioSpec {
@@ -58,119 +95,275 @@ function parseSpec(raw: unknown): ScenarioSpec {
   };
 }
 
-export function createApp(svc: SportIQService, opts: { staticDir?: string; adminToken?: string } = {}) {
-  const routes: Array<{ method: string; pattern: RegExp; keys: string[]; handler: Handler }> = [];
-  const route = (method: string, path: string, handler: Handler) => {
+export function createApp(ctx: AppContext, opts: { staticDir?: string } = {}) {
+  const routes: Array<{ method: string; pattern: RegExp; keys: string[]; handler: Handler; auth: boolean }> = [];
+  const route = (method: string, path: string, handler: Handler, auth = true) => {
     const keys: string[] = [];
     const pattern = new RegExp(`^${path.replace(/:(\w+)/g, (_, k) => (keys.push(k), '([^/]+)'))}$`);
-    routes.push({ method, pattern, keys, handler });
+    routes.push({ method, pattern, keys, handler, auth });
   };
+  const secure = ctx.billingConfig.appUrl.startsWith('https://');
+  const sessionCookie = (token: string, maxAge: number) =>
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
   const requireAdmin = (req: IncomingMessage) => {
-    const token = opts.adminToken;
+    const token = ctx.adminToken;
     if (!token) throw new HttpError(403, 'Import désactivé : définissez SPORTIQ_ADMIN_TOKEN pour activer les routes d’administration.');
     const got = Buffer.from(String(req.headers['x-admin-token'] ?? ''));
     const want = Buffer.from(token);
     if (got.length !== want.length || !timingSafeEqual(got, want)) throw new HttpError(401, 'Jeton d’administration invalide');
   };
-  const json = async (body: () => Promise<string>) => {
-    try {
-      return JSON.parse(await body());
-    } catch {
-      throw new HttpError(400, 'JSON invalide');
-    }
+  const gw = (c: Ctx) => ctx.gateway(c.user!);
+  const me = (user: User) => {
+    const info = ctx.access.planInfo(user.id);
+    return {
+      user: { id: user.id, email: user.email, name: user.name, createdAt: user.createdAt, prefs: user.prefs },
+      plan: info.plan,
+      planSource: info.source,
+      entitlements: info.entitlements,
+      subscription: info.subscription,
+      lifetime: info.lifetime,
+      grant: info.grant,
+      usage: ctx.access.usage(user.id),
+      billing: ctx.billing.status(),
+      notificationsUnread: ctx.userData.notifications(user.id).unread,
+    };
   };
 
-  route('GET', '/api/health', () => ({ ok: true, engine: ENGINE_VERSION }));
-  route('GET', '/api/meta', () => {
-    const sources = svc.repo.sources();
-    return {
-      engine: { name: ENGINE_NAME, version: ENGINE_VERSION },
-      sports: SPORTS,
-      counts: svc.repo.counts(),
-      sources,
-      syntheticDataPresent: sources.some((s) => s.kind === 'synthetic'),
-      ai: { available: aiAvailable(), model: aiAvailable() ? AI_MODEL : null, mode: aiAvailable() ? 'claude' : 'deterministic' },
-      odds: { connected: sources.some((s) => s.id === 'the-odds-api') || svc.repo.counts().odds > 0, provider: process.env.ODDS_API_KEY ? 'The Odds API' : null },
-      ledger: svc.repo.verifyLedger(),
-      now: svc.now(),
-    };
-  });
-  route('GET', '/api/events', ({ query }) =>
-    svc.repo.events({ sport: query.get('sport') ?? undefined, status: query.get('status') ?? undefined, from: query.get('from') ?? undefined, to: query.get('to') ?? undefined, q: query.get('q') ?? undefined, limit: Number(query.get('limit') ?? 200) }),
+  /* ------------------------------ public ------------------------------ */
+  route('GET', '/api/health', () => ({ ok: true, engine: ENGINE_VERSION }), false);
+  route(
+    'GET',
+    '/api/meta',
+    () => {
+      const sources = ctx.repo.sources();
+      return {
+        engine: { name: ENGINE_NAME, version: ENGINE_VERSION },
+        sports: SPORTS,
+        counts: ctx.repo.counts(),
+        sources,
+        syntheticDataPresent: sources.some((s) => s.kind === 'synthetic'),
+        ai: { available: aiAvailable(), model: aiAvailable() ? AI_MODEL : null, mode: aiAvailable() ? 'claude' : 'deterministic' },
+        odds: { provider: process.env.ODDS_API_KEY ? 'The Odds API' : null },
+        billing: ctx.billing.status(),
+        supportEmail: ctx.supportEmail ?? null,
+        ledger: ctx.repo.verifyLedger(),
+        now: ctx.now().toISOString(),
+      };
+    },
+    false,
   );
-  route('GET', '/api/events/:id', ({ params }) => {
-    const e = svc.repo.event(params.id);
-    if (!e) throw new HttpError(404, 'Événement introuvable');
-    return e;
+  route('GET', '/api/plans', () => ({ ...publicPlans(), billing: ctx.billing.status() }), false);
+  route('GET', '/api/ledger/verify', () => ctx.repo.verifyLedger(), false);
+
+  route(
+    'POST',
+    '/api/auth/signup',
+    async (c) => {
+      const b = await c.json();
+      const user = await ctx.auth.signup(String(b.email ?? ''), String(b.password ?? ''), String(b.name ?? ''));
+      const s = ctx.auth.createSession(user.id, String(c.req.headers['user-agent'] ?? ''));
+      c.setCookie(sessionCookie(s.token, SESSION_DAYS * 86400));
+      return me(user);
+    },
+    false,
+  );
+  route(
+    'POST',
+    '/api/auth/login',
+    async (c) => {
+      const b = await c.json();
+      const ip = String(c.req.headers['x-forwarded-for'] ?? c.req.socket.remoteAddress ?? '').split(',')[0].trim();
+      const user = await ctx.auth.login(String(b.email ?? ''), String(b.password ?? ''), ip);
+      const s = ctx.auth.createSession(user.id, String(c.req.headers['user-agent'] ?? ''));
+      c.setCookie(sessionCookie(s.token, SESSION_DAYS * 86400));
+      return me(user);
+    },
+    false,
+  );
+  route(
+    'POST',
+    '/api/auth/logout',
+    async (c) => {
+      ctx.auth.logout(cookies(c.req)[SESSION_COOKIE]);
+      c.setCookie(sessionCookie('', 0));
+      return { ok: true };
+    },
+    false,
+  );
+  route('POST', '/api/billing/webhook', async (c) => ctx.billing.handleWebhook(await c.raw(), c.req.headers['stripe-signature'] as string | undefined), false);
+
+  /* ------------------------------ compte ------------------------------ */
+  route('GET', '/api/me', (c) => me(c.user!));
+  route('PATCH', '/api/me', async (c) => {
+    const b = await c.json();
+    return me(ctx.auth.updateProfile(c.user!.id, { name: b.name as string | undefined, prefs: b.prefs as Record<string, never> | undefined }));
   });
-  route('GET', '/api/events/:id/analysis', ({ params, query }) => {
-    const a = svc.analyze(params.id, { refresh: query.get('refresh') === '1' });
-    if (!a) throw new HttpError(404, 'Événement introuvable');
-    return { ...a.analysis, ledger: a.recorded, fromCache: a.fromCache };
+  route('POST', '/api/me/password', async (c) => {
+    const b = await c.json();
+    await ctx.auth.changePassword(c.user!.id, String(b.current ?? ''), String(b.next ?? ''));
+    c.setCookie(sessionCookie('', 0));
+    return { ok: true, message: 'Mot de passe modifié. Reconnectez-vous.' };
   });
-  route('POST', '/api/events/:id/scenarios', async ({ params, body }) => {
-    const b = await json(body);
+  route('GET', '/api/usage/log', (c) => ctx.access.usageLog(c.user!.id));
+
+  /* ------------------------------ analyses ------------------------------ */
+  route('GET', '/api/dashboard', (c) => gw(c).dashboard());
+  route('GET', '/api/events', (c) => gw(c).events({ sport: c.query.get('sport') ?? undefined, day: c.query.get('day') ?? undefined, q: c.query.get('q') ?? undefined }));
+  route('GET', '/api/events/:id', (c) => {
+    const p = gw(c).eventPreview(c.params.id);
+    if (!p) throw new HttpError(404, 'Événement introuvable');
+    return p;
+  });
+  route('POST', '/api/events/:id/analysis', async (c) => {
+    const b = await c.json();
+    const r = gw(c).analysis(c.params.id, b.refresh === true);
+    if (!r) throw new HttpError(404, 'Événement introuvable');
+    return r;
+  });
+  route('POST', '/api/events/:id/scenarios', async (c) => {
+    const b = await c.json();
     const specs = (Array.isArray(b.specs) ? b.specs : [b.spec ?? b]).slice(0, 50).map(parseSpec);
-    const r = svc.scenarios(params.id, specs);
+    const r = gw(c).scenarios(c.params.id, specs);
     if (!r) throw new HttpError(404, 'Événement introuvable');
     return r;
   });
-  route('POST', '/api/events/:id/explain', async ({ params, body }) => {
-    const b = await json(body);
-    const r = svc.explain(params.id, parseSpec(b.spec ?? b));
+  route('POST', '/api/events/:id/explain', async (c) => {
+    const b = await c.json();
+    const r = gw(c).explain(c.params.id, parseSpec(b.spec ?? b));
     if (!r) throw new HttpError(404, 'Événement introuvable');
     return r;
   });
-  route('GET', '/api/events/:id/odds', ({ params }) => {
-    const r = svc.odds(params.id);
+  route('GET', '/api/events/:id/odds', (c) => {
+    const r = gw(c).odds(c.params.id);
     if (!r) throw new HttpError(404, 'Événement introuvable');
     return r;
   });
-  route('GET', '/api/events/:id/history', ({ params }) => ({
-    snapshots: svc.repo.eventSnapshots(params.id),
-    latest: svc.repo.latestPredictions({ eventId: params.id }).slice(0, 300),
-    result: svc.repo.latestResult(params.id),
+  route('GET', '/api/events/:id/history', (c) => ({
+    snapshots: ctx.repo.eventSnapshots(c.params.id),
+    result: ctx.repo.latestResult(c.params.id),
   }));
-  route('GET', '/api/calibration', ({ query }) =>
-    svc.calibration({
-      sport: query.get('sport') ?? undefined,
-      market: query.get('market') ?? undefined,
-      kind: (query.get('kind') as 'prematch' | 'backtest') ?? 'prematch',
-      runId: query.get('run') ?? undefined,
-    }),
+  route('GET', '/api/probability-center', (c) => gw(c).probabilityCenter(c.query.get('sport') ?? undefined));
+  route('GET', '/api/calibration', (c) =>
+    ctx.svc.calibration({ sport: c.query.get('sport') ?? undefined, market: c.query.get('market') ?? undefined, kind: (c.query.get('kind') as 'prematch' | 'backtest') ?? 'prematch' }),
   );
-  route('GET', '/api/ledger/verify', () => svc.repo.verifyLedger());
-  route('POST', '/api/chat', async ({ body }) => {
-    const b = await json(body);
-    const messages: ChatMessage[] = (Array.isArray(b.messages) ? b.messages : [])
-      .filter((m: ChatMessage) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-      .map((m: ChatMessage) => ({ role: m.role, content: m.content.slice(0, 4000) }));
-    if (!messages.length) throw new HttpError(400, 'messages requis');
-    const res = await chat(svc, messages, typeof b.eventId === 'string' ? b.eventId : undefined);
-    svc.repo.logChat(b.eventId ?? null, messages[messages.length - 1].content, res.answer, res.mode, res.grounded);
-    return res;
+
+  /* ------------------------------ favoris, historique, alertes, notifications ------------------------------ */
+  route('GET', '/api/favorites', (c) => ctx.userData.favorites(c.user!.id));
+  route('POST', '/api/favorites', async (c) => {
+    const b = await c.json();
+    return ctx.userData.addFavorite(c.user!.id, ctx.access.entitlements(c.user!.id), {
+      kind: b.kind as 'event',
+      ref: String(b.ref ?? ''),
+      label: String(b.label ?? ''),
+      sport: typeof b.sport === 'string' ? b.sport : undefined,
+    });
   });
-  route('POST', '/api/admin/import/:format', async ({ req, params, body, query }) => {
-    requireAdmin(req);
-    const raw = await body();
-    let payload: IngestPayload;
-    if (params.format === 'football-data') payload = parseFootballData(raw);
-    else if (params.format === 'sackmann') payload = parseSackmann(raw, query.get('tour') === 'WTA' ? 'WTA' : 'ATP');
-    else if (params.format === 'json') {
-      try {
-        payload = JSON.parse(raw) as IngestPayload;
-      } catch {
-        throw new HttpError(400, 'JSON invalide');
-      }
-      if (!payload.source?.id) throw new HttpError(400, 'source requise dans le lot JSON');
-    } else throw new HttpError(400, `Format inconnu : ${params.format}`);
-    return ingest(svc.repo, payload);
+  route('DELETE', '/api/favorites/:id', (c) => ctx.userData.removeFavorite(c.user!.id, Number(c.params.id)));
+  route('GET', '/api/history', (c) => ctx.userData.history(c.user!.id, ctx.access.entitlements(c.user!.id)));
+  route('GET', '/api/alerts', (c) => ({ items: ctx.userData.alerts(c.user!.id), limit: ctx.access.entitlements(c.user!.id).alertsMax, kinds: ctx.access.entitlements(c.user!.id).alertKinds }));
+  route('POST', '/api/alerts', async (c) => {
+    const b = await c.json();
+    return ctx.userData.addAlert(c.user!.id, ctx.access.entitlements(c.user!.id), {
+      kind: b.kind as 'favorite_team_match',
+      eventId: typeof b.eventId === 'string' ? b.eventId : undefined,
+      teamId: typeof b.teamId === 'string' ? b.teamId : undefined,
+      spec: b.spec ? parseSpec(b.spec) : undefined,
+      label: String(b.label ?? ''),
+      threshold: typeof b.threshold === 'number' ? b.threshold : undefined,
+      direction: b.direction === 'above' || b.direction === 'below' ? b.direction : undefined,
+    });
   });
-  route('POST', '/api/admin/backtest', async ({ req, body }) => {
-    requireAdmin(req);
-    const b = await json(body);
-    return svc.runBacktest({ sport: b.sport, competition: b.competition, limit: b.limit, warmup: b.warmup });
+  route('DELETE', '/api/alerts/:id', (c) => ctx.userData.removeAlert(c.user!.id, Number(c.params.id)));
+  route('GET', '/api/notifications', (c) => ctx.userData.notifications(c.user!.id));
+  route('POST', '/api/notifications/read', (c) => {
+    ctx.userData.markNotificationsRead(c.user!.id);
+    return { ok: true };
   });
+
+  /* ------------------------------ SportIQ AI ------------------------------ */
+  route('GET', '/api/conversations', (c) => ctx.userData.conversations(c.user!.id));
+  route('GET', '/api/conversations/:id', (c) => {
+    const conv = ctx.userData.conversation(c.user!.id, c.params.id);
+    if (!conv) throw new HttpError(404, 'Conversation introuvable');
+    return conv;
+  });
+  route('DELETE', '/api/conversations/:id', (c) => {
+    ctx.userData.deleteConversation(c.user!.id, c.params.id);
+    return { ok: true };
+  });
+  route('POST', '/api/chat', async (c) => {
+    const b = await c.json();
+    const message = String(b.message ?? '').trim().slice(0, 4000);
+    if (!message) throw new HttpError(400, 'Message requis');
+    const eventId = typeof b.eventId === 'string' && b.eventId ? b.eventId : undefined;
+    const user = c.user!;
+    const convId = ctx.userData.ensureConversation(user.id, typeof b.conversationId === 'string' ? b.conversationId : undefined, message, eventId);
+    const history = (ctx.userData.conversation(user.id, convId)?.messages ?? []).slice(-10).map((m) => ({ role: m.role, content: m.content }));
+    const res = await ctx.access.runAiMessage(user.id, convId, () => chat(ctx.gateway(user), [...history, { role: 'user', content: message }], eventId));
+    ctx.userData.addMessage(convId, 'user', message, eventId ? { eventId } : undefined);
+    ctx.userData.addMessage(convId, 'assistant', res.answer, { mode: res.mode, grounded: res.grounded, unverified: res.unverified, attachments: res.attachments, followUps: res.followUps, toolCalls: res.toolCalls.map((t) => t.name), notice: res.notice, model: res.model });
+    ctx.repo.logChat(eventId ?? null, message, res.answer, res.mode, res.grounded);
+    return { ...res, conversationId: convId, usage: ctx.access.usage(user.id).ai };
+  });
+
+  /* ------------------------------ facturation ------------------------------ */
+  route('GET', '/api/billing', async (c) => ({ ...me(c.user!), invoices: await ctx.billing.invoices(c.user!) }));
+  route('POST', '/api/billing/checkout', async (c) => {
+    const b = await c.json();
+    return ctx.billing.checkout(c.user!, b.plan as 'starter');
+  });
+  route('POST', '/api/billing/confirm', async (c) => {
+    const b = await c.json();
+    return ctx.billing.confirmCheckout(c.user!, String(b.sessionId ?? ''));
+  });
+  route('POST', '/api/billing/change-plan', async (c) => {
+    const b = await c.json();
+    if (b.plan !== 'starter' && b.plan !== 'pro') throw new HttpError(400, 'Offre invalide pour un changement d’abonnement.');
+    await ctx.billing.changePlan(c.user!, b.plan);
+    return me(c.user!);
+  });
+  route('POST', '/api/billing/cancel', async (c) => {
+    await ctx.billing.cancel(c.user!);
+    return me(c.user!);
+  });
+  route('POST', '/api/billing/resume', async (c) => {
+    await ctx.billing.resume(c.user!);
+    return me(c.user!);
+  });
+  route('POST', '/api/billing/portal', async (c) => ctx.billing.portal(c.user!));
+
+  /* ------------------------------ administration ------------------------------ */
+  route(
+    'POST',
+    '/api/admin/import/:format',
+    async (c) => {
+      requireAdmin(c.req);
+      const raw = (await c.raw()).toString('utf8');
+      let payload: IngestPayload;
+      if (c.params.format === 'football-data') payload = parseFootballData(raw);
+      else if (c.params.format === 'sackmann') payload = parseSackmann(raw, c.query.get('tour') === 'WTA' ? 'WTA' : 'ATP');
+      else if (c.params.format === 'json') {
+        try {
+          payload = JSON.parse(raw) as IngestPayload;
+        } catch {
+          throw new HttpError(400, 'JSON invalide');
+        }
+        if (!payload.source?.id) throw new HttpError(400, 'source requise dans le lot JSON');
+      } else throw new HttpError(400, `Format inconnu : ${c.params.format}`);
+      return ingest(ctx.repo, payload);
+    },
+    false,
+  );
+  route(
+    'POST',
+    '/api/admin/backtest',
+    async (c) => {
+      requireAdmin(c.req);
+      const b = await c.json();
+      return ctx.svc.runBacktest({ sport: b.sport as 'football', competition: String(b.competition), limit: b.limit as number | undefined, warmup: b.warmup as number | undefined });
+    },
+    false,
+  );
 
   const staticRoot = opts.staticDir ? resolve(opts.staticDir) : null;
   const serveStatic = async (res: ServerResponse, pathname: string) => {
@@ -186,7 +379,12 @@ export function createApp(svc: SportIQService, opts: { staticDir?: string; admin
     }
     try {
       const data = await readFile(file);
-      res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream', 'cache-control': file.endsWith('index.html') ? 'no-cache' : 'public, max-age=31536000, immutable' });
+      res.writeHead(200, {
+        'content-type': MIME[extname(file)] ?? 'application/octet-stream',
+        'cache-control': file.endsWith('index.html') ? 'no-cache' : 'public, max-age=31536000, immutable',
+        'x-content-type-options': 'nosniff',
+        'referrer-policy': 'strict-origin-when-cross-origin',
+      });
       res.end(data);
       return true;
     } catch {
@@ -194,10 +392,25 @@ export function createApp(svc: SportIQService, opts: { staticDir?: string; admin
     }
   };
 
+  const originAllowed = (req: IncomingMessage) => {
+    const origin = req.headers.origin;
+    if (!origin) return true; // clients non navigateurs (le cookie SameSite=Lax protège déjà les formulaires)
+    try {
+      const o = new URL(origin);
+      if (req.headers.host && o.host === req.headers.host) return true;
+      return ctx.allowedOrigins.includes(o.origin);
+    } catch {
+      return false;
+    }
+  };
+
   return createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
+    const setCookies: string[] = [];
     const send = (status: number, data: unknown) => {
-      res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+      const headers: Record<string, string | string[]> = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
+      if (setCookies.length) headers['set-cookie'] = setCookies;
+      res.writeHead(status, headers);
       res.end(JSON.stringify(data));
     };
     try {
@@ -208,17 +421,51 @@ export function createApp(svc: SportIQService, opts: { staticDir?: string; admin
           if (!m) continue;
           const params: Record<string, string> = {};
           r.keys.forEach((k, i) => (params[k] = decodeURIComponent(m[i + 1])));
-          const out = await r.handler({ req, params, query: url.searchParams, body: () => readBody(req) });
+          const isWebhook = url.pathname === '/api/billing/webhook';
+          const isAdmin = url.pathname.startsWith('/api/admin/');
+          if (req.method !== 'GET' && !isWebhook && !isAdmin) {
+            if (!originAllowed(req)) throw new HttpError(403, 'Origine non autorisée', 'csrf');
+            const ct = String(req.headers['content-type'] ?? '');
+            if (!ct.startsWith('application/json')) throw new HttpError(415, 'Corps JSON requis', 'csrf');
+          }
+          const user = ctx.auth.sessionUser(cookies(req)[SESSION_COOKIE]);
+          if (r.auth && !user) throw new HttpError(401, 'Connexion requise', 'auth_required');
+          let rawCache: Buffer | null = null;
+          const raw = async () => (rawCache ??= await readRaw(req));
+          const out = await r.handler({
+            req,
+            res,
+            params,
+            query: url.searchParams,
+            user,
+            raw,
+            json: async () => {
+              const buf = await raw();
+              if (!buf.length) return {};
+              try {
+                const v = JSON.parse(buf.toString('utf8'));
+                return v && typeof v === 'object' ? v : {};
+              } catch {
+                throw new HttpError(400, 'JSON invalide');
+              }
+            },
+            setCookie: (v) => setCookies.push(v),
+          });
           return send(200, out);
         }
-        return send(404, { error: 'Route inconnue' });
+        return send(404, { error: 'Route inconnue', code: 'not_found' });
       }
       if (req.method === 'GET' && (await serveStatic(res, url.pathname))) return;
-      send(404, { error: 'Introuvable' });
+      send(404, { error: 'Introuvable', code: 'not_found' });
     } catch (e) {
-      const status = e instanceof HttpError ? e.status : 500;
-      if (status === 500) console.error(e);
-      send(status, { error: (e as Error).message });
+      if (e instanceof QuotaError) return send(e.status, { error: e.message, code: e.code, details: e.details });
+      if (e instanceof AuthError) return send(e.status, { error: e.message, code: 'auth' });
+      if (e instanceof BillingError) return send(e.status, { error: e.message, code: e.code });
+      if (e instanceof HttpError) return send(e.status, { error: e.message, code: e.code });
+      const stripeErr = e as { type?: string; message?: string; statusCode?: number };
+      if (stripeErr?.type?.startsWith?.('Stripe')) return send(502, { error: `Erreur Stripe : ${stripeErr.message}`, code: 'stripe_error' });
+      console.error(e);
+      send(500, { error: 'Erreur interne du serveur. Aucun crédit n’a été consommé.', code: 'internal' });
     }
   });
 }

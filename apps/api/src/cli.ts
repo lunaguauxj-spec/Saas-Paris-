@@ -10,8 +10,7 @@ import {
   type Sport,
 } from '@sportiq/engine';
 import { openDb } from './db.ts';
-import { Repository } from './repository.ts';
-import { SportIQService } from './service.ts';
+import { createContext } from './context.ts';
 import { ingest } from './ingest/service.ts';
 import { parseFootballData } from './ingest/footballData.ts';
 import { parseSackmann } from './ingest/sackmann.ts';
@@ -21,8 +20,9 @@ import type { IngestPayload, IngestReport } from './ingest/types.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const dbPath = process.env.SPORTIQ_DB ?? resolve(here, '../../../data/sportiq.db');
-const repo = new Repository(openDb(dbPath));
-const svc = new SportIQService(repo);
+const ctx = createContext(openDb(dbPath));
+const repo = ctx.repo;
+const svc = ctx.svc;
 const [cmd, ...args] = process.argv.slice(2);
 const flag = (name: string) => {
   const i = args.indexOf(`--${name}`);
@@ -102,6 +102,37 @@ async function main() {
       seedSynthetic();
       break;
     }
+    case 'create-user': {
+      // Création d'un compte par l'opérateur (ex. support) : mot de passe fourni par variable d'environnement
+      const [email, name] = positional;
+      const pw = process.env.SPORTIQ_NEW_PASSWORD;
+      if (!email || !name || !pw) throw new Error('Usage : SPORTIQ_NEW_PASSWORD=… cli create-user <email> <nom>');
+      const u = await ctx.auth.signup(email, pw, name);
+      console.log(`✔ compte créé : ${u.email} (${u.id})`);
+      break;
+    }
+    case 'grant-plan': {
+      // Attribution manuelle tracée (partenaires, support, tests internes) — jamais accessible depuis le frontend
+      const [email, plan] = positional;
+      const u = ctx.auth.userByEmail(email ?? '');
+      if (!u || !['starter', 'pro', 'lifetime'].includes(plan)) throw new Error('Usage : cli grant-plan <email> <starter|pro|lifetime> [--days N] [--reason texte]');
+      const days = flag('days') ? Number(flag('days')) : undefined;
+      ctx.access.grant(u.id, plan as 'pro', flag('reason') ?? 'attribution opérateur', 'cli', days ? new Date(Date.now() + days * 86_400_000).toISOString() : undefined);
+      console.log(`✔ ${plan} attribué à ${u.email}${days ? ` pour ${days} jours` : ''} — plan effectif : ${ctx.access.planInfo(u.id).plan}`);
+      break;
+    }
+    case 'revoke-grants': {
+      const u = ctx.auth.userByEmail(positional[0] ?? '');
+      if (!u) throw new Error('Usage : cli revoke-grants <email>');
+      console.log(`✔ ${ctx.access.revokeGrants(u.id)} attribution(s) révoquée(s) — plan effectif : ${ctx.access.planInfo(u.id).plan}`);
+      break;
+    }
+    case 'user-info': {
+      const u = ctx.auth.userByEmail(positional[0] ?? '');
+      if (!u) throw new Error('Usage : cli user-info <email>');
+      console.log(JSON.stringify({ user: u, plan: ctx.access.planInfo(u.id), usage: ctx.access.usage(u.id) }, null, 2));
+      break;
+    }
     case 'verify-ledger': {
       const v = repo.verifyLedger();
       console.log(v.ok ? `✔ registre intègre (${v.checked} prévisions)` : `✘ registre altéré à partir de la ligne ${v.firstBrokenId}`);
@@ -119,7 +150,11 @@ async function main() {
   fetch odds <sport_key>                    Cotes The Odds API (ODDS_API_KEY requis)
   backtest <sport> <compétition> [--limit N] [--warmup N]
   seed:synthetic --i-understand             Données SYNTHÉTIQUES de démonstration (étiquetées)
-  verify-ledger                             Vérifie la chaîne de hachage du registre`);
+  verify-ledger                             Vérifie la chaîne de hachage du registre
+  create-user <email> <nom>                 Crée un compte (mot de passe : SPORTIQ_NEW_PASSWORD)
+  grant-plan <email> <plan> [--days N]      Attribue une offre (tracé ; hors paiement Stripe)
+  revoke-grants <email>                     Révoque les attributions manuelles
+  user-info <email>                         Plan effectif, quotas et consommation`);
   }
 }
 

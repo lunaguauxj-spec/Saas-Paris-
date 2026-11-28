@@ -1,5 +1,5 @@
 import { UNAVAILABLE_MESSAGE, type FilterGroup, type ProbabilityEstimate, type ScenarioSpec } from '@sportiq/engine';
-import type { SportIQService } from '../service.ts';
+import type { UserGateway } from '../gateway.ts';
 
 /**
  * Outils exposés à SportIQ AI. Ils renvoient les sorties du Probability Engine : l'IA interprète
@@ -29,12 +29,33 @@ const scenarioSchema = {
 export const TOOL_DEFS: ToolDef[] = [
   {
     name: 'list_events',
-    description: 'Liste les événements suivis par SportIQ (id, sport, compétition, participants, date). À utiliser pour trouver l’identifiant d’un match.',
+    description: 'Liste les événements suivis par SportIQ (id, sport, compétition, participants, date, statut). Filtre par jour (today, tomorrow, live) et par sport. À utiliser pour « les matchs du jour » ou pour trouver l’identifiant d’un match.',
     input_schema: {
       type: 'object',
       additionalProperties: false,
-      properties: { sport: { type: 'string', enum: ['football', 'tennis', 'basketball', 'hockey'] }, query: { type: 'string' }, limit: { type: 'integer' } },
+      properties: {
+        sport: { type: 'string', enum: ['football', 'tennis', 'basketball', 'hockey'] },
+        day: { type: 'string', enum: ['today', 'tomorrow', 'live', 'all'] },
+        query: { type: 'string' },
+        limit: { type: 'integer' },
+      },
     },
+  },
+  {
+    name: 'get_match_summaries',
+    description:
+      'Résumés des matchs (probabilités principales et Match Intelligence Score) sans analyse complète : matchs à venir pour les offres Pro/Lifetime, matchs déjà débloqués aujourd’hui pour Starter. Idéal pour « Analyse les matchs du jour ».',
+    input_schema: { type: 'object', additionalProperties: false, properties: { sport: { type: 'string', enum: ['football', 'tennis', 'basketball', 'hockey'] } } },
+  },
+  {
+    name: 'get_head_to_head',
+    description: 'Confrontations directes : bilan, et pour Pro/Lifetime la liste détaillée des matchs passés entre les deux participants.',
+    input_schema: { type: 'object', additionalProperties: false, required: ['event_id'], properties: { event_id: { type: 'string' } } },
+  },
+  {
+    name: 'get_matchups',
+    description: 'Duels de compétences (attaque vs défense, service vs retour, statistiques pour/contre, joueurs face à la défense adverse) — inclus dans Pro/Lifetime.',
+    input_schema: { type: 'object', additionalProperties: false, required: ['event_id'], properties: { event_id: { type: 'string' } } },
   },
   {
     name: 'get_probabilities',
@@ -187,21 +208,35 @@ function toSpec(s: Record<string, unknown>): ScenarioSpec {
   };
 }
 
-export function executeTool(svc: SportIQService, name: string, input: Record<string, unknown>): unknown {
+export function executeTool(gw: UserGateway, name: string, input: Record<string, unknown>): unknown {
   const eventId = typeof input.event_id === 'string' ? input.event_id : '';
-  const needEvent = () => {
-    const a = svc.analyze(eventId);
-    if (!a) throw new Error(`Événement inconnu : ${eventId}`);
-    return a;
+  const analysis = () => {
+    const r = gw.analysis(eventId);
+    if (!r) throw new Error(`Événement inconnu : ${eventId}`);
+    return r.analysis;
   };
   switch (name) {
     case 'list_events': {
-      const list = svc.repo.events({ sport: input.sport as string | undefined, q: input.query as string | undefined, limit: Math.min(Number(input.limit ?? 30), 100) });
+      const list = gw.events({ sport: input.sport as string | undefined, day: (input.day as string | undefined) ?? 'all', q: input.query as string | undefined }).slice(0, Math.min(Number(input.limit ?? 30), 100));
       return list.map((e) => ({ id: e.id, sport: e.sport, competition: e.competition, start: e.startTime, status: e.status, home: e.home.name, away: e.away.name }));
     }
+    case 'get_match_summaries': {
+      const pc = gw.probabilityCenter(input.sport as string | undefined);
+      return {
+        mode: pc.mode === 'full' ? 'tous les matchs à venir (48 h)' : 'matchs débloqués aujourd’hui uniquement (Starter)',
+        matches: pc.items.slice(0, 25).map((s) => ({
+          event_id: s.event.id,
+          match: `${s.event.home.name} – ${s.event.away.name}`,
+          sport: s.event.sport,
+          start: s.event.startTime,
+          intelligence_score: s.intelligenceScore?.score ?? null,
+          main: s.main.map((m) => ({ scenario: m.label, probability_pct: m.probability === undefined ? null : pct1(m.probability) })),
+          status: s.status === 'ok' ? 'ok' : 'indisponible',
+        })),
+      };
+    }
     case 'get_probabilities': {
-      const a = needEvent();
-      const an = a.analysis;
+      const an = analysis();
       if (an.status !== 'ok') return { status: 'indisponible', message: an.message, missing_data: an.dataReport.missing.map((m) => m.label) };
       let es = an.estimates;
       const g = input.group as FilterGroup | 'all' | undefined;
@@ -213,22 +248,23 @@ export function executeTool(svc: SportIQService, name: string, input: Record<str
       const top = Math.min(Number(input.top ?? 40), 120);
       return {
         event: `${an.event.home.name} – ${an.event.away.name} (${an.event.competition}, ${an.event.startTime})`,
+        event_id: an.eventId,
         computed_at: an.computedAt,
         model: an.model ? `${an.model.name} v${an.model.version}` : null,
         expected: an.model?.expected.map((x) => ({ label: x.label, value: Math.round(x.value * 100) / 100 })),
         data_quality: an.dataReport.score,
+        intelligence_score: an.intelligenceScore?.score ?? null,
+        plan_access: an.access.probabilities === 'all' ? 'toutes les probabilités' : `probabilités principales uniquement (${an.access.lockedEstimates} probabilités avancées réservées à Pro/Lifetime)`,
         total_scenarios: es.length,
         scenarios: es.slice(0, top).map(compactEstimate),
       };
     }
     case 'compute_scenarios': {
-      needEvent();
       const specs = (Array.isArray(input.scenarios) ? input.scenarios : []).slice(0, 20).map((s) => toSpec(s as Record<string, unknown>));
-      return (svc.scenarios(eventId, specs) ?? []).map(compactEstimate);
+      return (gw.scenarios(eventId, specs) ?? []).map(compactEstimate);
     }
     case 'explain_probability': {
-      needEvent();
-      const ex = svc.explain(eventId, toSpec(input.scenario as Record<string, unknown>));
+      const ex = gw.explain(eventId, toSpec(input.scenario as Record<string, unknown>));
       if (!ex) throw new Error('Explication indisponible');
       return {
         summary: ex.summary,
@@ -242,8 +278,8 @@ export function executeTool(svc: SportIQService, name: string, input: Record<str
       };
     }
     case 'get_data_report': {
-      const a = needEvent();
-      const d = a.analysis.dataReport;
+      const an = analysis();
+      const d = an.dataReport;
       return {
         score: d.score,
         components: d.components,
@@ -253,14 +289,15 @@ export function executeTool(svc: SportIQService, name: string, input: Record<str
         sources: d.sourcesUsed.map((s) => ({ name: s.name, kind: s.kind, reliability: s.reliability })),
         synthetic_data: d.syntheticDataPresent,
         excluded_records: d.excludedRecords,
-        pipeline: a.analysis.pipeline.map((p) => ({ step: p.label, status: p.status, detail: p.detail })),
-        h2h: a.analysis.h2h,
+        pipeline: an.pipeline.map((p) => ({ step: p.label, status: p.status, detail: p.detail })),
+        intelligence_score: an.intelligenceScore,
       };
     }
     case 'get_profiles': {
-      const a = needEvent();
+      const an = analysis();
       return {
-        teams: a.analysis.teams.map((t) => ({
+        statistics_level: an.access.statistics,
+        teams: an.teams.map((t) => ({
           name: t.participant.name,
           side: t.side,
           form_index: t.formIndex,
@@ -270,7 +307,8 @@ export function executeTool(svc: SportIQService, name: string, input: Record<str
           rest_days: t.restDays,
           absences: t.absences,
         })),
-        players: a.analysis.players.slice(0, 30).map((p) => ({
+        players_level: an.access.players,
+        players: an.players.slice(0, 30).map((p) => ({
           id: p.playerId,
           name: p.name,
           side: p.teamSide,
@@ -283,9 +321,17 @@ export function executeTool(svc: SportIQService, name: string, input: Record<str
         })),
       };
     }
+    case 'get_head_to_head': {
+      const an = analysis();
+      return { level: an.access.h2h, summary: an.h2h, meetings: an.h2hMeetings };
+    }
+    case 'get_matchups': {
+      const an = analysis();
+      if (!an.matchups) throw new Error('Les matchups sont inclus dans SportIQ Pro et Lifetime.');
+      return an.matchups;
+    }
     case 'compare_odds': {
-      needEvent();
-      const c = svc.odds(eventId)!;
+      const c = gw.odds(eventId)!;
       if (!c.available) return { available: false, message: c.message };
       return {
         available: true,
@@ -311,7 +357,7 @@ export function executeTool(svc: SportIQService, name: string, input: Record<str
       };
     }
     case 'get_calibration': {
-      const c = svc.calibration({ sport: input.sport as string | undefined, market: input.market as string | undefined, kind: (input.kind as 'prematch' | 'backtest') ?? 'prematch' });
+      const c = gw.svc.calibration({ sport: input.sport as string | undefined, market: input.market as string | undefined, kind: (input.kind as 'prematch' | 'backtest') ?? 'prematch' });
       const o = c.overall;
       return {
         kind: c.kind,
@@ -328,8 +374,8 @@ export function executeTool(svc: SportIQService, name: string, input: Record<str
       };
     }
     case 'list_markets': {
-      const a = needEvent();
-      return { sport: a.analysis.sport, markets: MARKETS[a.analysis.sport], players: a.analysis.players.slice(0, 40).map((p) => ({ id: p.playerId, name: p.name, side: p.teamSide })) };
+      const an = analysis();
+      return { sport: an.sport, markets: MARKETS[an.sport], custom_scenarios_allowed: an.access.customScenarios, players: an.players.slice(0, 40).map((p) => ({ id: p.playerId, name: p.name, side: p.teamSide })) };
     }
     default:
       throw new Error(`Outil inconnu : ${name}`);

@@ -3,8 +3,7 @@ import { describe, expect, it, afterAll } from 'vitest';
 import Anthropic from '@anthropic-ai/sdk';
 import { generateFootballLeague, type EventFixture } from '@sportiq/engine';
 import { openDb } from '../src/db.ts';
-import { Repository } from '../src/repository.ts';
-import { SportIQService } from '../src/service.ts';
+import { createContext } from '../src/context.ts';
 import { ingest } from '../src/ingest/service.ts';
 import { chat, setAnthropicClient } from '../src/ai/chat.ts';
 
@@ -23,12 +22,12 @@ function fakeClient(script: Array<(body: any) => any>) {
 }
 
 describe('SportIQ AI — boucle d’outils Claude (client simulé)', () => {
-  const repo = new Repository(openDb(':memory:'));
+  const ctx = createContext(openDb(':memory:'), { billing: { prices: {}, appUrl: 'http://127.0.0.1' } });
+  const repo = ctx.repo;
   const lg = generateFootballLeague({ seed: 3, nTeams: 10, seasons: 2, withPlayers: false, start: new Date(Date.now() - 480 * 86_400_000).toISOString() });
   const src = { id: 'it', name: 'test', reliability: 0.8, kind: 'manual' as const };
   const ev: EventFixture = { ...lg.fixtures[0], sourceId: 'it' };
   ingest(repo, { source: src, teamMatches: lg.matches.map((m) => ({ ...m, sourceId: 'it' })), events: [ev] });
-  const svc = new SportIQService(repo);
   process.env.SPORTIQ_AI_FORCE = '1';
   afterAll(() => {
     delete process.env.SPORTIQ_AI_FORCE;
@@ -47,7 +46,9 @@ describe('SportIQ AI — boucle d’outils Claude (client simulé)', () => {
       () => [{ type: 'text', text: `Victoire domicile : ${realPct} %.` }],
     ]);
     setAnthropicClient(client);
-    const r = await chat(svc, [{ role: 'user', content: 'Quelle est la probabilité de victoire ?' }], ev.id);
+    const user = await ctx.auth.signup('ia@example.test', 'motdepasse-solide-42', 'IA');
+    ctx.access.grant(user.id, 'pro', 'test', 'test');
+    const r = await chat(ctx.gateway(user), [{ role: 'user', content: 'Quelle est la probabilité de victoire ?' }], ev.id);
     expect(r.mode).toBe('claude');
     expect(r.toolCalls[0].name).toBe('get_probabilities');
     expect(r.grounded).toBe(true);
@@ -57,5 +58,7 @@ describe('SportIQ AI — boucle d’outils Claude (client simulé)', () => {
     expect(bodies[0].fallbacks).toBe('default');
     expect(bodies[0].tools.every((t: any) => t.strict === true)).toBe(true);
     expect(bodies[2].messages.at(-1).content).toContain('Contrôle automatique');
+    expect(r.attachments?.[0]?.type).toBe('probabilities');
+    expect(r.followUps?.length).toBeGreaterThan(0);
   });
 });
