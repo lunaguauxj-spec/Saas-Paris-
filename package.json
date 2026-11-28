@@ -1,0 +1,28 @@
+{
+  "name": "sportiq",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SportIQ — plateforme d'analyse sportive probabiliste (SportIQ Probability Engine)",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p packages/engine --noEmit && tsc -p apps/api --noEmit && tsc -p apps/web --noEmit",
+    "dev:api": "npm run dev -w @sportiq/api",
+    "dev:web": "npm run dev -w @sportiq/web",
+    "build": "npm run build -w @sportiq/web",
+    "start": "npm run start -w @sportiq/api"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
