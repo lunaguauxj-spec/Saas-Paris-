@@ -693,11 +693,8 @@ export class FootballModel implements ProbabilityModel<FootballLatent> {
 
   private buildComponents(): void {
     const g = this.main.glm;
-    const avg = Math.exp(g.intercept);
     const isGoalMarket = (s: ScenarioSpec) => !FOOTBALL_STATS.some((x) => x.market === s.market || `team_${x.market}` === s.market);
     const pctGoals = (x: number) => `${x >= 0 ? '+' : '−'}${fr(Math.abs(Math.expm1(x)) * 100, 0)} %`;
-    const hr = teamRating(this.main, this.homeId)!;
-    const ar = teamRating(this.main, this.awayId)!;
     const add = (c: FactorComponent) => this.components.push(c);
     if (!this.neutral)
       add({
@@ -795,9 +792,6 @@ export class FootballModel implements ProbabilityModel<FootballLatent> {
           return `${pm.ctx.info.name} : ${fr(100 * gs, 1)} % des buts de l’équipe quand il joue (moyenne du poste ${fr(100 * pm.goalPriorMean, 1)} %), ${fr(100 * as, 1)} % des passes décisives, ${fr(pm.shotsShape / pm.shotsRate, 2)} tirs/90 — base ${pm.basis === 'xg' ? 'xG' : 'buts'} sur ${fr(pm.ctx.totalMinutes, 0)} min.`;
         },
       });
-    void avg;
-    void hr;
-    void ar;
   }
 
   /* ------------------------------ sous-modèles ------------------------------ */

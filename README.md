@@ -1,0 +1,104 @@
+# SportIQ — Probability Engine
+
+SportIQ analyse les données sportives réelles, les croise et les transforme en **probabilités chiffrées, expliquées et calibrées** pour le football, le tennis, le basketball et le hockey.
+
+Toutes les probabilités viennent de **modèles statistiques** : GLM pénalisés, Dixon-Coles, chaînes de Markov, lois normales et binomiales négatives, copules. **Aucune n'est générée par un LLM.** SportIQ AI interprète et explique les sorties du moteur, et chaque pourcentage qu'elle cite est vérifié automatiquement.
+
+> **Règle absolue.** SportIQ n'invente ni statistique, ni probabilité, ni cote, ni blessure, ni composition. Sans données suffisantes, l'interface affiche : « Probabilité indisponible — données insuffisantes pour une estimation fiable. »
+
+## Démarrage rapide
+
+```bash
+npm install
+npm run build                      # interface web (apps/web/dist)
+npm start                          # API + interface sur http://localhost:8787
+```
+
+En développement : `npm run dev:api` (port 8787) et `npm run dev:web` (Vite, port 5173, proxy `/api`).
+
+### Importer des données réelles
+
+```bash
+# Football : Football-Data.co.uk (résultats, stats, cotes historiques) + matchs à venir
+npm run cli -w @sportiq/api -- fetch football-data E0 2425
+npm run cli -w @sportiq/api -- fetch fixtures
+# Tennis : fichiers Jeff Sackmann (licence non commerciale, voir plus bas)
+npm run cli -w @sportiq/api -- import sackmann atp_matches_2025.csv
+# Hockey : API publique LNH (scores + feuilles de match)
+npm run cli -w @sportiq/api -- fetch nhl 2025-10-07 2025-11-30
+# Cotes réelles : The Odds API (ODDS_API_KEY requis)
+ODDS_API_KEY=… npm run cli -w @sportiq/api -- fetch odds soccer_epl
+# Tout sport (basket, absences, compositions, résultats…) : lot JSON canonique
+npm run cli -w @sportiq/api -- import json lot.json
+# Backtest walk-forward et calibration historique
+npm run cli -w @sportiq/api -- backtest football "Premier League"
+```
+
+Le format JSON canonique est décrit dans [`docs/DATA_FORMAT.md`](docs/DATA_FORMAT.md). L'import HTTP (`POST /api/admin/import/:format`) est protégé par `SPORTIQ_ADMIN_TOKEN`.
+
+### Données de démonstration (synthétiques)
+
+```bash
+npm run cli -w @sportiq/api -- seed:synthetic --i-understand
+```
+
+Ces données sont générées par des modèles connus et ne servent qu'à tester. Elles sont **étiquetées partout** : bandeau permanent, risque « Données synthétiques » sur chaque estimation, mention dans les réponses de l'IA. Elles **ne sont jamais enregistrées** dans le registre de calibration.
+
+## Ce que fait le moteur
+
+| Étape | Mise en œuvre |
+|---|---|
+| 1–5 Collecte, qualité, fraîcheur, données manquantes, nettoyage | adaptateurs → format canonique ; validation (enregistrements exclus et comptés) ; score qualité 0–100 en 5 composantes ; coupure stricte au coup d'envoi |
+| 6–7 Combinaison et modèles | ratings attaque/défense pondérés dans le temps, domicile, repos, absences, forme, H2H rétréci ; un modèle par sport |
+| 8 Probabilités | tous les scénarios dérivés du modèle (≈ 270 pour un match de football avec données joueurs) |
+| 9 Incertitude | tirages des paramètres selon la loi a posteriori (approximation de Laplace) → intervalle à 90 % |
+| 10 Calibration | registre immuable des prévisions pré-match comparées aux résultats ; Brier, log-loss, ECE, diagrammes de fiabilité |
+| 11–12 Restitution et facteurs | probabilité, intervalle, qualité, confiance, observations, dates ; facteurs mesurés par ablation (en points de %) |
+
+Pour chaque sport :
+
+- **Football.** Poisson bivarié Dixon-Coles, 1X2, double chance, totaux de 0,5 à 5,5, BTTS, scores exacts, handicaps, mi-temps, mi-temps/fin de match, premier buteur d'équipe, corners, cartons, tirs, et pour les joueurs : buts, doublé, passe décisive, tirs.
+- **Tennis.** Markov exact point → jeu → tie-break → set → match : vainqueur, scores en sets, chaque set, tie-breaks, jeux, handicap jeux, breaks, conservation de service, remontées.
+- **Basketball.** Loi normale bivariée des scores : victoire, handicap, totaux, totaux par équipe, écarts. Joueurs : points, rebonds, passes, 3 points, combinaisons, double-double et triple-double par copule.
+- **Hockey.** Poisson sur 60 min avec prolongation et tirs au but : victoire, temps réglementaire, prolongation, totaux, puck line, tirs. Gardiens : arrêts. Joueurs : buts, points, tirs.
+
+Détails : [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) · architecture : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Garanties d'intégrité
+
+- **Registre immuable.** Des déclencheurs SQLite interdisent `UPDATE` et `DELETE` sur les prévisions. Une prévision pré-match ne peut pas être insérée après le coup d'envoi. Une chaîne de hachage SHA-256 se vérifie par `GET /api/ledger/verify` ou par `cli verify-ledger`. Les prévisions erronées restent visibles.
+- **Pas de fuite temporelle.** Le moteur ne reçoit que les données antérieures au début de l'événement.
+- **Cotes.** Elles proviennent uniquement d'une source connectée. Sans source, l'interface l'indique. Un écart avec le marché n'est jamais présenté comme un profit garanti.
+- **SportIQ AI.** Claude (`claude-opus-5-5`) répond par appels d'outils au moteur. Un contrôle d'ancrage compare chaque pourcentage de la réponse aux sorties d'outils. En cas d'écart, Claude est relancé une fois ; si l'écart persiste, la réponse est marquée « valeurs non vérifiées ». Sans `ANTHROPIC_API_KEY`, un mode déterministe répond par gabarits à partir du moteur.
+
+## Tests
+
+```bash
+npm test          # 51 tests : moteur, API, registre, adaptateurs, IA
+npm run typecheck
+```
+
+Les tests vérifient notamment :
+
+- la récupération des paramètres simulés par chaque modèle ;
+- la concordance du Markov tennis avec une simulation point par point ;
+- la calibration d'un backtest walk-forward (ECE < 5 %, Brier skill > 0) ;
+- l'immuabilité du registre et le cycle complet prévision → résultat → calibration ;
+- la boucle d'outils de Claude et la relance d'ancrage, avec un client simulé.
+
+## Configuration
+
+Voir [`.env.example`](.env.example) : `PORT`, `SPORTIQ_DB`, `SPORTIQ_ADMIN_TOKEN`, `ANTHROPIC_API_KEY`, `SPORTIQ_AI_MODEL`, `SPORTIQ_AI_EFFORT`, `ODDS_API_KEY`.
+
+## Licences des sources
+
+- **Football-Data.co.uk** : vérifier les conditions d'usage commercial du site.
+- **Jeff Sackmann (tennis)** : licence **CC BY-NC-SA 4.0, non commerciale**. Un SaaS payant doit passer par un fournisseur licencié.
+- **API LNH** : vérifier les conditions de la LNH.
+- **The Odds API** : abonnement requis.
+
+## Limites connues
+
+- Les adaptateurs HTTP (LNH, The Odds API, Football-Data) n'ont pas pu être exécutés contre les services réels dans l'environnement de développement, dont le réseau était restreint. Ils analysent les réponses de façon défensive (un champ absent n'est jamais complété) et doivent être validés au premier import réel.
+- Aucune source temps réel (scores en direct, compositions officielles, blessures) n'est branchée par défaut. Le moteur sait exploiter ces données dès qu'un adaptateur les fournit (format canonique).
+- Basket : le rythme (pace) est capté implicitement par les ratings ; les prolongations sont incluses dans les scores historiques.
