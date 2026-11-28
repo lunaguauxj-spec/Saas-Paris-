@@ -216,14 +216,15 @@ export class SportIQService {
     let rows: BacktestRow[];
     let usedSources = new Set<string>();
     const engine = new ProbabilityEngine({ now: () => '1970-01-01T00:00:00.000Z' });
+    const names = new Map((db.prepare('SELECT id, name FROM participants WHERE sport = ?').all(opts.sport) as Array<{ id: string; name: string }>).map((r) => [r.id, r.name]));
     if (opts.sport === 'tennis') {
       const tm = (db.prepare('SELECT json FROM tennis_matches WHERE tour = ? ORDER BY date').all(opts.competition) as Array<{ json: string }>).map((r) => JSON.parse(r.json));
       usedSources = new Set(tm.map((m: { sourceId: string }) => m.sourceId));
-      rows = backtestTennis({ teamMatches: [], tennisMatches: tm, playerGames: [], players: [], availability: [], lineups: [], odds: [], sources }, { markets: markets.tennis, warmup: opts.warmup ?? 400, limit: opts.limit, onProgress: opts.onProgress }, engine);
+      rows = backtestTennis({ teamMatches: [], tennisMatches: tm, playerGames: [], players: [], availability: [], lineups: [], odds: [], sources }, { markets: markets.tennis, warmup: opts.warmup ?? 400, limit: opts.limit, onProgress: opts.onProgress, names }, engine);
     } else {
       const tm = (db.prepare('SELECT json FROM team_matches WHERE sport = ? AND competition = ? ORDER BY date').all(opts.sport, opts.competition) as Array<{ json: string }>).map((r) => JSON.parse(r.json));
       usedSources = new Set(tm.map((m: { sourceId: string }) => m.sourceId));
-      rows = backtestTeamSport({ teamMatches: tm, tennisMatches: [], playerGames: [], players: [], availability: [], lineups: [], odds: [], sources }, { markets: markets[opts.sport], warmup: opts.warmup ?? 100, limit: opts.limit, onProgress: opts.onProgress }, engine);
+      rows = backtestTeamSport({ teamMatches: tm, tennisMatches: [], playerGames: [], players: [], availability: [], lineups: [], odds: [], sources }, { markets: markets[opts.sport], warmup: opts.warmup ?? 100, limit: opts.limit, onProgress: opts.onProgress, names }, engine);
     }
     const synthetic = sources.some((s) => s.kind === 'synthetic' && usedSources.has(s.id));
     const runId = sha256(`${opts.sport}|${opts.competition}|${Date.now()}`).slice(0, 12);

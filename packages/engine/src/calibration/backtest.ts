@@ -19,6 +19,8 @@ export interface BacktestOptions {
   /** Limite le nombre de matchs évalués (les plus récents). */
   limit?: number;
   onProgress?: (done: number, total: number) => void;
+  /** Noms des participants (libellés lisibles des scénarios). */
+  names?: Map<string, string>;
 }
 
 export interface BacktestRow extends ResolvedPrediction {
@@ -67,8 +69,8 @@ export function backtestTeamSport(base: Omit<EventDataBundle, 'event' | 'asOf'>,
       sport: m.sport,
       competition: m.competition,
       startTime: m.date,
-      home: { id: m.homeId, name: m.homeId },
-      away: { id: m.awayId, name: m.awayId },
+      home: { id: m.homeId, name: opts.names?.get(m.homeId) ?? m.homeId },
+      away: { id: m.awayId, name: opts.names?.get(m.awayId) ?? m.awayId },
       neutral: m.neutral,
       status: 'scheduled',
       sourceId: m.sourceId,
@@ -103,8 +105,8 @@ export function backtestTennis(base: Omit<EventDataBundle, 'event' | 'asOf'>, op
       competition: m.tournament,
       tour: m.tour,
       startTime: m.date,
-      home: { id: A, name: A },
-      away: { id: B, name: B },
+      home: { id: A, name: opts.names?.get(A) ?? A },
+      away: { id: B, name: opts.names?.get(B) ?? B },
       surface: m.surface,
       bestOf: m.bestOf,
       status: 'scheduled',

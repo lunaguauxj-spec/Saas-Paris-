@@ -48,7 +48,7 @@ export const FOOTBALL_DEFAULTS = {
   minLeagueMatches: 50,
   minStatTeamMatches: 6,
   minPlayerMinutes: 450,
-  h2hPseudoGoals: 40,
+  h2hPseudoGoals: 80,
   h2hYears: 5,
   absenceReplacement: 0.5,
   intervalSamples: 200,
