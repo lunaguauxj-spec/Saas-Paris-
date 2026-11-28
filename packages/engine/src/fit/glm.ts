@@ -1,4 +1,4 @@
-import { SymMatrix, cholesky, choleskySolve, spdInverse, sparseQuadForm } from '../math/linalg.ts';
+import { DiagMatrix, SymMatrix, cholesky, choleskySolve, spdInverse, sparseQuadForm, type MatrixLike } from '../math/linalg.ts';
 import { expit } from '../math/special.ts';
 
 /**
@@ -53,7 +53,8 @@ export interface RatingGlmFit {
   nEntities: number;
   nCovariates: number;
   params: Float64Array;
-  cov: SymMatrix;
+  /** Covariance a posteriori (dense ; diagonale pour l'ajustement par blocs). */
+  cov: MatrixLike;
   intercept: number;
   home: number;
   off: Float64Array;
@@ -398,4 +399,156 @@ export function predictLinear(fit: RatingGlmFit, d: Map<number, number>): number
 
 export function linearCovariance(fit: RatingGlmFit, a: Map<number, number>, b: Map<number, number> = a): number {
   return sparseQuadForm(fit.cov, a, b);
+}
+
+/**
+ * Variante pour un grand nombre d'entités (ex. tennis : des centaines de joueurs) :
+ * Newton par blocs (intercept, puis attaques, puis défenses, puis covariables), chaque bloc
+ * étant mis à jour par des pas de Newton diagonaux. Coût linéaire en nombre d'observations.
+ * La covariance renvoyée est diagonale (inverse des courbures marginales).
+ */
+export function fitRatingGlmBlock(obs: RatingObservation[], opts: RatingGlmOptions): RatingGlmFit {
+  const n = opts.nEntities;
+  const k = opts.nCovariates ?? 0;
+  const p = 2 + 2 * n + k;
+  const family = opts.family;
+  if (family === 'gaussian') throw new Error('fitRatingGlmBlock : famille gaussienne non prise en charge');
+  const usable = obs.filter((o) => o.w > 0 && Number.isFinite(o.y));
+  const rows = usable.map((o) => rowOf(o, n, k));
+  let sdOff = opts.priorSdOff;
+  let sdDef = opts.priorSdDef;
+  const [lo, hi] = opts.priorScaleBounds ?? [0.01, 5];
+  const params = new Float64Array(p);
+  params[0] = initialIntercept(family, usable);
+  const eta = new Float64Array(usable.length);
+  const entityWeight = new Float64Array(n);
+  for (const o of usable) {
+    entityWeight[o.off] += o.w;
+    entityWeight[o.def] += o.w;
+  }
+  const blocks: Array<[number, number]> = [
+    [0, 2],
+    [2, 2 + n],
+    [2 + n, 2 + 2 * n],
+    [2 + 2 * n, p],
+  ];
+  const grad = new Float64Array(p);
+  const curv = new Float64Array(p);
+  let iterations = 0;
+  let converged = false;
+  const recomputeEta = () => {
+    for (let r = 0; r < usable.length; r++) eta[r] = linPred(params, rows[r]);
+  };
+  const derivs = (prec: Float64Array) => {
+    grad.fill(0);
+    curv.fill(0);
+    for (let r = 0; r < usable.length; r++) {
+      const o = usable[r];
+      let resid: number;
+      let hw: number;
+      if (family === 'poisson') {
+        const mu = (o.n ?? 1) * Math.exp(eta[r]);
+        resid = o.y - mu;
+        hw = mu;
+      } else {
+        const t = o.n ?? 1;
+        const pr = expit(eta[r]);
+        resid = o.y - t * pr;
+        hw = t * pr * (1 - pr);
+      }
+      const row = rows[r];
+      for (let a = 0; a < row.cols.length; a++) {
+        grad[row.cols[a]] += o.w * resid * row.vals[a];
+        curv[row.cols[a]] += o.w * hw * row.vals[a] * row.vals[a];
+      }
+    }
+    for (let i = 0; i < p; i++) {
+      grad[i] -= prec[i] * params[i];
+      curv[i] += prec[i];
+    }
+  };
+  for (let outer = 0; outer < (opts.estimatePriorScale ? 8 : 1); outer++) {
+    const prec = priorPrecisions(opts, sdOff, sdDef);
+    for (let sweep = 0; sweep < (opts.maxIter ?? 200); sweep++) {
+      let maxStep = 0;
+      for (const [b0, b1] of blocks) {
+        if (b1 <= b0) continue;
+        recomputeEta();
+        derivs(prec);
+        for (let i = b0; i < b1; i++) {
+          const step = Math.max(-1, Math.min(1, grad[i] / curv[i]));
+          params[i] += step;
+          maxStep = Math.max(maxStep, Math.abs(step));
+        }
+      }
+      iterations++;
+      if (maxStep < (opts.tol ?? 1e-6)) {
+        converged = true;
+        break;
+      }
+    }
+    if (!opts.estimatePriorScale) break;
+    recomputeEta();
+    derivs(prec);
+    let so = 0;
+    let sd = 0;
+    let m = 0;
+    for (let i = 0; i < n; i++) {
+      if (entityWeight[i] <= 0) continue;
+      m++;
+      so += params[idx.off(i)] ** 2 + 1 / curv[idx.off(i)];
+      sd += params[idx.def(n, i)] ** 2 + 1 / curv[idx.def(n, i)];
+    }
+    if (m < 3) break;
+    const newOff = Math.min(hi, Math.max(lo, Math.sqrt(so / m)));
+    const newDef = Math.min(hi, Math.max(lo, Math.sqrt(sd / m)));
+    const changed = Math.abs(newOff - sdOff) / sdOff > 0.01 || Math.abs(newDef - sdDef) / sdDef > 0.01;
+    sdOff = newOff;
+    sdDef = newDef;
+    if (!changed) break;
+  }
+  recomputeEta();
+  const prec = priorPrecisions(opts, sdOff, sdDef);
+  derivs(prec);
+  const varDiag = new Float64Array(p);
+  for (let i = 0; i < p; i++) varDiag[i] = 1 / curv[i];
+  let pearson = 0;
+  let sw = 0;
+  let ll = 0;
+  for (let r = 0; r < usable.length; r++) {
+    const o = usable[r];
+    if (family === 'poisson') {
+      const mu = (o.n ?? 1) * Math.exp(eta[r]);
+      pearson += (o.w * (o.y - mu) ** 2) / Math.max(mu, 1e-9);
+      ll += o.w * (o.y * Math.log(Math.max(mu, 1e-300)) - mu);
+    } else {
+      const t = o.n ?? 1;
+      const pr = expit(eta[r]);
+      pearson += (o.w * (o.y - t * pr) ** 2) / Math.max(t * pr * (1 - pr), 1e-9);
+      ll += o.w * (o.y * Math.log(Math.max(pr, 1e-300)) + (t - o.y) * Math.log(Math.max(1 - pr, 1e-300)));
+    }
+    sw += o.w;
+  }
+  return {
+    family,
+    nEntities: n,
+    nCovariates: k,
+    params,
+    cov: new DiagMatrix(varDiag),
+    intercept: params[0],
+    home: params[1],
+    off: params.slice(2, 2 + n),
+    def: params.slice(2 + n, 2 + 2 * n),
+    beta: params.slice(2 + 2 * n),
+    sigma2: 1,
+    dispersion: sw > p ? pearson / (sw - Math.min(p, sw / 2)) : 1,
+    priorSdOff: sdOff,
+    priorSdDef: sdDef,
+    iterations,
+    converged,
+    nObs: usable.length,
+    sumWeights: sw,
+    entityWeight,
+    logLik: ll,
+  };
 }

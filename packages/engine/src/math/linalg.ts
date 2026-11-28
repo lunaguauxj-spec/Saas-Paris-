@@ -123,7 +123,24 @@ export function quadForm(A: SymMatrix, x: ArrayLike<number>, y: ArrayLike<number
 }
 
 /** Forme quadratique pour des vecteurs creux {index: coefficient}. */
-export function sparseQuadForm(A: SymMatrix, x: Map<number, number>, y: Map<number, number> = x): number {
+/** Matrice accessible en lecture (dense ou diagonale). */
+export interface MatrixLike {
+  readonly n: number;
+  get(i: number, j: number): number;
+}
+
+/** Matrice diagonale (covariance approchée des grands modèles). */
+export class DiagMatrix implements MatrixLike {
+  constructor(readonly diag: Float64Array) {}
+  get n(): number {
+    return this.diag.length;
+  }
+  get(i: number, j: number): number {
+    return i === j ? this.diag[i] : 0;
+  }
+}
+
+export function sparseQuadForm(A: MatrixLike, x: Map<number, number>, y: Map<number, number> = x): number {
   let s = 0;
   for (const [i, xi] of x) for (const [j, yj] of y) s += xi * A.get(i, j) * yj;
   return s;
