@@ -63,6 +63,11 @@ const tools: Anthropic.Beta.BetaTool[] = TOOL_DEFS.map((t) => ({
 
 let client: Anthropic | null = null;
 
+/** Injection d'un client (tests, configuration avancée : proxy, plateforme cloud…). */
+export function setAnthropicClient(c: Anthropic | null): void {
+  client = c;
+}
+
 export async function chat(svc: SportIQService, messages: ChatMessage[], eventId?: string): Promise<ChatResponse> {
   const last = messages[messages.length - 1];
   if (!last || last.role !== 'user' || !last.content.trim()) throw new Error('Le dernier message doit être une question de l’utilisateur.');
