@@ -240,8 +240,9 @@ export class HockeyModel implements ProbabilityModel<HockeyLatent> {
     };
   }
 
+  private matchById: Map<string, TeamMatchRecord> | null = null;
   private teamGoalsOnIce(c: PlayerContext): number {
-    const byId = new Map(this.matches.map((m) => [m.id, m]));
+    const byId = (this.matchById ??= new Map(this.matches.map((m) => [m.id, m])));
     let s = 0;
     for (let i = 0; i < c.games.length; i++) {
       const g = c.games[i];

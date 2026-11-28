@@ -144,6 +144,7 @@ function evaluate(
   const p = params.length;
   const grad = new Float64Array(p);
   const H = new SymMatrix(withDerivatives ? p : 0);
+  const Hd = H.data;
   let ll = 0;
   for (let r = 0; r < obs.length; r++) {
     const o = obs[r];
@@ -172,11 +173,16 @@ function evaluate(
     if (!withDerivatives) continue;
     const wr = o.w * resid;
     const wh = o.w * hw;
-    for (let a = 0; a < row.cols.length; a++) {
-      const ca = row.cols[a];
-      const va = row.vals[a];
+    const cols = row.cols;
+    const vals = row.vals;
+    const len = cols.length;
+    for (let a = 0; a < len; a++) {
+      const ca = cols[a];
+      const va = vals[a];
       grad[ca] += wr * va;
-      for (let b = 0; b < row.cols.length; b++) H.add(ca, row.cols[b], wh * va * row.vals[b]);
+      const base = ca * p;
+      const f = wh * va;
+      for (let b = 0; b < len; b++) Hd[base + cols[b]] += f * vals[b];
     }
   }
   for (let i = 0; i < p; i++) {

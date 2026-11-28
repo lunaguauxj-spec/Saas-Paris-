@@ -87,7 +87,11 @@ export function memo<K extends object, V>(fn: (k: K) => V): (k: K) => V {
 
 /** Format numérique français. */
 export function fr(x: number, digits = 2): string {
-  return x.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  if (!Number.isFinite(x)) return '—';
+  const neg = x < 0;
+  const [int, dec] = Math.abs(x).toFixed(digits).split('.');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+  return `${neg && Number(Math.abs(x).toFixed(digits)) !== 0 ? '−' : ''}${grouped}${dec ? `,${dec}` : ''}`;
 }
 
 export function pct(x: number, digits = 1): string {

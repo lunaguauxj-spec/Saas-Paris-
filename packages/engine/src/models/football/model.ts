@@ -487,18 +487,8 @@ export class FootballModel implements ProbabilityModel<FootballLatent> {
         return sel === 'none' ? p00 : sel === 'home' ? (1 - p00) * ph : (1 - p00) * (1 - ph);
       }
       case 'ht_ft': {
-        const [htSel, ftSel] = sel.split('/');
-        const { h1, h2 } = this.halfMatrices(l);
-        const res = (i: number, j: number) => (i > j ? 'home' : i < j ? 'away' : 'draw');
-        let s = 0;
-        for (let i1 = 0; i1 < n; i1++)
-          for (let j1 = 0; j1 < n; j1++) {
-            const p1 = h1[i1 * n + j1];
-            if (p1 < 1e-12 || res(i1, j1) !== htSel) continue;
-            for (let i2 = 0; i2 < n; i2++)
-              for (let j2 = 0; j2 < n; j2++) if (res(i1 + i2, j1 + j2) === ftSel) s += p1 * h2[i2 * n + j2];
-          }
-        return s;
+        const t = this.htftTable(l);
+        return t.get(sel) ?? null;
       }
       case 'win_either_half':
       case 'win_both_halves': {
@@ -543,6 +533,33 @@ export class FootballModel implements ProbabilityModel<FootballLatent> {
         return null;
       }
     }
+  }
+
+  private readonly htftCache = new WeakMap<FootballLatent, Map<string, number>>();
+  /** Table mi-temps / fin de match (9 combinaisons), calculée une fois par état latent. */
+  private htftTable(l: FootballLatent): Map<string, number> {
+    let t = this.htftCache.get(l);
+    if (t) return t;
+    const n = this.cfg.maxGoals + 1;
+    const { h1, h2 } = this.halfMatrices(l);
+    // distribution de l'écart en 2e mi-temps
+    const off = n - 1;
+    const d2 = new Float64Array(2 * n - 1);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) d2[i - j + off] += h2[i * n + j];
+    const res = (x: number) => (x > 0 ? 'home' : x < 0 ? 'away' : 'draw');
+    t = new Map<string, number>();
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        const p1 = h1[i * n + j];
+        if (p1 < 1e-14) continue;
+        const ht = res(i - j);
+        for (let k = 0; k < d2.length; k++) {
+          const key = `${ht}/${res(i - j + k - off)}`;
+          t.set(key, (t.get(key) ?? 0) + p1 * d2[k]);
+        }
+      }
+    this.htftCache.set(l, t);
+    return t;
   }
 
   private statPmf(l: FootballLatent, key: TeamStatKey, which: TeamSide | 'total'): Pmf {
@@ -879,8 +896,9 @@ export class FootballModel implements ProbabilityModel<FootballLatent> {
   }
 
   /** Buts de l'équipe pendant la présence du joueur (approximation : buts × minutes/90), pondérés. */
+  private matchById: Map<string, TeamMatchRecord> | null = null;
   private teamGoalsOnPitch(c: PlayerContext, key: 'goals' | 'xg' = 'goals'): number {
-    const byId = new Map(this.matches.map((m) => [m.id, m]));
+    const byId = (this.matchById ??= new Map(this.matches.map((m) => [m.id, m])));
     let s = 0;
     for (let i = 0; i < c.games.length; i++) {
       const g = c.games[i];

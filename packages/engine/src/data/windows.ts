@@ -75,17 +75,44 @@ export function homeAwaySplit(teamId: string, matches: TeamMatchRecord[], contex
   return { context, played: hist.length, scoredPerGame: f / hist.length, concededPerGame: a / hist.length };
 }
 
+/** Index des dates de match par équipe (recherche dichotomique du match précédent). */
+const REST_INDEX = new WeakMap<TeamMatchRecord[], Map<string, number[]>>();
+
+function restIndex(matches: TeamMatchRecord[]): Map<string, number[]> {
+  let idx = REST_INDEX.get(matches);
+  if (idx) return idx;
+  idx = new Map();
+  for (const m of matches) {
+    const d = Date.parse(m.date);
+    for (const t of [m.homeId, m.awayId]) {
+      const l = idx.get(t) ?? [];
+      l.push(d);
+      idx.set(t, l);
+    }
+  }
+  for (const l of idx.values()) l.sort((a, b) => a - b);
+  REST_INDEX.set(matches, idx);
+  return idx;
+}
+
 /** Jours de repos avant `dateIso` (null si aucun match antérieur connu dans les 30 derniers jours). */
 export function restDays(teamId: string, matches: TeamMatchRecord[], dateIso: string): number | null {
   const t = Date.parse(dateIso);
-  let last = -Infinity;
-  for (const m of matches) {
-    if (m.homeId !== teamId && m.awayId !== teamId) continue;
-    const d = Date.parse(m.date);
-    if (d < t && d > last) last = d;
+  const dates = restIndex(matches).get(teamId);
+  if (!dates || !dates.length) return null;
+  // plus grande date strictement antérieure à t
+  let lo = 0;
+  let hi = dates.length - 1;
+  let found = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (dates[mid] < t) {
+      found = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
   }
-  if (!Number.isFinite(last)) return null;
-  const days = (t - last) / DAY_MS;
+  if (found < 0) return null;
+  const days = (t - dates[found]) / DAY_MS;
   return days > 30 ? null : days;
 }
 
