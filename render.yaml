@@ -1,0 +1,26 @@
+# Render Blueprint : Dashboard → New → Blueprint → choisir ce dépôt (et la branche).
+# Un disque persistant est nécessaire pour la base SQLite (offre payante « Starter » minimum).
+services:
+  - type: web
+    name: sportiq
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    region: frankfurt
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: sportiq-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: SPORTIQ_DB
+        value: /data/sportiq.db
+      # Render place un proxy devant l'application : nécessaire pour limiter les tentatives de connexion par IP
+      - key: TRUST_PROXY
+        value: "1"
+      # Démo en ligne : matchs SYNTHÉTIQUES signalés partout. Supprimer cette variable en production réelle.
+      - key: SPORTIQ_DEMO_DATA
+        value: synthetic
+      # Jeton des routes d'administration (attribution d'offre, imports) — généré par Render
+      - key: SPORTIQ_ADMIN_TOKEN
+        generateValue: true

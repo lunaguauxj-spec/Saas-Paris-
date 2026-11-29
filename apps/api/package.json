@@ -12,6 +12,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@sportiq/engine": "0.1.0",
-    "stripe": "^23.2.0"
+    "stripe": "^23.2.0",
+    "tsx": "^4.23.15"
   }
 }

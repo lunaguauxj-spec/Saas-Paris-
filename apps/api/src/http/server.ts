@@ -95,6 +95,23 @@ function parseSpec(raw: unknown): ScenarioSpec {
   };
 }
 
+/**
+ * Adresse IP du client pour la limitation des tentatives de connexion.
+ * Sans proxy de confiance, l'en-tête X-Forwarded-For est ignoré (il est falsifiable).
+ * Derrière N proxys (hébergeur), on prend la N-ième adresse en partant de la droite :
+ * celle qu'a vue le proxy le plus proche, que le client ne peut pas choisir.
+ */
+export function clientIp(req: IncomingMessage, trustProxy: number): string {
+  const socket = req.socket?.remoteAddress ?? '';
+  if (!trustProxy) return socket;
+  const raw = req.headers['x-forwarded-for'];
+  const chain = (Array.isArray(raw) ? raw.join(',') : String(raw ?? ''))
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return chain[chain.length - trustProxy] ?? chain[0] ?? socket;
+}
+
 export function createApp(ctx: AppContext, opts: { staticDir?: string } = {}) {
   const routes: Array<{ method: string; pattern: RegExp; keys: string[]; handler: Handler; auth: boolean }> = [];
   const route = (method: string, path: string, handler: Handler, auth = true) => {
@@ -172,7 +189,7 @@ export function createApp(ctx: AppContext, opts: { staticDir?: string } = {}) {
     '/api/auth/login',
     async (c) => {
       const b = await c.json();
-      const ip = String(c.req.headers['x-forwarded-for'] ?? c.req.socket.remoteAddress ?? '').split(',')[0].trim();
+      const ip = clientIp(c.req, ctx.trustProxy);
       const user = await ctx.auth.login(String(b.email ?? ''), String(b.password ?? ''), ip);
       const s = ctx.auth.createSession(user.id, String(c.req.headers['user-agent'] ?? ''));
       c.setCookie(sessionCookie(s.token, SESSION_DAYS * 86400));
@@ -361,6 +378,25 @@ export function createApp(ctx: AppContext, opts: { staticDir?: string } = {}) {
       requireAdmin(c.req);
       const b = await c.json();
       return ctx.svc.runBacktest({ sport: b.sport as 'football', competition: String(b.competition), limit: b.limit as number | undefined, warmup: b.warmup as number | undefined });
+    },
+    false,
+  );
+  route(
+    'POST',
+    '/api/admin/grant-plan',
+    async (c) => {
+      // Attribution manuelle tracée (démonstration, support, partenaires) — jeton d'administration requis
+      requireAdmin(c.req);
+      const b = await c.json();
+      const user = ctx.auth.userByEmail(String(b.email ?? ''));
+      if (!user) throw new HttpError(404, 'Aucun compte avec cette adresse.');
+      const plan = String(b.plan ?? '');
+      if (plan === 'none') return { revoked: ctx.access.revokeGrants(user.id), plan: ctx.access.planInfo(user.id).plan };
+      if (!['starter', 'pro', 'lifetime'].includes(plan)) throw new HttpError(400, 'Offre attendue : starter, pro, lifetime (ou none pour retirer les attributions).');
+      const days = b.days === undefined ? undefined : Number(b.days);
+      if (days !== undefined && !(days > 0 && days <= 3650)) throw new HttpError(400, 'days doit être compris entre 1 et 3650.');
+      ctx.access.grant(user.id, plan as 'pro', String(b.reason ?? 'attribution administrateur'), 'admin-api', days ? new Date(ctx.now().getTime() + days * 86_400_000).toISOString() : undefined);
+      return { email: user.email, plan: ctx.access.planInfo(user.id).plan, expiresInDays: days ?? null };
     },
     false,
   );

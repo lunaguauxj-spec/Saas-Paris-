@@ -16,6 +16,8 @@ npm start                          # API + interface sur http://localhost:8787
 
 En développement : `npm run dev:api` (port 8787) et `npm run dev:web` (Vite, port 5173, proxy `/api`).
 
+**Mise en ligne** : image Docker unique et Blueprint Render prêts à l'emploi, voir [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
 ### Importer des données réelles
 
 ```bash
@@ -99,7 +101,7 @@ Au démarrage puis avant chaque paiement, le serveur vérifie que chaque prix St
 
 L'accès n'est accordé que par des événements Stripe **signés** (traités une seule fois) ou par la vérification serveur de la session Checkout au retour du paiement. Gestion couverte : abonnement, paiement unique Lifetime avec facture, upgrade/downgrade au prorata, annulation en fin de période et reprise, échec de paiement (notification), impayé définitif (accès retiré), remboursement Lifetime (accès retiré), historique des paiements et factures, portail client.
 
-Attribution manuelle d'une offre (support, partenaires) — tracée, sans paiement :
+Attribution manuelle d'une offre (support, partenaires) — tracée, sans paiement. En ligne : variable `SPORTIQ_GRANT_PLANS` ou route `POST /api/admin/grant-plan` (voir [`docs/DEPLOY.md`](docs/DEPLOY.md)). En local :
 
 ```bash
 SPORTIQ_NEW_PASSWORD=… npm run cli -w @sportiq/api -- create-user client@exemple.fr "Nom"
@@ -121,7 +123,7 @@ Mots de passe hachés par scrypt ; jetons de session aléatoires stockés haché
 ## Tests
 
 ```bash
-npm test          # 87 tests : moteur, API, comptes, quotas, Stripe, registre, adaptateurs, IA
+npm test          # 94 tests : moteur, API, comptes, quotas, Stripe, registre, adaptateurs, IA, déploiement
 npm run typecheck
 ```
 
@@ -138,7 +140,7 @@ Les tests vérifient notamment :
 
 ## Configuration
 
-Voir [`.env.example`](.env.example) : `PORT`, `APP_URL`, `ALLOWED_ORIGINS`, `SPORTIQ_DB`, `SPORTIQ_ADMIN_TOKEN`, `SPORTIQ_SCHEDULER`, `SUPPORT_EMAIL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_LIFETIME`, `ANTHROPIC_API_KEY`, `SPORTIQ_AI_MODEL`, `SPORTIQ_AI_EFFORT`, `ODDS_API_KEY`.
+Voir [`.env.example`](.env.example) : `PORT`, `APP_URL`, `ALLOWED_ORIGINS`, `SPORTIQ_DB`, `SPORTIQ_ADMIN_TOKEN`, `SPORTIQ_SCHEDULER`, `SUPPORT_EMAIL`, `TRUST_PROXY`, `SPORTIQ_DEMO_DATA`, `SPORTIQ_GRANT_PLANS`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_LIFETIME`, `ANTHROPIC_API_KEY`, `SPORTIQ_AI_MODEL`, `SPORTIQ_AI_EFFORT`, `ODDS_API_KEY`.
 
 ## Licences des sources
 

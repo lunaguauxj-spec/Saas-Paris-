@@ -23,11 +23,13 @@ export interface AppContext {
   adminToken?: string;
   supportEmail?: string;
   allowedOrigins: string[];
+  /** Nombre de proxys de confiance devant le serveur (hébergeur) : 0 = connexion directe. */
+  trustProxy: number;
 }
 
 export function createContext(
   db: Db,
-  opts: { now?: () => Date; stripe?: Stripe; billing?: BillingConfig; adminToken?: string; supportEmail?: string; allowedOrigins?: string[] } = {},
+  opts: { now?: () => Date; stripe?: Stripe; billing?: BillingConfig; adminToken?: string; supportEmail?: string; allowedOrigins?: string[]; trustProxy?: number } = {},
 ): AppContext {
   const now = opts.now ?? (() => new Date());
   const repo = new Repository(db);
@@ -52,5 +54,6 @@ export function createContext(
     adminToken: opts.adminToken ?? process.env.SPORTIQ_ADMIN_TOKEN,
     supportEmail: opts.supportEmail ?? process.env.SUPPORT_EMAIL,
     allowedOrigins,
+    trustProxy: opts.trustProxy ?? Math.max(0, Math.floor(Number(process.env.TRUST_PROXY ?? 0)) || 0),
   };
 }

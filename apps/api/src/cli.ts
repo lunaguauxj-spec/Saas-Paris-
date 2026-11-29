@@ -1,17 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  SYNTHETIC_SOURCE,
-  generateBasketballLeague,
-  generateFootballLeague,
-  generateHockeyLeague,
-  generateTennisTour,
-  type Sport,
-} from '@sportiq/engine';
+import type { Sport } from '@sportiq/engine';
 import { openDb } from './db.ts';
 import { createContext } from './context.ts';
 import { ingest } from './ingest/service.ts';
+import { seedSynthetic } from './ingest/synthetic.ts';
 import { parseFootballData } from './ingest/footballData.ts';
 import { parseSackmann } from './ingest/sackmann.ts';
 import { fetchOddsApi, mapOddsApiResponse } from './ingest/theOddsApi.ts';
@@ -99,7 +93,8 @@ async function main() {
         console.error('Ce jeu de données est SYNTHÉTIQUE (non réel). Relancez avec --i-understand pour le charger ; l’interface affichera un bandeau d’avertissement permanent.');
         process.exit(1);
       }
-      seedSynthetic();
+      report(seedSynthetic(repo));
+      console.log('⚠ Données SYNTHÉTIQUES chargées : elles ne décrivent aucun événement réel et ne sont jamais enregistrées dans le registre de calibration.');
       break;
     }
     case 'create-user': {
@@ -156,31 +151,6 @@ async function main() {
   revoke-grants <email>                     Révoque les attributions manuelles
   user-info <email>                         Plan effectif, quotas et consommation`);
   }
-}
-
-function seedSynthetic() {
-  const now = Date.now();
-  const day = 86_400_000;
-  const fb = generateFootballLeague({ seed: 7, nTeams: 16, seasons: 2, start: new Date(now - (365 + 29 * 7 + 6) * day).toISOString() });
-  const tn = generateTennisTour({ seed: 9, nPlayers: 24, nMatches: 900, start: new Date(now - (900 * 0.8 + 1) * day).toISOString() });
-  const bb = generateBasketballLeague({ seed: 5, nTeams: 12, rounds: 3, start: new Date(now - (12 * 11 * 3 * 0.18 + 1) * day).toISOString() });
-  const hk = generateHockeyLeague({ seed: 3, nTeams: 12, rounds: 3, start: new Date(now - (12 * 11 * 3 * 0.2 + 1) * day).toISOString() });
-  const parts = (sport: Sport, list: Array<{ id: string; name: string }>) => list.map((t) => ({ ...t, sport }));
-  report(
-    ingest(repo, {
-      source: SYNTHETIC_SOURCE,
-      participants: [...parts('football', fb.teams), ...parts('tennis', tn.players), ...parts('basketball', bb.teams), ...parts('hockey', hk.teams)],
-      players: [...fb.players, ...bb.players, ...hk.players],
-      events: [...fb.fixtures, ...tn.fixtures, ...bb.fixtures, ...hk.fixtures],
-      teamMatches: [...fb.matches, ...bb.matches, ...hk.matches],
-      tennisMatches: tn.matches,
-      playerGames: [...fb.playerGames, ...bb.games, ...hk.games],
-      availability: [
-        { playerId: fb.players.find((p) => p.teamId === fb.fixtures[0].home.id && p.position === 'FW')!.id, teamId: fb.fixtures[0].home.id, status: 'doubtful', reason: 'synthétique : incertitude test', sourceId: SYNTHETIC_SOURCE.id, reportedAt: new Date(now - day).toISOString() },
-      ],
-    }),
-  );
-  console.log('⚠ Données SYNTHÉTIQUES chargées : elles ne décrivent aucun événement réel et ne sont jamais enregistrées dans le registre de calibration.');
 }
 
 main().catch((e) => {

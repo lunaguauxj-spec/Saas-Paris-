@@ -23,12 +23,26 @@ export interface BillingConfig {
   appUrl: string;
 }
 
+/**
+ * URL publique de l'application : APP_URL si elle est définie, sinon l'adresse fournie
+ * automatiquement par l'hébergeur (Render, Railway, Fly.io), sinon localhost.
+ */
+export function publicUrlFromEnv(env: NodeJS.ProcessEnv = process.env): string {
+  const url =
+    env.APP_URL ||
+    env.RENDER_EXTERNAL_URL ||
+    (env.RAILWAY_PUBLIC_DOMAIN ? `https://${env.RAILWAY_PUBLIC_DOMAIN}` : '') ||
+    (env.FLY_APP_NAME ? `https://${env.FLY_APP_NAME}.fly.dev` : '') ||
+    `http://localhost:${env.PORT ?? 8787}`;
+  return url.replace(/\/$/, '');
+}
+
 export function billingConfigFromEnv(env: NodeJS.ProcessEnv = process.env): BillingConfig {
   return {
     secretKey: env.STRIPE_SECRET_KEY || undefined,
     webhookSecret: env.STRIPE_WEBHOOK_SECRET || undefined,
     prices: { starter: env.STRIPE_PRICE_STARTER || undefined, pro: env.STRIPE_PRICE_PRO || undefined, lifetime: env.STRIPE_PRICE_LIFETIME || undefined },
-    appUrl: (env.APP_URL || `http://localhost:${env.PORT ?? 8787}`).replace(/\/$/, ''),
+    appUrl: publicUrlFromEnv(env),
   };
 }
 
