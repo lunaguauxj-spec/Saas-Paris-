@@ -1,10 +1,44 @@
 import { useEffect, useState } from 'react';
-import { api, type ProbabilityExplanation, type ScenarioSpec } from '../lib/api';
+import { api, ApiError, type ProbabilityExplanation, type ScenarioSpec } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { dateTime, pct, qualityClass, relativeTime } from '../lib/format';
 import { FactorBars } from './FactorBars';
 import { ProbabilityBar, uncertaintyLabel } from './ProbabilityCard';
 
 /** « Pourquoi X % ? » — explication détaillée produite par le moteur (pas par un LLM). */
+function ThresholdAlert({ eventId, spec, label, p }: { eventId: string; spec: ScenarioSpec; label: string; p: number }) {
+  const { me } = useAuth();
+  const [threshold, setThreshold] = useState(String(Math.round(p * 100 + (p < 0.5 ? 10 : -10))));
+  const [direction, setDirection] = useState<'above' | 'below'>(p < 0.5 ? 'above' : 'below');
+  const [msg, setMsg] = useState<string | null>(null);
+  if (!me?.entitlements.alertKinds.includes('probability_threshold')) return null;
+  const create = async () => {
+    try {
+      await api.addAlert({ kind: 'probability_threshold', eventId, spec, label, threshold: Number(threshold) / 100, direction });
+      setMsg('Alerte créée : vous serez notifié dans l’application.');
+    } catch (e) {
+      setMsg(e instanceof ApiError ? e.message : 'Impossible de créer l’alerte.');
+    }
+  };
+  return (
+    <div className="section">
+      <h4>Alerte de probabilité</h4>
+      <div className="row">
+        <select value={direction} onChange={(e) => setDirection(e.target.value as 'above' | 'below')} aria-label="Sens">
+          <option value="above">Si la probabilité dépasse</option>
+          <option value="below">Si la probabilité descend sous</option>
+        </select>
+        <input value={threshold} onChange={(e) => setThreshold(e.target.value)} inputMode="numeric" style={{ width: 80 }} aria-label="Seuil en pourcentage" />
+        <span className="muted">%</span>
+        <button className="btn sm" onClick={create}>
+          Créer l’alerte
+        </button>
+      </div>
+      {msg && <p className="small muted" style={{ marginTop: 8 }}>{msg}</p>}
+    </div>
+  );
+}
+
 export function ExplainDrawer({ eventId, spec, onClose }: { eventId: string; spec: ScenarioSpec; onClose: () => void }) {
   const [ex, setEx] = useState<ProbabilityExplanation | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -127,6 +161,7 @@ export function ExplainDrawer({ eventId, spec, onClose }: { eventId: string; spe
                 </div>
               </>
             )}
+            {ok && <ThresholdAlert eventId={eventId} spec={spec} label={e.label} p={e.probability!} />}
             {ex.dataQuality.missing.length > 0 && (
               <div className="section">
                 <h4>Données manquantes pour cet événement</h4>

@@ -1,18 +1,18 @@
 export const SPORT_LABEL: Record<string, string> = { football: 'Football', tennis: 'Tennis', basketball: 'Basketball', hockey: 'Hockey' };
-export const SPORT_ICON: Record<string, string> = { football: '⚽', tennis: '🎾', basketball: '🏀', hockey: '🏒' };
+export const PLAN_LABEL: Record<string, string> = { none: 'Sans abonnement', starter: 'Starter', pro: 'Pro', lifetime: 'Lifetime' };
 
 export function pct(p: number | undefined | null, digits = 1): string {
   if (p === undefined || p === null || !Number.isFinite(p)) return '—';
   return `${(100 * p).toFixed(digits).replace('.', ',')} %`;
 }
 
-export function pctNum(p: number, digits = 1): string {
-  return (100 * p).toFixed(digits).replace('.', ',');
-}
-
 export function num(x: number | undefined | null, digits = 2): string {
   if (x === undefined || x === null || !Number.isFinite(x)) return '—';
   return x.toFixed(digits).replace('.', ',');
+}
+
+export function money(cents: number, currency = 'eur'): string {
+  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currency.toUpperCase(), minimumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
 }
 
 export function dateTime(iso: string | null | undefined): string {
@@ -23,6 +23,26 @@ export function dateTime(iso: string | null | undefined): string {
 export function dateLong(iso: string | null | undefined): string {
   if (!iso) return '—';
   return new Date(iso).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+/** Première lettre en majuscule uniquement (« Lundi 30 novembre 2026 à 20:45 »). */
+export function capitalize(s: string): string {
+  return s ? s[0].toUpperCase() + s.slice(1) : s;
+}
+
+/** Heure de réinitialisation des quotas, toujours exprimée en heure de Paris. */
+export function parisDateTime(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+}
+
+export function dateShort(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+export function timeOf(iso: string): string {
+  return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 }
 
 /** « aujourd'hui à 14:32 » / « hier à … » / date. */
@@ -67,11 +87,22 @@ export const CATEGORY_LABEL: Record<string, string> = {
 };
 
 export const GROUP_LABEL: Record<string, string> = {
-  all: 'Toutes les probabilités',
+  all: 'Toutes',
   teams: 'Équipes',
   players: 'Joueurs',
   totals: 'Totaux',
   handicap: 'Handicap',
   scenarios: 'Scénarios',
-  individual: 'Statistiques individuelles',
+  individual: 'Stats individuelles',
 };
+
+export function initials(name: string): string {
+  return name
+    .replace(/[^\p{L}\p{N} ]/gu, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 3)
+    .toUpperCase();
+}

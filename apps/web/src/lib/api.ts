@@ -11,19 +11,231 @@ import type {
 
 export type { CalibrationReport, EventAnalysis, EventFixture, OddsComparison, ProbabilityEstimate, ProbabilityExplanation, ScenarioSpec };
 
+export type PlanId = 'none' | 'starter' | 'pro' | 'lifetime';
+
+export interface Entitlements {
+  analysesPerDay: number | null;
+  analysesFairUsePerDay: number;
+  aiMessagesPerDay: number;
+  aiMessagesPerMonth: number;
+  probabilities: 'none' | 'core' | 'all';
+  customScenarios: boolean;
+  compareProbabilities: boolean;
+  advancedFilters: boolean;
+  oddsComparison: boolean;
+  h2h: 'none' | 'basic' | 'full';
+  players: 'none' | 'basic' | 'advanced';
+  matchups: boolean;
+  statistics: 'none' | 'essential' | 'advanced';
+  probabilityCenter: 'none' | 'essential' | 'full';
+  historyDays: number | null;
+  favoritesMax: number;
+  alertsMax: number;
+  alertKinds: string[];
+}
+
+export interface Usage {
+  timezone: string;
+  dayKey: string;
+  resetAt: string;
+  analyses: { used: number; limit: number | null; fairUse: number; remaining: number | null; unlockedToday: string[] };
+  ai: { usedToday: number; limitPerDay: number; usedMonth: number; limitPerMonth: number; remainingToday: number };
+}
+
+export interface BillingStatus {
+  configured: boolean;
+  missing: string[];
+  checkoutAvailable: { starter: boolean; pro: boolean; lifetime: boolean };
+}
+
+export interface Me {
+  user: { id: string; email: string; name: string; createdAt: string; prefs: { favoriteSports?: string[]; notifyInApp?: boolean; notifyEmail?: boolean; theme?: 'dark' | 'light' | 'system' } };
+  plan: PlanId;
+  planSource: 'subscription' | 'lifetime' | 'grant' | 'none';
+  entitlements: Entitlements;
+  subscription: null | { id: string; plan: string; status: string; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean };
+  lifetime: null | { id: string; purchasedAt: string; amount: number; currency: string };
+  grant: null | { plan: string; reason: string; expiresAt: string | null };
+  usage: Usage;
+  billing: BillingStatus;
+  notificationsUnread: number;
+}
+
+export interface PublicPlan {
+  id: 'starter' | 'pro' | 'lifetime';
+  name: string;
+  tagline: string;
+  priceCents: number;
+  currency: string;
+  billing: 'monthly' | 'one_time';
+  badge?: string;
+  cta?: string;
+  highlights: string[];
+  limitsNote?: string;
+  entitlements: Entitlements;
+}
+
+export interface PlansResponse {
+  plans: PublicPlan[];
+  comparison: Array<{ feature: string; starter: string; pro: string; lifetime: string }>;
+  comparisonNote: string;
+  quotaTimezone: string;
+  billing: BillingStatus;
+}
+
 export interface Meta {
   engine: { name: string; version: string };
-  sports: string[];
   counts: Record<string, number>;
   sources: Array<DataSourceInfo & { lastFetchAt: string | null; lastStatus: string | null }>;
   syntheticDataPresent: boolean;
   ai: { available: boolean; model: string | null; mode: 'claude' | 'deterministic' };
-  odds: { connected: boolean; provider: string | null };
+  odds: { provider: string | null };
+  billing: BillingStatus;
+  supportEmail: string | null;
   ledger: { ok: boolean; checked: number; firstBrokenId: number | null };
   now: string;
 }
 
-export type AnalysisResponse = EventAnalysis & { ledger: { recorded: number; snapshotId: string | null; reason?: string }; fromCache: boolean };
+export interface IntelligenceScore {
+  score: number;
+  label: string;
+  components: { dataQuality: number; confidence: number; precision: number };
+  formula: string;
+}
+
+export interface MatchupRow {
+  title: string;
+  left: { label: string; value: number; percentile?: number; unit?: string };
+  right: { label: string; value: number; percentile?: number; unit?: string };
+  edge: 'left' | 'right' | 'balanced';
+  note: string;
+}
+
+export interface ShapedAnalysis extends EventAnalysis {
+  h2hMeetings: Array<{ date: string; competition: string; home: string; away: string; score: string; winner: string; surface?: string }> | null;
+  matchups: null | { rows: MatchupRow[]; stats: Array<{ stat: string; home: number; awayConceded: number; away: number; homeConceded: number; window: number }>; players: Array<{ name: string; side: string; matchupIndex: number }> };
+  intelligenceScore: IntelligenceScore | null;
+  access: {
+    plan: PlanId;
+    probabilities: 'none' | 'core' | 'all';
+    lockedEstimates: number;
+    lockedByCategory: Record<string, number>;
+    statistics: string;
+    h2h: string;
+    players: string;
+    matchups: boolean;
+    customScenarios: boolean;
+    compareProbabilities: boolean;
+    advancedFilters: boolean;
+    oddsComparison: boolean;
+  };
+}
+
+export interface AnalysisResult {
+  analysis: ShapedAnalysis;
+  charged: boolean;
+  usage: Usage;
+  ledger: { recorded: number; snapshotId: string | null; reason?: string };
+}
+
+export interface EventPreview {
+  event: EventFixture;
+  unlockedToday: boolean;
+  requiresCredit: boolean;
+  canAnalyze: boolean;
+  usage: Usage;
+  favorite: boolean;
+}
+
+export interface EventSummary {
+  event: EventFixture;
+  intelligenceScore: IntelligenceScore | null;
+  main: Array<{ id: string; label: string; probability?: number; interval?: { low: number; high: number; level: number }; dataQuality: number; category: string; spec: ScenarioSpec }>;
+  status: 'ok' | 'insufficient_data';
+}
+
+export interface Dashboard {
+  now: string;
+  today: string;
+  timezone: string;
+  counts: { today: Record<string, number>; tomorrow: Record<string, number>; live: Record<string, number> };
+  upcoming: EventFixture[];
+  live: EventFixture[];
+  favoriteEvents: EventFixture[];
+  recent: HistoryItem[];
+  highlights: EventSummary[];
+  usage: Usage;
+}
+
+export interface HistoryItem {
+  eventId: string;
+  viewedAt: string;
+  summary: { sport: string; competition: string; startTime: string; home: string; away: string; intelligenceScore: number | null; main: Array<{ label: string; probability?: number }> };
+}
+
+export interface Favorite {
+  id: number;
+  kind: 'event' | 'team' | 'player' | 'sport';
+  ref: string;
+  label: string;
+  sport: string | null;
+  createdAt: string;
+}
+
+export interface Alert {
+  id: number;
+  kind: string;
+  eventId: string | null;
+  teamId: string | null;
+  label: string;
+  threshold: number | null;
+  direction: string | null;
+  active: boolean;
+  lastValue: number | null;
+  lastTriggeredAt: string | null;
+  createdAt: string;
+}
+
+export interface Notification {
+  id: number;
+  title: string;
+  body: string;
+  link: string | null;
+  createdAt: string;
+  read: boolean;
+}
+
+export interface ChatAttachment {
+  type: 'probabilities' | 'matches';
+  title: string;
+  eventId?: string;
+  items: Array<{ label: string; probability: number | null; low?: number | null; high?: number | null; eventId?: string; score?: number | null }>;
+}
+
+export interface ChatMessageMeta {
+  mode?: 'claude' | 'deterministic';
+  grounded?: boolean;
+  unverified?: string[];
+  attachments?: ChatAttachment[];
+  followUps?: string[];
+  toolCalls?: string[];
+  notice?: string;
+  model?: string;
+}
+
+export interface ChatResponse {
+  answer: string;
+  mode: 'claude' | 'deterministic';
+  grounded: boolean;
+  unverified: string[];
+  toolCalls: Array<{ name: string; input: unknown }>;
+  attachments?: ChatAttachment[];
+  followUps?: string[];
+  model?: string;
+  notice?: string;
+  conversationId: string;
+  usage: Usage['ai'];
+}
 
 export interface CalibrationResponse {
   kind: 'prematch' | 'backtest';
@@ -39,42 +251,87 @@ export interface CalibrationResponse {
   pendingResolution: number;
 }
 
-export interface ChatResponse {
-  answer: string;
-  mode: 'claude' | 'deterministic';
-  grounded: boolean;
-  unverified: string[];
-  toolCalls: Array<{ name: string; input: unknown }>;
-  model?: string;
-  notice?: string;
+export interface Invoice {
+  id: string;
+  kind: string;
+  description: string;
+  amount: number;
+  currency: string;
+  status: string;
+  invoiceUrl: string | null;
+  invoicePdf: string | null;
+  createdAt: string;
 }
 
-async function req<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, { ...init, headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) } });
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly code: string,
+    readonly details: Record<string, unknown> = {},
+  ) {
+    super(message);
+  }
+}
+
+async function req<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
+  const { json, ...rest } = init ?? {};
+  const res = await fetch(path, {
+    credentials: 'same-origin',
+    ...rest,
+    headers: { ...(json !== undefined || (rest.method && rest.method !== 'GET') ? { 'content-type': 'application/json' } : {}), ...(rest.headers ?? {}) },
+    body: json !== undefined ? JSON.stringify(json) : rest.method && rest.method !== 'GET' ? '{}' : undefined,
+  });
   const body = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
-  if (!res.ok) throw new Error((body as { error?: string }).error ?? `HTTP ${res.status}`);
+  if (!res.ok) {
+    const b = body as { error?: string; code?: string; details?: Record<string, unknown> };
+    if (res.status === 401 && b.code === 'auth_required') window.dispatchEvent(new CustomEvent('sportiq:unauthorized'));
+    throw new ApiError(res.status, b.error ?? `HTTP ${res.status}`, b.code ?? 'error', b.details ?? {});
+  }
   return body as T;
 }
 
 const enc = encodeURIComponent;
+const qs = (q: Record<string, string | undefined>) => new URLSearchParams(Object.entries(q).filter(([, v]) => v) as Array<[string, string]>).toString();
 
 export const api = {
   meta: () => req<Meta>('/api/meta'),
-  events: (q: { sport?: string; status?: string; q?: string } = {}) => {
-    const p = new URLSearchParams(Object.entries(q).filter(([, v]) => v) as Array<[string, string]>);
-    return req<EventFixture[]>(`/api/events?${p}`);
-  },
-  analysis: (id: string, refresh = false) => req<AnalysisResponse>(`/api/events/${enc(id)}/analysis${refresh ? '?refresh=1' : ''}`),
-  scenarios: (id: string, specs: ScenarioSpec[]) => req<ProbabilityEstimate[]>(`/api/events/${enc(id)}/scenarios`, { method: 'POST', body: JSON.stringify({ specs }) }),
-  explain: (id: string, spec: ScenarioSpec) => req<ProbabilityExplanation>(`/api/events/${enc(id)}/explain`, { method: 'POST', body: JSON.stringify({ spec }) }),
+  plans: () => req<PlansResponse>('/api/plans'),
+  me: () => req<Me>('/api/me'),
+  signup: (email: string, password: string, name: string) => req<Me>('/api/auth/signup', { method: 'POST', json: { email, password, name } }),
+  login: (email: string, password: string) => req<Me>('/api/auth/login', { method: 'POST', json: { email, password } }),
+  logout: () => req<{ ok: true }>('/api/auth/logout', { method: 'POST' }),
+  updateMe: (patch: { name?: string; prefs?: Me['user']['prefs'] }) => req<Me>('/api/me', { method: 'PATCH', json: patch }),
+  changePassword: (current: string, next: string) => req<{ ok: true; message: string }>('/api/me/password', { method: 'POST', json: { current, next } }),
+  usageLog: () => req<Array<{ kind: string; ref: string; day_key: string; outcome: string; plan: string; created_at: string }>>('/api/usage/log'),
+  dashboard: () => req<Dashboard>('/api/dashboard'),
+  events: (q: { sport?: string; day?: string; q?: string } = {}) => req<EventFixture[]>(`/api/events?${qs(q)}`),
+  event: (id: string) => req<EventPreview>(`/api/events/${enc(id)}`),
+  analysis: (id: string, refresh = false) => req<AnalysisResult>(`/api/events/${enc(id)}/analysis`, { method: 'POST', json: { refresh } }),
+  scenarios: (id: string, specs: ScenarioSpec[]) => req<ProbabilityEstimate[]>(`/api/events/${enc(id)}/scenarios`, { method: 'POST', json: { specs } }),
+  explain: (id: string, spec: ScenarioSpec) => req<ProbabilityExplanation>(`/api/events/${enc(id)}/explain`, { method: 'POST', json: { spec } }),
   odds: (id: string) => req<OddsComparison>(`/api/events/${enc(id)}/odds`),
-  history: (id: string) =>
-    req<{ snapshots: Array<{ snapshot_id: string; computed_at: string; n: number; model_version: string; kind: string }>; latest: Array<{ label: string; probability: number; computedAt: string; spec: ScenarioSpec }>; result: unknown }>(
-      `/api/events/${enc(id)}/history`,
-    ),
-  calibration: (q: { sport?: string; market?: string; kind?: string } = {}) => {
-    const p = new URLSearchParams(Object.entries(q).filter(([, v]) => v) as Array<[string, string]>);
-    return req<CalibrationResponse>(`/api/calibration?${p}`);
-  },
-  chat: (messages: Array<{ role: 'user' | 'assistant'; content: string }>, eventId?: string) => req<ChatResponse>('/api/chat', { method: 'POST', body: JSON.stringify({ messages, eventId }) }),
+  ledger: (id: string) => req<{ snapshots: Array<{ snapshot_id: string; computed_at: string; n: number; model_version: string }>; result: unknown }>(`/api/events/${enc(id)}/history`),
+  probabilityCenter: (sport?: string) => req<{ mode: 'essential' | 'full'; items: EventSummary[]; generatedAt: string }>(`/api/probability-center?${qs({ sport })}`),
+  calibration: (q: { sport?: string; kind?: string } = {}) => req<CalibrationResponse>(`/api/calibration?${qs(q)}`),
+  favorites: () => req<Favorite[]>('/api/favorites'),
+  addFavorite: (f: { kind: Favorite['kind']; ref: string; label: string; sport?: string }) => req<Favorite[]>('/api/favorites', { method: 'POST', json: f }),
+  removeFavorite: (id: number) => req<Favorite[]>(`/api/favorites/${id}`, { method: 'DELETE' }),
+  history: () => req<{ items: HistoryItem[]; windowDays: number | null; hiddenOlder: number }>('/api/history'),
+  alerts: () => req<{ items: Alert[]; limit: number; kinds: string[] }>('/api/alerts'),
+  addAlert: (a: Record<string, unknown>) => req<Alert[]>('/api/alerts', { method: 'POST', json: a }),
+  removeAlert: (id: number) => req<Alert[]>(`/api/alerts/${id}`, { method: 'DELETE' }),
+  notifications: () => req<{ items: Notification[]; unread: number }>('/api/notifications'),
+  readNotifications: () => req<{ ok: true }>('/api/notifications/read', { method: 'POST' }),
+  conversations: () => req<Array<{ id: string; title: string; eventId: string | null; updatedAt: string }>>('/api/conversations'),
+  conversation: (id: string) => req<{ id: string; title: string; eventId: string | null; messages: Array<{ role: 'user' | 'assistant'; content: string; meta: ChatMessageMeta | null; createdAt: string }> }>(`/api/conversations/${enc(id)}`),
+  deleteConversation: (id: string) => req<{ ok: true }>(`/api/conversations/${enc(id)}`, { method: 'DELETE' }),
+  chat: (message: string, conversationId?: string, eventId?: string) => req<ChatResponse>('/api/chat', { method: 'POST', json: { message, conversationId, eventId } }),
+  billing: () => req<Me & { invoices: { items: Invoice[]; warning: string | null } }>('/api/billing'),
+  checkout: (plan: 'starter' | 'pro' | 'lifetime') => req<{ url: string; id: string }>('/api/billing/checkout', { method: 'POST', json: { plan } }),
+  confirmCheckout: (sessionId: string) => req<{ status: string; paymentStatus: string; plan: PlanId }>('/api/billing/confirm', { method: 'POST', json: { sessionId } }),
+  changePlan: (plan: 'starter' | 'pro') => req<Me>('/api/billing/change-plan', { method: 'POST', json: { plan } }),
+  cancel: () => req<Me>('/api/billing/cancel', { method: 'POST' }),
+  resume: () => req<Me>('/api/billing/resume', { method: 'POST' }),
+  portal: () => req<{ url: string }>('/api/billing/portal', { method: 'POST' }),
 };

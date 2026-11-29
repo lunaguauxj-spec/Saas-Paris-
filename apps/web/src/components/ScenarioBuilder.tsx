@@ -118,7 +118,7 @@ export function ScenarioBuilder({ analysis, onResult }: { analysis: EventAnalysi
     }
   };
   return (
-    <div className="card panel">
+    <div className="card pad">
       <h3>Scénario personnalisé</h3>
       <div className="row">
         <select value={mi} onChange={(e) => choose(Number(e.target.value))} aria-label="Marché">

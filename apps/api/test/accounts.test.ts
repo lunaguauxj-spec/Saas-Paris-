@@ -68,7 +68,7 @@ describe('Starter : exactement 2 analyses complètes par jour (contrôle serveur
     const r = await a.post(`/api/events/${ev(2)}/analysis`);
     expect(r.status).toBe(429);
     expect(r.body.code).toBe('quota_exceeded');
-    expect(r.body.error).toContain('Vous avez utilisé vos 2 analyses de votre abonnement Starter pour aujourd’hui');
+    expect(r.body.error).toContain('Vous avez utilisé vos 2 analyses gratuites de votre abonnement Starter pour aujourd’hui.');
     expect(r.body.details.resetAt).toBeTruthy();
     expect((await a.get('/api/dashboard')).status).toBe(200);
     expect((await a.get('/api/history')).status).toBe(200);

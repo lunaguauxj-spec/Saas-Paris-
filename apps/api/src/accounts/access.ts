@@ -217,7 +217,7 @@ export class AccessService {
   private quotaError(plan: PlanId, cap: number): QuotaError {
     const reset = nextQuotaReset(this.now()).toISOString();
     return plan === 'starter'
-      ? new QuotaError('quota_exceeded', `Vous avez utilisé vos ${cap} analyses de votre abonnement Starter pour aujourd’hui.`, { plan, limit: cap, resetAt: reset })
+      ? new QuotaError('quota_exceeded', `Vous avez utilisé vos ${cap} analyses gratuites de votre abonnement Starter pour aujourd’hui.`, { plan, limit: cap, resetAt: reset })
       : new QuotaError('quota_exceeded', `Limite d’usage raisonnable atteinte (${cap} analyses aujourd’hui).`, { plan, limit: cap, resetAt: reset });
   }
 

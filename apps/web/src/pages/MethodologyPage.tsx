@@ -4,11 +4,13 @@ import { dateTime } from '../lib/format';
 export function MethodologyPage({ meta }: { meta: Meta | null }) {
   return (
     <div className="grid" style={{ maxWidth: 900 }}>
-      <div>
-        <h1>Méthodologie du SportIQ Probability Engine</h1>
-        <p className="muted">Version {meta?.engine.version ?? '—'} · les probabilités sont calculées par des modèles statistiques, jamais générées par l’IA conversationnelle.</p>
+      <div className="page-head" style={{ marginBottom: 0 }}>
+        <div>
+          <h1>Méthodologie du Probability Engine</h1>
+          <p>Version {meta?.engine.version ?? '—'} · les probabilités sont calculées par des modèles statistiques, jamais générées par l’IA conversationnelle.</p>
+        </div>
       </div>
-      <div className="card panel">
+      <div className="card pad">
         <h3>Pipeline</h3>
         <ol className="steps">
           <li>Collecte des données réelles (adaptateurs par source, format canonique).</li>
@@ -25,7 +27,7 @@ export function MethodologyPage({ meta }: { meta: Meta | null }) {
           <li>Facteurs : chaque composante est neutralisée (ablation) pour mesurer son effet en points de pourcentage.</li>
         </ol>
       </div>
-      <div className="card panel">
+      <div className="card pad">
         <h3>Modèles par sport</h3>
         <p>
           <strong>Football.</strong> GLM de Poisson pénalisé (attaque, défense, avantage du terrain, repos) pondéré dans le temps, écarts-types a priori estimés par Bayes empirique ; matrice des scores avec correction de Dixon & Coles (1997). Mi-temps : part de buts en 1re période estimée. Corners, cartons, tirs : GLM dédiés, binomiale négative si sur-dispersion. Joueurs : part des buts/passes de l’équipe (a priori par poste, Beta) × buts attendus × minutes.
@@ -40,7 +42,7 @@ export function MethodologyPage({ meta }: { meta: Meta | null }) {
           <strong>Hockey.</strong> GLM de Poisson sur 60 minutes, prolongation (vainqueur selon les taux) et tirs au but (50/50), part des égalités décidées en prolongation estimée. Tirs (binomiale négative), arrêts des gardiens (tirs × % d’arrêts Beta), joueurs (part des buts/points × temps de glace).
         </p>
       </div>
-      <div className="card panel">
+      <div className="card pad">
         <h3>Règles d’intégrité</h3>
         <ul className="steps">
           <li>Aucune statistique, probabilité, cote, blessure ou composition n’est inventée.</li>
@@ -52,7 +54,7 @@ export function MethodologyPage({ meta }: { meta: Meta | null }) {
         </ul>
       </div>
       {meta && (
-        <div className="card panel">
+        <div className="card pad">
           <h3>Sources connectées</h3>
           {meta.sources.length ? (
             <table className="data small">

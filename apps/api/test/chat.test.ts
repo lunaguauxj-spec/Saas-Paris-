@@ -6,6 +6,7 @@ import { openDb } from '../src/db.ts';
 import { createContext } from '../src/context.ts';
 import { ingest } from '../src/ingest/service.ts';
 import { chat, setAnthropicClient } from '../src/ai/chat.ts';
+import { allowedPercentages } from '../src/ai/grounding.ts';
 
 /** Faux serveur Messages API : vérifie la boucle d'outils et la relance d'ancrage, sans appel réseau. */
 function fakeClient(script: Array<(body: any) => any>) {
@@ -41,7 +42,12 @@ describe('SportIQ AI — boucle d’outils Claude (client simulé)', () => {
       (body) => {
         const result = JSON.parse(body.messages[body.messages.length - 1].content[0].content);
         realPct = String(result.scenarios[0].probability_pct).replace('.', ',');
-        return [{ type: 'text', text: 'Victoire domicile : 99,9 %.' }];
+        // Valeur inventée garantie absente des valeurs autorisées (le jeu synthétique dépend de la date)
+        const allowed = allowedPercentages([result]);
+        let fake = 99.9;
+        for (let k = 999; k > 0 && (allowed.has(fake.toFixed(1)) || Number.isInteger(fake)); k -= 7) fake = k / 10;
+        expect(allowed.has(fake.toFixed(1))).toBe(false);
+        return [{ type: 'text', text: `Victoire domicile : ${fake.toFixed(1).replace('.', ',')} %.` }];
       },
       () => [{ type: 'text', text: `Victoire domicile : ${realPct} %.` }],
     ]);
