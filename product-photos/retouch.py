@@ -41,8 +41,30 @@ def fill_holes(m):
     ff = f.copy(); cv2.floodFill(ff, None, (0, 0), 1)
     return np.maximum(m, 1 - ff[1:-1, 1:-1])
 
-def refine_alpha(rgb, m, thresh=0.5, key_white=False):
+def chroma_grow(rgb, hard, cmin=9.0):
+    # add saturated (coloured) pixels connected to the product: pale coloured straps on neutral desks
+    lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
+    c = np.hypot(lab[..., 1] - 128, lab[..., 2] - 128)
+    col = (c > cmin).astype(np.uint8)
+    col = cv2.morphologyEx(col, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    seed = cv2.dilate(hard.astype(np.uint8), np.ones((9, 9), np.uint8))
+    n, lab_, st, _ = cv2.connectedComponentsWithStats(np.maximum(col, hard.astype(np.uint8)), 8)
+    keep = np.unique(lab_[seed > 0]); keep = keep[keep > 0]
+    grown = np.isin(lab_, keep).astype(np.float32)
+    grown = cv2.morphologyEx(grown, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    return np.maximum(hard, grown)
+
+def refine_alpha(rgb, m, thresh=0.5, key_white=False, chroma=None):
     hard = (m > thresh).astype(np.float32)
+    if chroma:
+        hard = chroma_grow(rgb, hard, chroma)
+        # keep only the main object and parts touching it (drops stray props)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(hard.astype(np.uint8), 8)
+        if n > 2:
+            big = 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])
+            near = cv2.dilate((lab == big).astype(np.uint8), np.ones((25, 25), np.uint8))
+            keep = np.unique(lab[near > 0]); keep = keep[keep > 0]
+            hard = np.isin(lab, keep).astype(np.float32)
     if white_bg(rgb):
         # studio white background: everything not connected-to-border white is product.
         nb = (rgb.min(axis=2) < 246).astype(np.uint8)
@@ -171,10 +193,13 @@ def shadows(alpha, mode, dark):
     return np.clip(sh, 0, 1)
 
 def studio(path, out, bd='ivoire', mode='stand', fill=0.70, vfill=0.62, ycenter=0.53, clarity=0.22, seed=0, save_mask=None,
-           thresh=0.5, key_white=False, anchor=True):
+           thresh=0.5, key_white=False, anchor=True, chroma=None, crop=None):
     rgb = np.asarray(Image.open(path).convert('RGB'))
+    if crop:
+        hh0, ww0 = rgb.shape[:2]; l, t, r, b = crop
+        rgb = np.ascontiguousarray(rgb[int(t * hh0):hh0 - int(b * hh0), int(l * ww0):ww0 - int(r * ww0)])
     m = isnet_mask(rgb)
-    a = refine_alpha(rgb, m, thresh, key_white)
+    a = refine_alpha(rgb, m, thresh, key_white, chroma)
     hh, ww = a.shape
     touch = {}
     if anchor:
@@ -252,4 +277,86 @@ if __name__ == '__main__':
             if kind == 'studio': studio(src, out, seed=int(idx), **cfg)
             elif kind == 'grade': grade(src, out, **cfg)
             cfg['kind'] = kind
+            print('ok', out, flush=True)
+
+
+# ---------- 3-photo series helpers (4:5 frames, no product pixel changes) ----------
+def _finish(img, out, max_up=2.0, target_w=1600):
+    h, w = img.shape[:2]
+    s = min(target_w / w, max_up)
+    nw, nh = int(round(w * s)), int(round(h * s))
+    img = cv2.resize(img, (nw, nh), interpolation=cv2.INTER_LANCZOS4 if s > 1 else cv2.INTER_AREA)
+    img = sharpen_L(np.clip(img, 0, 255), amount=0.4 if s <= 1.3 else 0.3, sigma=1.0 if s <= 1.3 else 1.3)
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(out, quality=93, subsampling=0, optimize=True)
+
+def _trim(rgb):
+    g = rgb.min(axis=2)
+    rows = np.where(~((g > 245).mean(axis=1) > 0.97))[0]; cols = np.where(~((g > 245).mean(axis=0) > 0.97))[0]
+    return rgb[rows.min():rows.max() + 1, cols.min():cols.max() + 1]
+
+def life(path, out, cx=None, cy=None, clarity=0.15, crop_b=0.0, **_):
+    """Lifestyle/desk photo: luminance-only grade, then a 4:5 crop centred on the product."""
+    rgb = np.asarray(Image.open(path).convert('RGB'))
+    rgb = _trim(rgb)
+    if crop_b: rgb = np.ascontiguousarray(rgb[:rgb.shape[0] - int(rgb.shape[0] * crop_b)])
+    h, w = rgb.shape[:2]
+    if cx is None:
+        m = isnet_mask(rgb) > 0.5
+        ys, xs = np.nonzero(m)
+        cx, cy = (xs.mean() / w, ys.mean() / h) if len(xs) else (0.5, 0.5)
+    if w / h > 0.8:   # too wide: crop width
+        cw, ch = int(h * 0.8), h
+    else:             # too tall: crop height
+        cw, ch = w, int(w / 0.8)
+    x0 = int(np.clip(cx * w - cw / 2, 0, w - cw)); y0 = int(np.clip(cy * h - ch / 2, 0, h - ch))
+    crop = rgb[y0:y0 + ch, x0:x0 + cw].astype(np.float32)
+    _finish(tone_luminance(crop, None, clarity=clarity), out)
+
+def pad(path, out, clarity=0.15, crop_b=0.0, crop_t=0.0, **_):
+    """Square flat-lay where every piece matters: extend the background (top/bottom) to 4:5 instead of cropping."""
+    rgb = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    h0 = rgb.shape[0]; rgb = rgb[int(h0 * crop_t):h0 - int(h0 * crop_b)]
+    rgb = tone_luminance(rgb, None, clarity=clarity)
+    h, w = rgb.shape[:2]
+    th = int(round(w / 0.8)); extra = th - h
+    if extra > 0:
+        t = extra // 2; b = extra - t
+        big = cv2.copyMakeBorder(rgb, t, b, 0, 0, cv2.BORDER_REPLICATE)
+        # plain backdrop tone taken from the photo's own background (top band), as on a seamless sweep
+        tone = np.median(rgb[:max(4, h // 20)].reshape(-1, 3), axis=0)
+        soft = np.empty_like(big); soft[:] = tone
+        wgt = np.zeros((th, 1, 1), np.float32)
+        ramp = 24
+        for y in range(th):
+            d = max(t - y, y - (t + h - 1), 0)
+            wgt[y] = min(1.0, d / ramp)
+        rgb = big * (1 - wgt) + soft * wgt
+    _finish(rgb, out)
+
+def detail(path, out, cx=0.5, cy=0.5, cw=0.5, clarity=0.25, **_):
+    """Close-up: 4:5 crop of an existing high-resolution photo (cw = crop width as fraction of image width)."""
+    rgb = np.asarray(Image.open(path).convert('RGB'))
+    h, w = rgb.shape[:2]
+    pw = int(w * cw); ph = int(pw / 0.8)
+    if ph > h: ph = h; pw = int(ph * 0.8)
+    x0 = int(np.clip(cx * w - pw / 2, 0, w - pw)); y0 = int(np.clip(cy * h - ph / 2, 0, h - ph))
+    crop = rgb[y0:y0 + ph, x0:x0 + pw].astype(np.float32)
+    _finish(tone_luminance(crop, None, clarity=clarity), out)
+
+def run_series(plan, outdir, only=None):
+    import json
+    for prod, spec in plan.items():
+        if only and prod != only: continue
+        os.makedirs(f'{outdir}/{prod}', exist_ok=True)
+        for item in spec['items']:
+            if item.get('kind') in (None, 'keep'): continue
+            src = glob.glob(f"orig/{prod}/{int(item['src']):02d}_*")[0]
+            out = f"{outdir}/{prod}/{int(item['slot']):02d}.jpg"
+            cfg = {k: v for k, v in item.items() if k not in ('kind', 'src', 'slot', 'alt', 'role')}
+            k = item['kind']
+            if k == 'studio': studio(src, out, seed=int(item['slot']), **cfg)
+            elif k == 'life': life(src, out, **cfg)
+            elif k == 'pad': pad(src, out, **cfg)
+            elif k == 'detail': detail(src, out, **cfg)
+            elif k == 'grade': grade(src, out, **cfg)
             print('ok', out, flush=True)

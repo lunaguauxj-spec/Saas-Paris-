@@ -16,3 +16,14 @@ coques roses/vertes à sangle pâle, photos portées) reçoivent uniquement la r
 - `manifest.txt` : identifiants Shopify des médias (M = photo masquée sur la boutique, non traitée)
 - `originals/` : fichiers d'origine des photos remplacées (nom = `index_mediaId_..._fichier`), pour restauration
 - `retouched/` : versions envoyées sur Shopify
+
+## v2 — séries de 3 photos par produit
+
+- `v2/plan.json` : pour chaque produit, les photos conservées (traitement, texte alternatif), leur ordre et les photos retirées de la fiche.
+- `v2/state-before.json` : ordre et identifiants des médias avant modification (photos masquées comprises), pour restauration.
+- `v2/originals/` : fichiers d'origine de tous les médias des 11 produits traités.
+- `v2/retouched/` : nouvelles versions (format 4:5, 1600 px de large au maximum).
+
+Affichage : le thème montre la photo de la couleur choisie, puis les photos générales de la fiche.
+Chaque fiche contient donc une photo par couleur (reliée à sa variante) et deux photos générales :
+la cliente voit 3 photos quelle que soit la couleur sélectionnée.
