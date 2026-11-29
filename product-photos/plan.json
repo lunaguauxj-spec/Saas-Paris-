@@ -1,0 +1,487 @@
+{
+ "cabas": {
+  "1": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "stand",
+   "fill": 0.62,
+   "vfill": 0.66
+  },
+  "3": {
+   "kind": "grade"
+  },
+  "7": {
+   "kind": "grade"
+  },
+  "8": {
+   "kind": "grade"
+  },
+  "9": {
+   "kind": "grade"
+  }
+ },
+ "epaule": {
+  "1": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand",
+   "fill": 0.6,
+   "vfill": 0.68
+  },
+  "3": {
+   "kind": "grade"
+  },
+  "7": {
+   "kind": "grade"
+  },
+  "8": {
+   "kind": "grade"
+  },
+  "9": {
+   "kind": "grade"
+  },
+  "10": {
+   "kind": "grade"
+  }
+ },
+ "coque-matelassee": {
+  "1": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "flat",
+   "fill": 0.82,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  },
+  "5": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.76,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  },
+  "6": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "flat",
+   "fill": 0.76,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  },
+  "7": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.76,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  },
+  "8": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "flat",
+   "fill": 0.76,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  }
+ },
+ "portefeuille-long-clout\u00e9": {
+  "1": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.7,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  },
+  "2": {
+   "kind": "grade"
+  },
+  "3": {
+   "kind": "grade"
+  },
+  "4": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.82,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  },
+  "5": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "stand",
+   "fill": 0.72,
+   "key_white": true
+  },
+  "6": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "stand",
+   "fill": 0.68
+  },
+  "7": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "flat",
+   "fill": 0.7,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  },
+  "8": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "flat",
+   "fill": 0.7,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  },
+  "9": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "flat",
+   "fill": 0.7,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  },
+  "10": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.7,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  }
+ },
+ "sac-croco-duo": {
+  "1": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand"
+  },
+  "2": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand",
+   "fill": 0.84
+  },
+  "3": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand"
+  },
+  "4": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand"
+  },
+  "5": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.78,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  },
+  "6": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand"
+  },
+  "7": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand"
+  },
+  "8": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand"
+  }
+ },
+ "sac-boite-croco": {
+  "1": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand",
+   "key_white": true
+  },
+  "3": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "stand"
+  },
+  "4": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand"
+  },
+  "5": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "stand"
+  }
+ },
+ "coque-portefeuille": {
+  "1": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "flat",
+   "fill": 0.8,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  },
+  "3": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "flat",
+   "fill": 0.8,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  },
+  "4": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.66,
+   "vfill": 0.74,
+   "ycenter": 0.5,
+   "thresh": 0.25
+  },
+  "5": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "flat",
+   "fill": 0.66,
+   "vfill": 0.74,
+   "ycenter": 0.5,
+   "thresh": 0.25
+  },
+  "6": {
+   "kind": "grade"
+  },
+  "7": {
+   "kind": "grade"
+  },
+  "8": {
+   "kind": "grade"
+  },
+  "9": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "flat",
+   "fill": 0.66,
+   "vfill": 0.74,
+   "ycenter": 0.5,
+   "thresh": 0.25
+  },
+  "10": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.66,
+   "vfill": 0.74,
+   "ycenter": 0.5,
+   "thresh": 0.25
+  },
+  "11": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.66,
+   "vfill": 0.74,
+   "ycenter": 0.5,
+   "thresh": 0.25
+  },
+  "12": {
+   "kind": "grade"
+  },
+  "13": {
+   "kind": "grade"
+  },
+  "14": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "flat",
+   "fill": 0.66,
+   "vfill": 0.74,
+   "ycenter": 0.5,
+   "thresh": 0.25
+  },
+  "15": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.66,
+   "vfill": 0.74,
+   "ycenter": 0.5,
+   "thresh": 0.25
+  },
+  "16": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.66,
+   "vfill": 0.74,
+   "ycenter": 0.5,
+   "thresh": 0.25
+  },
+  "17": {
+   "kind": "grade"
+  },
+  "18": {
+   "kind": "grade"
+  },
+  "19": {
+   "kind": "studio",
+   "bd": "taupe",
+   "mode": "flat",
+   "fill": 0.66,
+   "vfill": 0.74,
+   "ycenter": 0.5,
+   "thresh": 0.25
+  },
+  "20": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.66,
+   "vfill": 0.74,
+   "ycenter": 0.5,
+   "thresh": 0.25
+  }
+ },
+ "petit-portefeuille": {
+  "1": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand",
+   "fill": 0.64
+  },
+  "2": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand",
+   "fill": 0.64
+  }
+ },
+ "portefeuille-zippe": {
+  "1": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.74,
+   "ycenter": 0.5
+  },
+  "2": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.66,
+   "ycenter": 0.5
+  },
+  "3": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.66,
+   "ycenter": 0.5
+  },
+  "4": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.66,
+   "ycenter": 0.5
+  },
+  "5": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.72,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  }
+ },
+ "porte-cartes-magnetique": {
+  "1": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand",
+   "fill": 0.56,
+   "vfill": 0.6
+  },
+  "2": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "stand",
+   "fill": 0.56,
+   "vfill": 0.6
+  }
+ },
+ "portefeuille-enveloppe": {
+  "1": {
+   "kind": "studio",
+   "bd": "ivoire",
+   "mode": "flat",
+   "fill": 0.72,
+   "vfill": 0.68,
+   "ycenter": 0.5
+  }
+ },
+ "pochette-enveloppe": {
+  "1": {
+   "kind": "grade",
+   "crop": [
+    0,
+    0,
+    0,
+    0.05
+   ]
+  },
+  "2": {
+   "kind": "grade"
+  },
+  "3": {
+   "kind": "grade"
+  },
+  "4": {
+   "kind": "grade",
+   "crop": [
+    0,
+    0,
+    0,
+    0.045
+   ]
+  },
+  "5": {
+   "kind": "grade"
+  },
+  "6": {
+   "kind": "grade",
+   "crop": [
+    0,
+    0,
+    0,
+    0.045
+   ]
+  },
+  "7": {
+   "kind": "grade"
+  },
+  "8": {
+   "kind": "grade"
+  },
+  "9": {
+   "kind": "grade",
+   "crop": [
+    0,
+    0,
+    0,
+    0.05
+   ]
+  }
+ }
+}
