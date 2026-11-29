@@ -13,3 +13,7 @@ Autres changements de la même session :
 - `v2.py` / `v2.json` : descriptions des 6 produits actifs, avec un bloc « Livraison & avantages » (expédition 1-3 j ouvrés, livraison 7-12 j ouvrés, offerte dès 65 €, offre par lot, 14 jours).
 - Thème « Test maroquinerie » : page d'accueil et onglets du catalogue nettoyés (plus de pochette supprimée, plus d'onglet Kits/Homme/Femme vide ou redondant).
 - Photos produits non modifiées.
+
+## Page d'accueil refaite (style « produit vedette », photos marbre)
+Ordre : produit vedette sac croco → bandeau offre → « Six pièces, mille façons de les porter » (6 produits) → bandeau offre par lot → produit vedette portefeuille-pochette (photo à droite) → catégories (images mises à jour) → ligne croco → « À offrir, ou à s'offrir ».
+Toutes les images viennent des photos produits actuelles (aucune photo produit modifiée).
