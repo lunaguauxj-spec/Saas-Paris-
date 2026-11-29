@@ -20,5 +20,10 @@ app.listen(port, () => {
   console.log(`SportIQ sur ${ctx.billingConfig.appUrl} (port ${port}) — base ${dbPath}`);
   console.log(`  ${c.events} événements, ${c.team_matches} matchs, ${c.tennis_matches} matchs de tennis, ${c.player_games} lignes joueurs, ${c.predictions} prévisions enregistrées`);
   console.log(`  Paiement : ${b.configured ? 'Stripe configuré' : `Stripe NON configuré (manque : ${b.missing.join(', ')}) — aucun paiement possible`}`);
+  if (b.configured)
+    ctx.billing.verifyAllPrices().then(
+      (issues) => (issues.length ? issues.forEach((i) => console.warn(`  ⚠ ${i}`)) : console.log('  Tarifs Stripe vérifiés : 10 €/mois, 19 €/mois, 99 € unique')),
+      (e) => console.warn(`  ⚠ Vérification des tarifs Stripe impossible : ${e instanceof Error ? e.message : e}`),
+    );
   if (!process.env.ANTHROPIC_API_KEY) console.log('  SportIQ AI : mode déterministe (définissez ANTHROPIC_API_KEY pour activer Claude)');
 });

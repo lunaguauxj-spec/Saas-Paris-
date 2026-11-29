@@ -43,6 +43,18 @@ function fakeStripe() {
         return s;
       },
     },
+    prices: {
+      retrieve: async (id: string) => {
+        rec('prices.retrieve', id);
+        const spec: Record<string, any> = {
+          price_starter_test: { unit_amount: 1000, type: 'recurring', recurring: { interval: 'month', interval_count: 1 } },
+          price_pro_test: { unit_amount: 1900, type: 'recurring', recurring: { interval: 'month', interval_count: 1 } },
+          price_lifetime_test: { unit_amount: 9900, type: 'one_time', recurring: null },
+          price_wrong_amount: { unit_amount: 1500, type: 'recurring', recurring: { interval: 'month', interval_count: 1 } },
+        };
+        return { id, active: true, currency: 'eur', ...spec[id] };
+      },
+    },
     billingPortal: { sessions: { create: async (p: any) => (rec('portal.create', p), { url: 'https://billing.stripe.test/session' }) } },
     invoices: { list: async (p: any) => (rec('invoices.list', p), { data: [] }) },
     webhooks: real.webhooks,
@@ -202,5 +214,31 @@ describe('Stripe configuré (double de test + vraies signatures)', () => {
   it('confirmation de checkout : session d’un autre utilisateur refusée', async () => {
     s.raw._sessions.cs_other = { id: 'cs_other', status: 'complete', payment_status: 'paid', client_reference_id: 'quelquun-d-autre', metadata: { user_id: 'quelquun-d-autre' } };
     expect((await c.post('/api/billing/confirm', { sessionId: 'cs_other' })).status).toBe(403);
+  });
+});
+
+describe('Tarif Stripe mal configuré : paiement bloqué', () => {
+  let env: TestEnv;
+  let s: ReturnType<typeof fakeStripe>;
+  beforeAll(async () => {
+    s = fakeStripe();
+    env = await startEnv({ stripe: s.fake, billing: { secretKey: 'sk_test_x', webhookSecret: WHSEC, prices: { ...PRICES, pro: 'price_wrong_amount', lifetime: 'price_starter_test' }, appUrl: 'http://127.0.0.1' } });
+  });
+  afterAll(() => env.close());
+  it('montant ou type différent du prix affiché → 503 billing_price_mismatch, aucune session créée', async () => {
+    const c = new Client(env.base);
+    await c.signup('mismatch@example.test');
+    const pro = await c.post('/api/billing/checkout', { plan: 'pro' });
+    expect(pro.status).toBe(503);
+    expect(pro.body.code).toBe('billing_price_mismatch');
+    expect(pro.body.error).toContain('1500 centimes au lieu de 1900');
+    const life = await c.post('/api/billing/checkout', { plan: 'lifetime' });
+    expect(life.body.code).toBe('billing_price_mismatch');
+    expect(life.body.error).toContain('paiement unique');
+    expect(s.calls['checkout.create']).toBeUndefined();
+    expect((await c.get('/api/me')).body.plan).toBe('none');
+    // Le tarif correct reste utilisable
+    const ok = await c.post('/api/billing/checkout', { plan: 'starter' });
+    expect(ok.status).toBe(200);
   });
 });

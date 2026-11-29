@@ -64,6 +64,53 @@ Pour chaque sport :
 
 Détails : [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) · architecture : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
+## Offres et quotas
+
+| | Starter | Pro | Lifetime |
+|---|---|---|---|
+| Prix | 10 €/mois | 19 €/mois | 99 € paiement unique |
+| Analyses complètes | **2 par jour** | usage raisonnable : 150/jour | usage raisonnable : 100/jour |
+| Probabilités | principales (résultat, double chance, totaux, BTTS, sets, tie-breaks, prolongation) | toutes | toutes |
+| Statistiques / H2H / joueurs | essentielles / simplifié / basique | avancées / complet / approfondi | avancées / complet / approfondi |
+| Matchups, scénarios personnalisés, comparaison des cotes | — | oui | oui |
+| SportIQ AI | 5 messages/jour, 100/mois | 60/jour, 1 000/mois | 15/jour, 300/mois |
+| Historique, favoris, alertes | 7 jours, 10, 1 | complet, illimités, 50 | complet, illimités, 20 |
+
+La définition des offres est unique (`apps/api/src/billing/plans.ts`) : la page Tarifs, le tableau comparatif et les contrôles d'accès en dérivent.
+
+**Tout est vérifié côté serveur.** L'offre, les droits, le quota restant et la consommation des crédits sont calculés par l'API à chaque requête ; le frontend ne fait qu'afficher. Le quota Starter :
+
+- 2 analyses complètes par jour, remise à zéro à **minuit, heure de Paris** ;
+- journal `usage_events` en ajout seul (déclencheurs SQLite contre `UPDATE`/`DELETE`), transaction `BEGIN IMMEDIATE` et index unique par (utilisateur, match, jour) : ni rafraîchissement, ni déconnexion, ni plusieurs appareils, ni double clic ne permettent de dépasser ;
+- un match déjà analysé reste consultable toute la journée sans nouveau crédit ;
+- un crédit n'est consommé qu'après une analyse réussie ; une erreur serveur ou une analyse sans résultat n'en consomme pas ; chaque tentative est journalisée (consommée, refusée, non facturée) ;
+- 3e analyse : HTTP 429 et le message « Vous avez utilisé vos 2 analyses gratuites de votre abonnement Starter pour aujourd’hui. », avec l'invitation à passer à Pro.
+
+## Paiement (Stripe)
+
+Sans configuration Stripe, **aucun paiement n'est simulé** : les boutons de paiement sont désactivés avec une explication et l'API répond `503 billing_not_configured`.
+
+1. Dans Stripe, créer trois prix : Starter **10,00 EUR récurrent mensuel**, Pro **19,00 EUR récurrent mensuel**, Lifetime **99,00 EUR paiement unique**.
+2. Renseigner `STRIPE_SECRET_KEY`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_LIFETIME` et `APP_URL`.
+3. Créer un endpoint webhook vers `{APP_URL}/api/billing/webhook` avec les événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded` ; copier son secret dans `STRIPE_WEBHOOK_SECRET`.
+4. Activer le portail client Stripe (moyens de paiement, factures, annulation).
+
+Au démarrage puis avant chaque paiement, le serveur vérifie que chaque prix Stripe correspond exactement au tarif affiché (montant, devise, mensuel ou unique). En cas d'écart, le paiement est bloqué (`503 billing_price_mismatch`) : un client ne peut pas être débité d'un autre montant que celui annoncé.
+
+L'accès n'est accordé que par des événements Stripe **signés** (traités une seule fois) ou par la vérification serveur de la session Checkout au retour du paiement. Gestion couverte : abonnement, paiement unique Lifetime avec facture, upgrade/downgrade au prorata, annulation en fin de période et reprise, échec de paiement (notification), impayé définitif (accès retiré), remboursement Lifetime (accès retiré), historique des paiements et factures, portail client.
+
+Attribution manuelle d'une offre (support, partenaires) — tracée, sans paiement :
+
+```bash
+SPORTIQ_NEW_PASSWORD=… npm run cli -w @sportiq/api -- create-user client@exemple.fr "Nom"
+npm run cli -w @sportiq/api -- grant-plan client@exemple.fr pro --days 30 --reason "geste commercial"
+npm run cli -w @sportiq/api -- user-info client@exemple.fr
+```
+
+## Sécurité des comptes
+
+Mots de passe hachés par scrypt ; jetons de session aléatoires stockés hachés, cookie `HttpOnly`, `SameSite=Lax` (et `Secure` si `APP_URL` est en https), expiration à 30 jours ; limitation des tentatives de connexion ; protection CSRF par contrôle d'origine et JSON obligatoire sur les requêtes qui modifient des données.
+
 ## Garanties d'intégrité
 
 - **Registre immuable.** Des déclencheurs SQLite interdisent `UPDATE` et `DELETE` sur les prévisions. Une prévision pré-match ne peut pas être insérée après le coup d'envoi. Une chaîne de hachage SHA-256 se vérifie par `GET /api/ledger/verify` ou par `cli verify-ledger`. Les prévisions erronées restent visibles.
@@ -74,7 +121,7 @@ Détails : [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) · architecture : [`docs
 ## Tests
 
 ```bash
-npm test          # 51 tests : moteur, API, registre, adaptateurs, IA
+npm test          # 87 tests : moteur, API, comptes, quotas, Stripe, registre, adaptateurs, IA
 npm run typecheck
 ```
 
@@ -84,11 +131,14 @@ Les tests vérifient notamment :
 - la concordance du Markov tennis avec une simulation point par point ;
 - la calibration d'un backtest walk-forward (ECE < 5 %, Brier skill > 0) ;
 - l'immuabilité du registre et le cycle complet prévision → résultat → calibration ;
-- la boucle d'outils de Claude et la relance d'ancrage, avec un client simulé.
+- la boucle d'outils de Claude et la relance d'ancrage, avec un client simulé ;
+- le quota Starter : 2 analyses, 3e refusée, requêtes simultanées, multi-sessions, réanalyse gratuite du même match, erreur serveur non facturée, remise à zéro à minuit heure de Paris ;
+- les droits par offre (probabilités, statistiques, H2H, matchups, IA, alertes) et l'impossibilité de changer d'offre depuis le client ;
+- Stripe avec un double de test et de vraies signatures de webhook : checkout, abonnement, upgrade/downgrade, annulation/reprise, impayé, Lifetime, remboursement, idempotence, prix non conforme bloqué.
 
 ## Configuration
 
-Voir [`.env.example`](.env.example) : `PORT`, `SPORTIQ_DB`, `SPORTIQ_ADMIN_TOKEN`, `ANTHROPIC_API_KEY`, `SPORTIQ_AI_MODEL`, `SPORTIQ_AI_EFFORT`, `ODDS_API_KEY`.
+Voir [`.env.example`](.env.example) : `PORT`, `APP_URL`, `ALLOWED_ORIGINS`, `SPORTIQ_DB`, `SPORTIQ_ADMIN_TOKEN`, `SPORTIQ_SCHEDULER`, `SUPPORT_EMAIL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_LIFETIME`, `ANTHROPIC_API_KEY`, `SPORTIQ_AI_MODEL`, `SPORTIQ_AI_EFFORT`, `ODDS_API_KEY`.
 
 ## Licences des sources
 
@@ -101,4 +151,6 @@ Voir [`.env.example`](.env.example) : `PORT`, `SPORTIQ_DB`, `SPORTIQ_ADMIN_TOKEN
 
 - Les adaptateurs HTTP (LNH, The Odds API, Football-Data) n'ont pas pu être exécutés contre les services réels dans l'environnement de développement, dont le réseau était restreint. Ils analysent les réponses de façon défensive (un champ absent n'est jamais complété) et doivent être validés au premier import réel.
 - Aucune source temps réel (scores en direct, compositions officielles, blessures) n'est branchée par défaut. Le moteur sait exploiter ces données dès qu'un adaptateur les fournit (format canonique).
+- Stripe et Claude n'ont pas pu être appelés réellement depuis l'environnement de développement (réseau restreint, pas de clés) : la logique est testée avec des doubles de test, la première mise en production doit passer par le mode test de Stripe.
+- Les notifications sont internes à l'application (cloche) ; aucun fournisseur d'e-mail n'est branché.
 - Basket : le rythme (pace) est capté implicitement par les ratings ; les prolongations sont incluses dans les scores historiques.

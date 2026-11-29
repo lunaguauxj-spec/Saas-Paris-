@@ -47,6 +47,8 @@ const iso = (unix?: number | null) => (unix ? new Date(unix * 1000).toISOString(
 
 export class BillingService {
   private readonly stripe: Stripe | null;
+  /** Prix Stripe déjà vérifiés (identifiant → horodatage) : évite un appel API à chaque paiement. */
+  private readonly verifiedPrices = new Map<string, number>();
 
   constructor(
     private readonly db: Db,
@@ -81,6 +83,44 @@ export class BillingService {
     return p;
   }
 
+  /**
+   * Garde-fou : le prix Stripe configuré doit correspondre exactement au tarif affiché
+   * (montant, devise, mensuel pour Starter/Pro, paiement unique pour Lifetime). Sinon le
+   * paiement est bloqué : un client ne peut jamais être débité d'un autre montant que celui annoncé.
+   */
+  async verifyPrice(plan: PaidPlanId): Promise<void> {
+    const id = this.priceFor(plan);
+    const at = this.verifiedPrices.get(id);
+    if (at && Date.now() - at < 10 * 60_000) return;
+    const price = await this.client().prices.retrieve(id);
+    const want = PLANS[plan];
+    const problems: string[] = [];
+    if (!price.active) problems.push('prix inactif');
+    if (price.currency !== want.currency) problems.push(`devise ${price.currency} au lieu de ${want.currency}`);
+    if (price.unit_amount !== want.priceCents) problems.push(`montant ${price.unit_amount ?? '?'} centimes au lieu de ${want.priceCents}`);
+    if (plan === 'lifetime') {
+      if (price.type !== 'one_time') problems.push('doit être un paiement unique');
+    } else if (price.type !== 'recurring' || price.recurring?.interval !== 'month' || (price.recurring?.interval_count ?? 1) !== 1) problems.push('doit être un abonnement mensuel');
+    if (problems.length) {
+      this.verifiedPrices.delete(id);
+      throw new BillingError(503, `Le tarif Stripe configuré pour ${want.name} ne correspond pas au prix affiché (${problems.join(', ')}). Paiement bloqué par sécurité.`, 'billing_price_mismatch');
+    }
+    this.verifiedPrices.set(id, Date.now());
+  }
+
+  /** Vérifie les trois tarifs (au démarrage du serveur) ; renvoie les anomalies sans lever d'exception. */
+  async verifyAllPrices(): Promise<string[]> {
+    const issues: string[] = [];
+    for (const plan of ['starter', 'pro', 'lifetime'] as const) {
+      try {
+        await this.verifyPrice(plan);
+      } catch (e) {
+        issues.push(e instanceof Error ? e.message : String(e));
+      }
+    }
+    return issues;
+  }
+
   planForPrice(priceId: string | undefined, fallback?: string): 'starter' | 'pro' | null {
     if (priceId && priceId === this.cfg.prices.pro) return 'pro';
     if (priceId && priceId === this.cfg.prices.starter) return 'starter';
@@ -107,6 +147,7 @@ export class BillingService {
     if (plan === 'lifetime' && info.lifetime) throw new BillingError(409, 'Vous disposez déjà de SportIQ Lifetime.');
     if (plan === 'starter' && info.plan === 'lifetime') throw new BillingError(409, 'Votre accès Lifetime inclut déjà tout Starter.');
     if (plan !== 'lifetime' && this.activeStripeSub(user.id)) throw new BillingError(409, 'Vous avez déjà un abonnement actif : utilisez « Changer de plan ».', 'use_change_plan');
+    await this.verifyPrice(plan);
     const customer = await this.ensureCustomer(user);
     const meta = { user_id: user.id, plan };
     const base = {
@@ -141,6 +182,7 @@ export class BillingService {
     const local = this.activeStripeSub(user.id);
     if (!local) throw new BillingError(409, 'Aucun abonnement actif à modifier : choisissez une offre sur la page Tarifs.');
     if (local.plan === plan) throw new BillingError(409, `Vous êtes déjà abonné à ${PLANS[plan].name}.`);
+    await this.verifyPrice(plan);
     const sub = await stripe.subscriptions.retrieve(String(local.id));
     const item = sub.items.data[0];
     if (!item) throw new BillingError(502, 'Abonnement Stripe sans élément facturable.');
