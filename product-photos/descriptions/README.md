@@ -8,3 +8,8 @@ Autres changements de la même session :
 - Thème « Test maroquinerie » : vignettes photo pour les couleurs, bloc Offres par lot, Date de livraison (préparation 1-3 j + livraison 7-12 j ouvrés, heure limite 14 h), Badges de réassurance, badge -X % automatique quand un vrai prix barré existe.
 - Page Livraison : délais de préparation et de livraison standard renseignés (express encore à compléter).
 - Aucun prix modifié.
+
+## Mise à jour : boutique réduite aux 6 produits actifs
+- `v2.py` / `v2.json` : descriptions des 6 produits actifs, avec un bloc « Livraison & avantages » (expédition 1-3 j ouvrés, livraison 7-12 j ouvrés, offerte dès 65 €, offre par lot, 14 jours).
+- Thème « Test maroquinerie » : page d'accueil et onglets du catalogue nettoyés (plus de pochette supprimée, plus d'onglet Kits/Homme/Femme vide ou redondant).
+- Photos produits non modifiées.
