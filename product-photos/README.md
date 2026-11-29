@@ -27,3 +27,8 @@ coques roses/vertes à sangle pâle, photos portées) reçoivent uniquement la r
 Affichage : le thème montre la photo de la couleur choisie, puis les photos générales de la fiche.
 Chaque fiche contient donc une photo par couleur (reliée à sa variante) et deux photos générales :
 la cliente voit 3 photos quelle que soit la couleur sélectionnée.
+
+Appliqué sur Shopify le 29/11/2026 : contenu des médias remplacé (mêmes identifiants, donc liaisons aux variantes conservées),
+photos redondantes retirées des fiches (elles restent dans Contenu > Fichiers), ordre fixé.
+Thème « Test maroquinerie » : première photo en pleine largeur ; une couleur sans photo n'affiche que les photos générales.
+Restauration d'une photo : `fileUpdate` avec `originalSource` = fichier de `v2/originals/`, puis `referencesToAdd` pour une photo retirée.
