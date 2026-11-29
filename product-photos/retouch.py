@@ -9,6 +9,7 @@ BACKDROPS = {
     'ivoire': ((240, 235, 227), (222, 214, 203)),
     'taupe':  ((222, 213, 202), (196, 185, 172)),
     'noir':   ((52, 49, 46), (24, 23, 22)),
+    'jw':     ((250, 246, 241), (250, 246, 241)),   # flat seamless cream, one tone for the whole catalogue
 }
 
 _session = None
@@ -147,6 +148,8 @@ def sharpen_L(rgb, amount=0.55, sigma=1.0):
 
 def backdrop(name, w=W, h=H, seed=0):
     c0, c1 = [np.array(c, np.float32) for c in BACKDROPS[name]]
+    if name == 'jw':
+        return np.broadcast_to(c0, (h, w, 3)).astype(np.float32).copy()
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     # soft key light from upper-left, falling off to edges (seamless paper)
     d = np.sqrt(((xx - 0.40 * w) / (0.85 * w)) ** 2 + ((yy - 0.36 * h) / (0.95 * h)) ** 2)
@@ -190,6 +193,26 @@ def shadows(alpha, mode, dark):
         sh = np.maximum(sh, blur(far, w * 0.018) * 0.36 * k)
         near = np.roll(alpha, (3, 3), (0, 1))
         sh = np.maximum(sh, blur(near, 3.5) * 0.38 * k)
+    return np.clip(sh, 0, 1)
+
+def shadows_jw(alpha, mode):
+    """Quiet contact shadow only (no cast shadow), as in fashion e-commerce packshots."""
+    h, w = alpha.shape
+    ys, xs = np.nonzero(alpha > 0.5)
+    sh = np.zeros_like(alpha)
+    if len(ys) == 0: return sh
+    y1, x0, x1 = ys.max(), xs.min(), xs.max(); pw = x1 - x0; ph = y1 - ys.min()
+    if mode == 'stand':
+        band = max(4, int(ph * 0.04))
+        foot = np.zeros_like(alpha); foot[y1 - band:y1 + 1] = alpha[y1 - band:y1 + 1]
+        foot = cv2.warpAffine(foot, np.float32([[1, 0, 0], [0, 0.3, y1 * 0.7 + 1]]), (w, h))
+        sh = np.maximum(sh, blur(foot, 3) * 0.55)
+        amb = np.zeros_like(alpha)
+        cv2.ellipse(amb, (int((x0 + x1) / 2), int(y1 + 2)), (int(pw * 0.46), max(5, int(ph * 0.022))), 0, 0, 360, 1, -1)
+        sh = np.maximum(sh, blur(amb, max(8, pw * 0.03)) * 0.30)
+    else:
+        sh = np.maximum(sh, blur(np.roll(alpha, (int(h * 0.006), 0), (0, 1)), w * 0.012) * 0.20)
+        sh = np.maximum(sh, blur(np.roll(alpha, (2, 1), (0, 1)), 2.5) * 0.28)
     return np.clip(sh, 0, 1)
 
 def studio(path, out, bd='ivoire', mode='stand', fill=0.70, vfill=0.62, ycenter=0.53, clarity=0.22, seed=0, save_mask=None,
@@ -237,7 +260,7 @@ def studio(path, out, bd='ivoire', mode='stand', fill=0.70, vfill=0.62, ycenter=
     A[oy:oy + nh, ox:ox + nw] = ar; F[oy:oy + nh, ox:ox + nw] = fgr
     bg = backdrop(bd, seed=seed)
     dark = bd == 'noir'
-    sh = shadows(A, mode, dark)
+    sh = shadows_jw(A, mode) if bd == 'jw' else shadows(A, mode, dark)
     shade = np.array([0.42, 0.38, 0.34], np.float32) if not dark else np.array([0.2, 0.2, 0.2], np.float32)
     bg = bg * (1 - sh[..., None] * (1 - shade[None, None]))
     comp = F * A[..., None] + bg * (1 - A[..., None])

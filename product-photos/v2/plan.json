@@ -5,35 +5,44 @@
     "slot": 6,
     "src": 6,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "stand",
-    "alt": "Sac à main effet croco noir et son portefeuille assorti"
+    "alt": "Sac à main effet croco noir et son portefeuille assorti",
+    "fill": 0.616,
+    "vfill": 0.558,
+    "ycenter": 0.54
    },
    {
     "slot": 7,
     "src": 7,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "stand",
-    "alt": "Sac à main effet croco marron et son portefeuille assorti"
+    "alt": "Sac à main effet croco marron et son portefeuille assorti",
+    "fill": 0.616,
+    "vfill": 0.558,
+    "ycenter": 0.54
    },
    {
     "slot": 8,
     "src": 8,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "stand",
-    "alt": "Sac à main effet croco rouge et son portefeuille assorti"
+    "alt": "Sac à main effet croco rouge et son portefeuille assorti",
+    "fill": 0.616,
+    "vfill": 0.558,
+    "ycenter": 0.54
    },
    {
     "slot": 5,
     "src": 5,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Intérieur du sac à main effet croco : trois compartiments",
-    "fill": 0.78,
-    "vfill": 0.68,
+    "fill": 0.686,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {
@@ -65,17 +74,25 @@
     "slot": 4,
     "src": 4,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "stand",
-    "alt": "Sac à main boîte effet croco noir, chaîne acrylique"
+    "alt": "Sac à main boîte effet croco noir, chaîne acrylique",
+    "fill": 0.616,
+    "vfill": 0.558,
+    "ycenter": 0.54,
+    "anchor": false
    },
    {
     "slot": 5,
     "src": 5,
     "kind": "studio",
-    "bd": "taupe",
+    "bd": "jw",
     "mode": "stand",
-    "alt": "Sac à main boîte effet croco beige, chaîne acrylique"
+    "alt": "Sac à main boîte effet croco beige, chaîne acrylique",
+    "fill": 0.616,
+    "vfill": 0.558,
+    "ycenter": 0.54,
+    "anchor": false
    }
   ],
   "order": [
@@ -94,11 +111,12 @@
     "slot": 1,
     "src": 1,
     "kind": "studio",
-    "bd": "taupe",
+    "bd": "jw",
     "mode": "stand",
     "alt": "Sac cabas assemblé, cuir crème et anses marron",
-    "fill": 0.62,
-    "vfill": 0.66
+    "fill": 0.546,
+    "vfill": 0.594,
+    "ycenter": 0.54
    },
    {
     "slot": 3,
@@ -155,11 +173,12 @@
     "slot": 1,
     "src": 1,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "stand",
     "alt": "Sac porté épaule assemblé, coloris caramel",
-    "fill": 0.6,
-    "vfill": 0.68
+    "fill": 0.528,
+    "vfill": 0.612,
+    "ycenter": 0.54
    },
    {
     "slot": 3,
@@ -219,66 +238,66 @@
     "slot": 1,
     "src": 1,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Portefeuille long matelassé clouté noir avec sa dragonne",
-    "fill": 0.7,
-    "vfill": 0.68,
+    "fill": 0.616,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {
     "slot": 7,
     "src": 7,
     "kind": "studio",
-    "bd": "taupe",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Portefeuille long matelassé clouté bleu",
-    "fill": 0.7,
-    "vfill": 0.68,
+    "fill": 0.616,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {
     "slot": 8,
     "src": 8,
     "kind": "studio",
-    "bd": "taupe",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Portefeuille long matelassé clouté rose",
-    "fill": 0.7,
-    "vfill": 0.68,
+    "fill": 0.616,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {
     "slot": 9,
     "src": 9,
     "kind": "studio",
-    "bd": "taupe",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Portefeuille long matelassé clouté jaune",
-    "fill": 0.7,
-    "vfill": 0.68,
+    "fill": 0.616,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {
     "slot": 10,
     "src": 10,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Portefeuille long matelassé clouté bordeaux",
-    "fill": 0.7,
-    "vfill": 0.68,
+    "fill": 0.616,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {
     "slot": 4,
     "src": 4,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Portefeuille long ouvert : poche téléphone, cartes et monnaie",
-    "fill": 0.82,
-    "vfill": 0.68,
+    "fill": 0.722,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {
@@ -309,19 +328,23 @@
     "slot": 1,
     "src": 1,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "stand",
     "alt": "Petit portefeuille femme orange à fermoir doré",
-    "fill": 0.64
+    "fill": 0.563,
+    "vfill": 0.558,
+    "ycenter": 0.54
    },
    {
     "slot": 2,
     "src": 2,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "stand",
     "alt": "Petit portefeuille femme gris éléphant à fermoir doré",
-    "fill": 0.64
+    "fill": 0.563,
+    "vfill": 0.558,
+    "ycenter": 0.54
    },
    {
     "slot": 5,
@@ -402,11 +425,11 @@
     "slot": 1,
     "src": 1,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Portefeuille enveloppe à fermoir, vue de trois quarts",
-    "fill": 0.72,
-    "vfill": 0.68,
+    "fill": 0.634,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {
@@ -439,54 +462,56 @@
     "slot": 2,
     "src": 2,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Portefeuille homme court zippé, coloris noir",
-    "fill": 0.66,
-    "vfill": 0.68,
+    "fill": 0.581,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {
     "slot": 3,
     "src": 3,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Portefeuille homme court zippé, coloris marron foncé",
-    "fill": 0.66,
-    "vfill": 0.68,
+    "fill": 0.581,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {
     "slot": 4,
     "src": 4,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Portefeuille homme court zippé, coloris marron clair",
-    "fill": 0.66,
-    "vfill": 0.68,
+    "fill": 0.581,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {
     "slot": 5,
     "src": 5,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Intérieur du portefeuille homme : billets et cartes",
-    "fill": 0.72,
-    "vfill": 0.68,
+    "fill": 0.634,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {
     "slot": 1,
     "src": 1,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "stand",
     "alt": "Portefeuille homme court zippé, les trois coloris",
-    "fill": 0.74
+    "fill": 0.651,
+    "vfill": 0.558,
+    "ycenter": 0.54
    }
   ],
   "order": [
@@ -506,37 +531,40 @@
     "slot": 1,
     "src": 1,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "stand",
     "alt": "Porte-cartes magnétique pour iPhone, coloris camel",
-    "fill": 0.56,
-    "vfill": 0.6
+    "fill": 0.493,
+    "vfill": 0.54,
+    "ycenter": 0.54
    },
    {
     "slot": 2,
     "src": 2,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "stand",
     "alt": "Porte-cartes magnétique pour iPhone, coloris noir",
-    "fill": 0.56,
-    "vfill": 0.6
+    "fill": 0.493,
+    "vfill": 0.54,
+    "ycenter": 0.54
    },
    {
     "slot": 8,
     "src": 8,
     "kind": "studio",
-    "bd": "ivoire",
+    "bd": "jw",
     "mode": "stand",
     "alt": "Porte-cartes magnétique fixé au dos d’un iPhone, et vu seul",
-    "fill": 0.74,
-    "vfill": 0.62,
+    "fill": 0.651,
+    "vfill": 0.558,
     "crop": [
      0,
      0.1,
      0,
      0
-    ]
+    ],
+    "ycenter": 0.54
    }
   ],
   "order": [
@@ -615,21 +643,22 @@
     "slot": 1,
     "src": 1,
     "kind": "studio",
-    "bd": "taupe",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Coque téléphone portefeuille effet croco, les cinq coloris",
-    "fill": 0.8,
-    "ycenter": 0.5
+    "fill": 0.704,
+    "ycenter": 0.5,
+    "vfill": 0.558
    },
    {
     "slot": 3,
     "src": 3,
     "kind": "studio",
-    "bd": "taupe",
+    "bd": "jw",
     "mode": "flat",
     "alt": "Coque portefeuille ouverte : compartiments cartes et billets",
-    "fill": 0.8,
-    "vfill": 0.68,
+    "fill": 0.704,
+    "vfill": 0.612,
     "ycenter": 0.5
    },
    {

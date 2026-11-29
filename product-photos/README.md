@@ -32,3 +32,9 @@ Appliqué sur Shopify le 29/11/2026 : contenu des médias remplacé (mêmes iden
 photos redondantes retirées des fiches (elles restent dans Contenu > Fichiers), ordre fixé.
 Thème « Test maroquinerie » : première photo en pleine largeur ; une couleur sans photo n'affiche que les photos générales.
 Restauration d'une photo : `fileUpdate` avec `originalSource` = fichier de `v2/originals/`, puis `referencesToAdd` pour une photo retirée.
+
+## v3 — style JW PEI (fond crème uni)
+
+Les 27 photos studio sont refaites sur un fond crème parfaitement uni (#FAF6F1, relevé sur jwpei.fr), sans dégradé ni grain,
+avec une simple ombre de contact sous le produit et plus d'air autour. Fichiers : `v3-jwpei/`. Les versions v2 restent dans `v2/retouched/`.
+Portefeuille enveloppe : photo studio placée en première position (vignette de la grille).
