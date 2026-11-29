@@ -3,7 +3,7 @@ import { dateTime } from '../lib/format';
 
 export function MethodologyPage({ meta }: { meta: Meta | null }) {
   return (
-    <div className="grid" style={{ maxWidth: 900 }}>
+    <div className="grid" style={{ maxWidth: 900, gridTemplateColumns: 'minmax(0, 1fr)' }}>
       <div className="page-head" style={{ marginBottom: 0 }}>
         <div>
           <h1>Méthodologie du Probability Engine</h1>
@@ -54,7 +54,7 @@ export function MethodologyPage({ meta }: { meta: Meta | null }) {
         </ul>
       </div>
       {meta && (
-        <div className="card pad">
+        <div className="card pad table-wrap">
           <h3>Sources connectées</h3>
           {meta.sources.length ? (
             <table className="data small">

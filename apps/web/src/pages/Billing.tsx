@@ -131,12 +131,12 @@ export function BillingPage() {
               </div>
             </>
           )}
-          <div>Analyses aujourd’hui</div>
+          <div>Analyses utilisées aujourd’hui</div>
           <div>
             {data.usage.analyses.used}
             {data.usage.analyses.limit !== null ? ` / ${data.usage.analyses.limit}` : ` (usage raisonnable : ${data.usage.analyses.fairUse} / jour)`}
           </div>
-          <div>SportIQ AI</div>
+          <div>Messages SportIQ AI utilisés</div>
           <div>
             {data.usage.ai.usedToday} / {data.usage.ai.limitPerDay} aujourd’hui · {data.usage.ai.usedMonth} / {data.usage.ai.limitPerMonth} ce mois
           </div>
