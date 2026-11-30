@@ -30,3 +30,6 @@ Sans photo dédiée : porte-cartes Jaune, petit portefeuille Vert. Petit portefe
 - Fiches des sacs (tag offre-coque) : encart « Offert : votre coque » sous les offres par lot.
 - Vignettes produits en format carré (recommandations, catalogue, recherche, panier).
 - Mention « Commerce électronique propulsé par Shopify » masquée dans le pied de page.
+
+## Assistant ODELE (FAQ, sans IA)
+Section `odele-assistant` ajoutée au pied de page (toutes les pages) : bulle « Une question ? », 13 sujets (délais, frais, retours, paiement, offres, compatibilité, suivi, matières, entretien, pays, défaut, salutations, contact), sinon renvoi vers la page Contact. Désactivable dans Personnaliser > Pied de page > Assistant ODELE.
