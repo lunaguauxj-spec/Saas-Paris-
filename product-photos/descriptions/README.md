@@ -22,3 +22,11 @@ Toutes les images viennent des photos produits actuelles (aucune photo produit m
 Chaque variante de couleur est reliée à sa photo (portefeuille clouté, sac croco, sac boîte, petit portefeuille, porte-cartes, coque — 117 variantes).
 Thème : la photo de la couleur choisie s'affiche en premier, toutes les autres restent visibles (hide_variants = false). Thème « Test maroquinerie » en ligne.
 Sans photo dédiée : porte-cartes Jaune, petit portefeuille Vert. Petit portefeuille « Blanc » relié à la photo crème (à vérifier).
+
+## 30/11/2026 (suite)
+- Panier : boutons de paiement rapide masqués (réglage show_accelerated_checkout_buttons = false), seul « Payer » reste.
+- Petit portefeuille : variante Vert supprimée, description mise à jour (4 coloris).
+- Remise automatique « Coque offerte dès 3 sacs achetés » (sac croco + sac boîte, 1 coque portefeuille à 100 %, 1 par commande). Les remises par lot et cette offre se cumulent (une seule remise produit par article, la meilleure).
+- Fiches des sacs (tag offre-coque) : encart « Offert : votre coque » sous les offres par lot.
+- Vignettes produits en format carré (recommandations, catalogue, recherche, panier).
+- Mention « Commerce électronique propulsé par Shopify » masquée dans le pied de page.
