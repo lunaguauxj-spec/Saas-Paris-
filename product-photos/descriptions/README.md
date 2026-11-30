@@ -33,3 +33,10 @@ Sans photo dédiée : porte-cartes Jaune, petit portefeuille Vert. Petit portefe
 
 ## Assistant ODELE (FAQ, sans IA)
 Section `odele-assistant` ajoutée au pied de page (toutes les pages) : bulle « Une question ? », 13 sujets (délais, frais, retours, paiement, offres, compatibilité, suivi, matières, entretien, pays, défaut, salutations, contact), sinon renvoi vers la page Contact. Désactivable dans Personnaliser > Pied de page > Assistant ODELE.
+
+## v3 — descriptions orientées « besoin » (30/11/2026)
+Chaque fiche commence par la situation du quotidien que le produit règle, puis « Ce qu'il change pour vous ».
+Les caractéristiques techniques, la livraison et les offres sont inchangées.
+Matières : non ajoutées, car elles ne sont pas connues pour la coque et le porte-cartes
+(décision : soit sur tous les produits, soit sur aucun nouveau). Les lignes « Matière » déjà présentes sont conservées.
+La version précédente (v2) est dans v2.json.
