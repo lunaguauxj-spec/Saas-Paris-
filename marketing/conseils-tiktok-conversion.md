@@ -9,3 +9,7 @@
 | 3. Confiance | Rassurer contre la peur de l'arnaque | Bloc « Commandez l'esprit tranquille » (paiement, livraison suivie, 14 jours, réponse 48 h) + badges fiche produit + pages légales. Pas de faux logos médias. |
 | 4. Copywriting | Émotions, textes courts, en points | Descriptions orientées besoin + « Ce qu'il change pour vous » |
 | 5. Offre irrésistible | Offre, délai clair, garantie, belles photos | -15 %, -5 %/-10 % par lot, coque offerte, livraison offerte, date de livraison estimée, 14 jours |
+
+## Ajouts (fiche produit, thème ODELE)
+- Promesse en 2 phrases sous le prix de chaque produit (métachamp `odele.promesse`, modifiable dans Produits → Métachamps).
+- Logos des moyens de paiement activés + « Paiement 100 % sécurisé » sous le bouton Ajouter au panier.
