@@ -17,3 +17,8 @@ Autres changements de la même session :
 ## Page d'accueil refaite (style « produit vedette », photos marbre)
 Ordre : produit vedette sac croco → bandeau offre → « Six pièces, mille façons de les porter » (6 produits) → bandeau offre par lot → produit vedette portefeuille-pochette (photo à droite) → catégories (images mises à jour) → ligne croco → « À offrir, ou à s'offrir ».
 Toutes les images viennent des photos produits actuelles (aucune photo produit modifiée).
+
+## Photo par couleur (30/11/2026)
+Chaque variante de couleur est reliée à sa photo (portefeuille clouté, sac croco, sac boîte, petit portefeuille, porte-cartes, coque — 117 variantes).
+Thème : la photo de la couleur choisie s'affiche en premier, toutes les autres restent visibles (hide_variants = false). Thème « Test maroquinerie » en ligne.
+Sans photo dédiée : porte-cartes Jaune, petit portefeuille Vert. Petit portefeuille « Blanc » relié à la photo crème (à vérifier).
