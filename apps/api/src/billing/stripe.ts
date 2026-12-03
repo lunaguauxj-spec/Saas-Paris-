@@ -4,6 +4,8 @@ import type { User } from '../accounts/auth.ts';
 import type { AccessService } from '../accounts/access.ts';
 import type { UserDataService } from '../accounts/userdata.ts';
 import { PLANS, type PaidPlanId } from './plans.ts';
+import { NullMailer, escapeHtml, layoutHtml, type Mailer } from '../email/mailer.ts';
+import { CONSENT_TEXTS } from '../legal/legal.ts';
 
 /**
  * Facturation Stripe.
@@ -70,6 +72,7 @@ export class BillingService {
     private readonly access: AccessService,
     private readonly userData: UserDataService,
     client?: Stripe,
+    private readonly mailer: Mailer = new NullMailer(),
   ) {
     this.stripe = client ?? (cfg.secretKey ? new Stripe(cfg.secretKey, { maxNetworkRetries: 2, appInfo: { name: 'SportIQ' } }) : null);
   }
@@ -153,7 +156,7 @@ export class BillingService {
     return this.db.prepare("SELECT * FROM subscriptions WHERE user_id = ? AND status IN ('active', 'trialing', 'past_due') ORDER BY updated_at DESC LIMIT 1").get(userId) as Row | undefined;
   }
 
-  async checkout(user: User, plan: PaidPlanId): Promise<{ url: string; id: string }> {
+  async checkout(user: User, plan: PaidPlanId, extraMetadata: Record<string, string> = {}): Promise<{ url: string; id: string }> {
     if (!['starter', 'pro', 'lifetime'].includes(plan)) throw new BillingError(400, 'Offre inconnue.');
     const stripe = this.client();
     const price = this.priceFor(plan);
@@ -163,7 +166,7 @@ export class BillingService {
     if (plan !== 'lifetime' && this.activeStripeSub(user.id)) throw new BillingError(409, 'Vous avez déjà un abonnement actif : utilisez « Changer de plan ».', 'use_change_plan');
     await this.verifyPrice(plan);
     const customer = await this.ensureCustomer(user);
-    const meta = { user_id: user.id, plan };
+    const meta = { ...extraMetadata, user_id: user.id, plan };
     const base = {
       customer,
       client_reference_id: user.id,
@@ -352,6 +355,7 @@ export class BillingService {
           .prepare("INSERT OR IGNORE INTO payments (id, user_id, kind, description, amount, currency, status, created_at) VALUES (?, ?, 'lifetime', 'SportIQ Lifetime — paiement unique', ?, ?, 'paid', ?)")
           .run(`pay_${s.id}`, userId, s.amount_total ?? 0, s.currency ?? 'eur', now);
         this.userData.notify(userId, 'Bienvenue parmi les membres fondateurs', 'Votre accès SportIQ Lifetime est actif.', '#/settings/billing');
+        await this.sendPurchaseConfirmation(s.id, userId, 'lifetime', s.amount_total ?? PLANS.lifetime.priceCents ?? 0, s.currency ?? 'eur');
         // Un abonnement en cours devient inutile : il est arrêté avec prorata.
         const sub = this.activeStripeSub(userId);
         if (sub && this.stripe) {
@@ -364,7 +368,57 @@ export class BillingService {
     if (s.mode === 'subscription' && s.subscription) {
       const sub = typeof s.subscription === 'string' ? await this.client().subscriptions.retrieve(s.subscription) : s.subscription;
       this.upsertSubscription(sub, userId);
+      const plan = this.planForPrice(sub.items?.data?.[0]?.price?.id, sub.metadata?.plan);
+      if (plan) await this.sendPurchaseConfirmation(s.id, userId, plan, s.amount_total ?? PLANS[plan].priceCents ?? 0, s.currency ?? 'eur');
     }
+  }
+
+  /**
+   * Confirmation de commande sur support durable (e-mail), une seule fois par session de paiement :
+   * offre, prix, et rappel de la demande d'accès immédiat avec renonciation au droit de rétractation.
+   * Un échec d'envoi n'empêche jamais l'activation de l'accès.
+   */
+  private async sendPurchaseConfirmation(sessionId: string, userId: string, plan: PaidPlanId, amountCents: number, currency: string): Promise<void> {
+    if (!this.mailer.configured) return;
+    const inserted = this.db.prepare('INSERT OR IGNORE INTO purchase_confirmations (checkout_session_id, user_id, created_at) VALUES (?, ?, ?)').run(sessionId, userId, new Date().toISOString());
+    if (Number(inserted.changes) === 0) return;
+    const u = this.db.prepare('SELECT email, name FROM users WHERE id = ? AND deleted_at IS NULL').get(userId) as Row | undefined;
+    if (!u) return;
+    const amount = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currency.toUpperCase() }).format(amountCents / 100);
+    const p = PLANS[plan];
+    const billing = p.billing === 'monthly' ? `${amount} par mois, sans engagement, résiliable à tout moment depuis votre compte` : `${amount}, paiement unique`;
+    const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const lines = [
+      `Bonjour ${String(u.name)},`,
+      `Merci pour votre commande du ${date}. Votre offre ${p.name} est active.`,
+      `Offre : ${p.name} — ${billing}.`,
+      `Vous avez déclaré : « ${CONSENT_TEXTS.withdrawal_waiver} »`,
+      `Conditions générales de vente : ${this.cfg.appUrl}/#/legal/cgv`,
+    ];
+    try {
+      await this.mailer.send({
+        to: String(u.email),
+        toName: String(u.name),
+        subject: `Confirmation de votre commande SportIQ — ${p.name}`,
+        text: `${lines.join('\n\n')}\n\nGérer mon abonnement : ${this.cfg.appUrl}/#/settings/billing\n\nSportIQ`,
+        html: layoutHtml(`Votre offre ${p.name} est active`, lines.map(escapeHtml), { label: 'Gérer mon abonnement', url: `${this.cfg.appUrl}/#/settings/billing` }),
+      });
+    } catch (e) {
+      console.error(`Confirmation de commande ${sessionId} non envoyée :`, e instanceof Error ? e.message : e);
+    }
+  }
+
+  /**
+   * Avant la suppression d'un compte : résilie immédiatement l'abonnement Stripe actif, pour
+   * qu'aucun prélèvement ne survienne après la suppression. Refuse si la résiliation est impossible.
+   */
+  async cancelForAccountDeletion(user: User): Promise<boolean> {
+    const local = this.activeStripeSub(user.id);
+    if (!local) return false;
+    if (!this.stripe) throw new BillingError(503, 'Impossible de résilier votre abonnement pour le moment (paiement non configuré). Contactez le support avant de supprimer votre compte.', 'billing_not_configured');
+    const cancelled = await this.stripe.subscriptions.cancel(String(local.id));
+    this.upsertSubscription(cancelled, user.id);
+    return true;
   }
 
   upsertSubscription(sub: Stripe.Subscription, knownUserId?: string): void {

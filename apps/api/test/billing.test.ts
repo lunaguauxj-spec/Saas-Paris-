@@ -2,6 +2,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import Stripe from 'stripe';
 import { Client, startEnv, type TestEnv } from './helpers.ts';
+import { MemoryMailer } from '../src/email/mailer.ts';
+import { CONSENT_TEXTS, LEGAL_VERSION } from '../src/legal/legal.ts';
 
 /**
  * Stripe n'est pas joignable depuis l'environnement de test et aucune clé n'est configurée :
@@ -94,7 +96,7 @@ describe('Stripe non configuré : aucun paiement simulé', () => {
   it('checkout, portail et webhooks renvoient une erreur explicite', async () => {
     const c = new Client(env.base);
     await c.signup('nopay@example.test');
-    const r = await c.post('/api/billing/checkout', { plan: 'pro' });
+    const r = await c.post('/api/billing/checkout', { plan: 'pro', withdrawalWaiver: true });
     expect(r.status).toBe(503);
     expect(r.body.code).toBe('billing_not_configured');
     expect((await c.get('/api/me')).body.plan).toBe('none');
@@ -119,7 +121,7 @@ describe('Stripe configuré (double de test + vraies signatures)', () => {
   afterAll(() => env.close());
 
   it('checkout Starter : client Stripe créé, session d’abonnement avec métadonnées', async () => {
-    const r = await c.post('/api/billing/checkout', { plan: 'starter' });
+    const r = await c.post('/api/billing/checkout', { plan: 'starter', withdrawalWaiver: true });
     expect(r.status).toBe(200);
     expect(r.body.url).toContain('checkout.stripe.test');
     const p = s.calls['checkout.create'][0];
@@ -155,7 +157,7 @@ describe('Stripe configuré (double de test + vraies signatures)', () => {
   });
 
   it('second checkout d’abonnement refusé : il faut changer de plan', async () => {
-    const r = await c.post('/api/billing/checkout', { plan: 'pro' });
+    const r = await c.post('/api/billing/checkout', { plan: 'pro', withdrawalWaiver: true });
     expect(r.status).toBe(409);
     expect(r.body.code).toBe('use_change_plan');
   });
@@ -197,7 +199,7 @@ describe('Stripe configuré (double de test + vraies signatures)', () => {
   });
 
   it('Lifetime : paiement unique confirmé par webhook → accès à vie ; remboursement → accès retiré', async () => {
-    const r = await c.post('/api/billing/checkout', { plan: 'lifetime' });
+    const r = await c.post('/api/billing/checkout', { plan: 'lifetime', withdrawalWaiver: true });
     expect(s.calls['checkout.create'].at(-1)).toMatchObject({ mode: 'payment', invoice_creation: { enabled: true }, metadata: { plan: 'lifetime' } });
     expect(r.status).toBe(200);
     const session = { id: 'cs_life', object: 'checkout.session', mode: 'payment', status: 'complete', payment_status: 'paid', client_reference_id: userId, customer: env.ctx.auth.userById(userId)!.stripeCustomerId, metadata: { user_id: userId, plan: 'lifetime' }, amount_total: 9900, currency: 'eur', payment_intent: 'pi_life' };
@@ -205,7 +207,7 @@ describe('Stripe configuré (double de test + vraies signatures)', () => {
     let me = (await c.get('/api/me')).body;
     expect(me.plan).toBe('lifetime');
     expect(me.lifetime.amount).toBe(9900);
-    expect((await c.post('/api/billing/checkout', { plan: 'lifetime' })).status).toBe(409);
+    expect((await c.post('/api/billing/checkout', { plan: 'lifetime', withdrawalWaiver: true })).status).toBe(409);
     await sendWebhook(env.base, { id: 'evt_refund', object: 'event', type: 'charge.refunded', data: { object: { id: 'ch_1', object: 'charge', payment_intent: 'pi_life', refunded: true } } });
     me = (await c.get('/api/me')).body;
     expect(me.plan).toBe('none');
@@ -228,17 +230,79 @@ describe('Tarif Stripe mal configuré : paiement bloqué', () => {
   it('montant ou type différent du prix affiché → 503 billing_price_mismatch, aucune session créée', async () => {
     const c = new Client(env.base);
     await c.signup('mismatch@example.test');
-    const pro = await c.post('/api/billing/checkout', { plan: 'pro' });
+    const pro = await c.post('/api/billing/checkout', { plan: 'pro', withdrawalWaiver: true });
     expect(pro.status).toBe(503);
     expect(pro.body.code).toBe('billing_price_mismatch');
     expect(pro.body.error).toContain('1500 centimes au lieu de 1900');
-    const life = await c.post('/api/billing/checkout', { plan: 'lifetime' });
+    const life = await c.post('/api/billing/checkout', { plan: 'lifetime', withdrawalWaiver: true });
     expect(life.body.code).toBe('billing_price_mismatch');
     expect(life.body.error).toContain('paiement unique');
     expect(s.calls['checkout.create']).toBeUndefined();
     expect((await c.get('/api/me')).body.plan).toBe('none');
     // Le tarif correct reste utilisable
-    const ok = await c.post('/api/billing/checkout', { plan: 'starter' });
+    const ok = await c.post('/api/billing/checkout', { plan: 'starter', withdrawalWaiver: true });
     expect(ok.status).toBe(200);
+  });
+});
+
+describe('Paiement : renonciation au droit de rétractation, confirmation par e-mail, suppression de compte', () => {
+  let env: TestEnv;
+  let s: ReturnType<typeof fakeStripe>;
+  const mailer = new MemoryMailer();
+  beforeAll(async () => {
+    s = fakeStripe();
+    env = await startEnv({ stripe: s.fake, mailer, billing: { secretKey: 'sk_test_x', webhookSecret: WHSEC, prices: PRICES, appUrl: 'http://127.0.0.1' } });
+  });
+  afterAll(() => env.close());
+
+  it('sans la case cochée : 400, aucune session Stripe, aucun consentement', async () => {
+    const c = new Client(env.base);
+    const id = (await c.signup('renonce@example.test')).user.id;
+    const r = await c.post('/api/billing/checkout', { plan: 'pro' });
+    expect(r.status).toBe(400);
+    expect(r.body.code).toBe('withdrawal_consent_required');
+    expect(s.calls['checkout.create']).toBeUndefined();
+    expect((env.ctx.db.prepare("SELECT COUNT(*) AS n FROM consents WHERE user_id = ? AND kind = 'withdrawal_waiver'").get(id) as any).n).toBe(0);
+  });
+
+  it('case cochée : consentement enregistré (texte exact, version, session) et transmis à Stripe', async () => {
+    const c = new Client(env.base);
+    const id = (await c.signup('consent@example.test')).user.id;
+    const r = await c.post('/api/billing/checkout', { plan: 'lifetime', withdrawalWaiver: true });
+    expect(r.status).toBe(200);
+    expect(s.calls['checkout.create'].at(-1).metadata).toMatchObject({ withdrawal_waiver: LEGAL_VERSION, plan: 'lifetime', user_id: id });
+    const row = env.ctx.db.prepare("SELECT * FROM consents WHERE user_id = ? AND kind = 'withdrawal_waiver'").get(id) as any;
+    expect(row).toMatchObject({ version: LEGAL_VERSION, text: CONSENT_TEXTS.withdrawal_waiver, context: `checkout:lifetime:${r.body.id}` });
+    expect(() => env.ctx.db.prepare('DELETE FROM consents WHERE id = ?').run(row.id)).toThrow(/immutable/);
+  });
+
+  it('paiement confirmé : un seul e-mail de confirmation (rappel de la renonciation), même en cas de doublon', async () => {
+    const id = env.ctx.auth.userByEmail('consent@example.test')!.id;
+    const session = { id: 'cs_confirm', object: 'checkout.session', mode: 'payment', status: 'complete', payment_status: 'paid', client_reference_id: id, customer: env.ctx.auth.userById(id)!.stripeCustomerId, metadata: { user_id: id, plan: 'lifetime' }, amount_total: 9900, currency: 'eur', payment_intent: 'pi_confirm' };
+    await sendWebhook(env.base, { id: 'evt_c1', object: 'event', type: 'checkout.session.completed', data: { object: session } });
+    await sendWebhook(env.base, { id: 'evt_c2', object: 'event', type: 'checkout.session.async_payment_succeeded', data: { object: session } });
+    const mails = mailer.sent.filter((m) => m.subject.startsWith('Confirmation de votre commande'));
+    expect(mails).toHaveLength(1);
+    expect(mails[0].to).toBe('consent@example.test');
+    expect(mails[0].subject).toContain('Lifetime');
+    expect(mails[0].text).toContain(CONSENT_TEXTS.withdrawal_waiver);
+    expect(mails[0].text).toContain('/#/legal/cgv');
+  });
+
+  it('suppression du compte : l’abonnement Stripe actif est résilié immédiatement avant l’effacement', async () => {
+    const c = new Client(env.base);
+    const id = (await c.signup('abonne-supprime@example.test')).user.id;
+    await c.post('/api/billing/checkout', { plan: 'starter', withdrawalWaiver: true });
+    const cus = env.ctx.auth.userById(id)!.stripeCustomerId!;
+    const sub = subObject('sub_del', id, cus, PRICES.starter);
+    s.subs.set('sub_del', sub);
+    await sendWebhook(env.base, { id: 'evt_sd', object: 'event', type: 'customer.subscription.created', data: { object: sub } });
+    expect((await c.get('/api/me')).body.plan).toBe('starter');
+    const r = await c.post('/api/me/delete', { password: 'motdepasse-solide-42', confirm: 'SUPPRIMER' });
+    expect(r.status).toBe(200);
+    expect(r.body.subscriptionCancelled).toBe(true);
+    expect(s.calls['subs.cancel'].at(-1).id).toBe('sub_del');
+    expect((env.ctx.db.prepare('SELECT status FROM subscriptions WHERE id = ?').get('sub_del') as any).status).toBe('canceled');
+    expect((await c.get('/api/me')).status).toBe(401);
   });
 });

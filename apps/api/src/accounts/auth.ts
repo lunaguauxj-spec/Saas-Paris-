@@ -41,6 +41,10 @@ const SCRYPT = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 export const SESSION_DAYS = 30;
 const MAX_FAILURES = 8;
 const WINDOW_MIN = 15;
+/** Réinitialisation du mot de passe : lien valable 1 h, 3 demandes par adresse et 10 par IP par heure. */
+export const RESET_MINUTES = 60;
+const RESET_MAX_PER_EMAIL = 3;
+const RESET_MAX_PER_IP = 10;
 
 export async function hashPassword(pw: string): Promise<string> {
   const salt = randomBytes(16);
@@ -165,6 +169,57 @@ export class AuthService {
       ...(p.theme && ['dark', 'light', 'system'].includes(p.theme) ? { theme: p.theme } : {}),
     };
     this.db.prepare('UPDATE users SET name = ?, prefs = ? WHERE id = ?').run(name, JSON.stringify(prefs), userId);
+    return this.userById(userId)!;
+  }
+
+  async verifyUserPassword(userId: string, password: string): Promise<boolean> {
+    const r = this.db.prepare('SELECT password_hash FROM users WHERE id = ? AND deleted_at IS NULL').get(userId) as Row | undefined;
+    return !!r && (await verifyPassword(String(password ?? ''), String(r.password_hash)));
+  }
+
+  /** Limite les demandes de réinitialisation (par adresse e-mail et par IP) et enregistre la demande. */
+  allowResetRequest(email: string, ip: string): boolean {
+    const e = String(email ?? '').trim().toLowerCase();
+    const since = new Date(this.now().getTime() - 60 * 60_000).toISOString();
+    const count = (key: string) => Number((this.db.prepare('SELECT COUNT(*) AS n FROM login_attempts WHERE key = ? AND created_at >= ?').get(key, since) as Row).n);
+    if (count(`reset:email:${e}`) >= RESET_MAX_PER_EMAIL || count(`reset:ip:${ip}`) >= RESET_MAX_PER_IP) return false;
+    const at = this.now().toISOString();
+    for (const key of [`reset:email:${e}`, `reset:ip:${ip}`]) this.db.prepare('INSERT INTO login_attempts (key, success, created_at) VALUES (?, 0, ?)').run(key, at);
+    return true;
+  }
+
+  /** Crée un jeton de réinitialisation à usage unique (les jetons précédents sont annulés). Seule son empreinte est stockée. */
+  createPasswordReset(userId: string): { token: string; expiresAt: string } {
+    const token = randomBytes(32).toString('base64url');
+    const now = this.now();
+    const expiresAt = new Date(now.getTime() + RESET_MINUTES * 60_000).toISOString();
+    this.db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(userId);
+    this.db.prepare('INSERT INTO password_resets (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)').run(sha256(token), userId, now.toISOString(), expiresAt);
+    return { token, expiresAt };
+  }
+
+  /** Définit un nouveau mot de passe à partir d'un jeton valide ; toutes les sessions existantes sont fermées. */
+  async resetPassword(token: string, next: string): Promise<User> {
+    if (typeof next !== 'string' || next.length < 10 || next.length > 200) throw new AuthError(400, 'Le mot de passe doit contenir entre 10 et 200 caractères.');
+    if (!token || token.length > 100) throw new AuthError(400, 'Lien invalide ou expiré. Demandez un nouveau lien.');
+    const r = this.db.prepare('SELECT user_id, expires_at, used_at FROM password_resets WHERE token_hash = ?').get(sha256(token)) as Row | undefined;
+    if (!r || r.used_at || Date.parse(String(r.expires_at)) <= this.now().getTime()) throw new AuthError(400, 'Lien invalide ou expiré. Demandez un nouveau lien.');
+    const userId = String(r.user_id);
+    const user = this.db.prepare('SELECT id FROM users WHERE id = ? AND deleted_at IS NULL').get(userId);
+    if (!user) throw new AuthError(400, 'Lien invalide ou expiré. Demandez un nouveau lien.');
+    const hash = await hashPassword(next);
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const claimed = this.db.prepare('UPDATE password_resets SET used_at = ? WHERE token_hash = ? AND used_at IS NULL').run(this.now().toISOString(), sha256(token));
+      if (Number(claimed.changes) !== 1) throw new AuthError(400, 'Lien invalide ou expiré. Demandez un nouveau lien.');
+      this.db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, userId);
+      this.db.prepare('DELETE FROM password_resets WHERE user_id = ? AND used_at IS NULL').run(userId);
+      this.db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
+      this.db.exec('COMMIT');
+    } catch (e) {
+      this.db.exec('ROLLBACK');
+      throw e;
+    }
     return this.userById(userId)!;
   }
 

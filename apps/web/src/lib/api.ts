@@ -274,6 +274,29 @@ export class ApiError extends Error {
   }
 }
 
+export interface LegalInfo {
+  version: string;
+  publisher: {
+    name: string | null;
+    legalForm: string | null;
+    capital: string | null;
+    address: string | null;
+    registration: string | null;
+    vat: string | null;
+    vatNote: string | null;
+    director: string | null;
+    email: string | null;
+    phone: string | null;
+  };
+  host: { name: string | null; address: string | null; contact: string | null };
+  mediator: { name: string | null; url: string | null };
+  missing: string[];
+  consentTexts: { terms: string; withdrawal_waiver: string };
+  responsibleGambling: string;
+  supportEmail: string | null;
+  emailAvailable: boolean;
+}
+
 async function req<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const { json, ...rest } = init ?? {};
   const res = await fetch(path, {
@@ -298,7 +321,12 @@ export const api = {
   meta: () => req<Meta>('/api/meta'),
   plans: () => req<PlansResponse>('/api/plans'),
   me: () => req<Me>('/api/me'),
-  signup: (email: string, password: string, name: string) => req<Me>('/api/auth/signup', { method: 'POST', json: { email, password, name } }),
+  signup: (email: string, password: string, name: string, acceptTerms: boolean) => req<Me>('/api/auth/signup', { method: 'POST', json: { email, password, name, acceptTerms } }),
+  forgotPassword: (email: string) => req<{ ok: true; message: string }>('/api/auth/forgot', { method: 'POST', json: { email } }),
+  resetPassword: (token: string, password: string) => req<Me>('/api/auth/reset', { method: 'POST', json: { token, password } }),
+  legal: () => req<LegalInfo>('/api/legal'),
+  exportData: () => req<Record<string, unknown>>('/api/me/export'),
+  deleteAccount: (password: string, confirm: string) => req<{ ok: true; subscriptionCancelled: boolean }>('/api/me/delete', { method: 'POST', json: { password, confirm } }),
   login: (email: string, password: string) => req<Me>('/api/auth/login', { method: 'POST', json: { email, password } }),
   logout: () => req<{ ok: true }>('/api/auth/logout', { method: 'POST' }),
   updateMe: (patch: { name?: string; prefs?: Me['user']['prefs'] }) => req<Me>('/api/me', { method: 'PATCH', json: patch }),
@@ -328,7 +356,7 @@ export const api = {
   deleteConversation: (id: string) => req<{ ok: true }>(`/api/conversations/${enc(id)}`, { method: 'DELETE' }),
   chat: (message: string, conversationId?: string, eventId?: string) => req<ChatResponse>('/api/chat', { method: 'POST', json: { message, conversationId, eventId } }),
   billing: () => req<Me & { invoices: { items: Invoice[]; warning: string | null } }>('/api/billing'),
-  checkout: (plan: 'starter' | 'pro' | 'lifetime') => req<{ url: string; id: string }>('/api/billing/checkout', { method: 'POST', json: { plan } }),
+  checkout: (plan: 'starter' | 'pro' | 'lifetime', withdrawalWaiver: boolean) => req<{ url: string; id: string }>('/api/billing/checkout', { method: 'POST', json: { plan, withdrawalWaiver } }),
   confirmCheckout: (sessionId: string) => req<{ status: string; paymentStatus: string; plan: PlanId }>('/api/billing/confirm', { method: 'POST', json: { sessionId } }),
   changePlan: (plan: 'starter' | 'pro') => req<Me>('/api/billing/change-plan', { method: 'POST', json: { plan } }),
   cancel: () => req<Me>('/api/billing/cancel', { method: 'POST' }),

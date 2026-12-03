@@ -8,6 +8,7 @@ import { createContext, type AppContext } from '../src/context.ts';
 import { createApp } from '../src/http/server.ts';
 import { ingest } from '../src/ingest/service.ts';
 import type { BillingConfig } from '../src/billing/stripe.ts';
+import { NullMailer, type Mailer } from '../src/email/mailer.ts';
 
 /**
  * Outils de test : contexte en mémoire, horloge contrôlable, serveur HTTP réel, client avec cookies.
@@ -25,7 +26,7 @@ export interface TestEnv {
   close: () => Promise<void>;
 }
 
-export async function startEnv(opts: { stripe?: Stripe; billing?: BillingConfig; startOffsetHours?: number; seed?: number } = {}): Promise<TestEnv> {
+export async function startEnv(opts: { stripe?: Stripe; billing?: BillingConfig; startOffsetHours?: number; seed?: number; mailer?: Mailer } = {}): Promise<TestEnv> {
   const league = generateFootballLeague({ seed: opts.seed ?? 12, nTeams: 12, seasons: 2 });
   const fixtures: EventFixture[] = league.fixtures.map((f) => ({ ...f, sourceId: TEST_SOURCE.id }));
   const clock = { t: Date.parse(fixtures[0].startTime) - (opts.startOffsetHours ?? 30) * 3_600_000 };
@@ -34,6 +35,8 @@ export async function startEnv(opts: { stripe?: Stripe; billing?: BillingConfig;
     stripe: opts.stripe,
     billing: opts.billing ?? { prices: {}, appUrl: 'http://127.0.0.1' },
     adminToken: 'secret',
+    mailer: opts.mailer ?? new NullMailer(),
+    supportEmail: 'support@sportiq.test',
   });
   ingest(ctx.repo, {
     source: TEST_SOURCE,
@@ -75,7 +78,7 @@ export class Client {
   }
 
   async signup(email: string, password = 'motdepasse-solide-42', name = 'Testeur') {
-    const r = await this.post('/api/auth/signup', { email, password, name });
+    const r = await this.post('/api/auth/signup', { email, password, name, acceptTerms: true });
     if (r.status !== 200) throw new Error(`signup ${r.status} ${JSON.stringify(r.body)}`);
     return r.body;
   }

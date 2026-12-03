@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError, type Alert, type Favorite } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { href } from '../lib/router';
+import { href, navigate } from '../lib/router';
 import { PLAN_LABEL, SPORT_LABEL, dateShort, relativeTime } from '../lib/format';
 import { Avatar } from '../components/Shell';
 import { ErrorBanner, PageHead } from '../components/ui';
@@ -214,7 +214,7 @@ function AppearanceSection() {
   );
 }
 
-function SecuritySection() {
+function PasswordCard() {
   const { setMe } = useAuth();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -233,7 +233,8 @@ function SecuritySection() {
     }
   };
   return (
-    <form className="card pad stack" style={{ maxWidth: 620 }} onSubmit={submit}>
+    <form className="card pad stack" onSubmit={submit}>
+      <h3>Mot de passe</h3>
       <ErrorBanner error={err} />
       <label className="field">
         Mot de passe actuel
@@ -251,6 +252,113 @@ function SecuritySection() {
       </p>
       {msg && <span className="small muted">{msg}</span>}
     </form>
+  );
+}
+
+function SecuritySection() {
+  return (
+    <div className="stack" style={{ maxWidth: 620 }}>
+      <PasswordCard />
+      <ExportCard />
+      <DeleteAccountCard />
+    </div>
+  );
+}
+
+function ExportCard() {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<unknown>(null);
+  const download = async () => {
+    setBusy(true);
+    setErr(null);
+    try {
+      const data = await api.exportData();
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sportiq-mes-donnees-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (x) {
+      setErr(x instanceof ApiError ? x.message : x);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="card pad stack">
+      <h3>Télécharger mes données</h3>
+      <p className="small muted" style={{ margin: 0 }}>
+        Un fichier JSON avec votre compte, vos favoris, alertes, conversations, consommation, paiements et consentements.
+      </p>
+      <ErrorBanner error={err} />
+      <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={download} disabled={busy}>
+        {busy ? <span className="spinner" /> : 'Télécharger mes données'}
+      </button>
+    </section>
+  );
+}
+
+function DeleteAccountCard() {
+  const { me, setMe } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<unknown>(null);
+  if (!me) return null;
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setErr(null);
+    try {
+      await api.deleteAccount(password, confirm);
+      setMe(null);
+      navigate('');
+    } catch (x) {
+      setErr(x instanceof ApiError ? x.message : x);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="card pad stack danger-zone">
+      <h3>Supprimer mon compte</h3>
+      <ul className="small muted" style={{ margin: 0, paddingLeft: 18 }}>
+        {me.subscription && ['active', 'trialing', 'past_due'].includes(me.subscription.status) && (
+          <li>Votre abonnement est résilié immédiatement, sans remboursement de la période en cours.</li>
+        )}
+        {me.plan === 'lifetime' && <li>Votre accès Lifetime prend fin définitivement.</li>}
+        <li>Vos favoris, alertes, notifications, conversations et préférences sont effacés.</li>
+        <li>Les factures et les preuves de consentement sont conservées sans votre nom ni votre adresse e-mail, pour les obligations légales.</li>
+        <li>Cette action est irréversible. Pensez à télécharger vos données avant.</li>
+      </ul>
+      {!open ? (
+        <button className="btn danger" style={{ alignSelf: 'flex-start' }} onClick={() => setOpen(true)}>
+          Supprimer mon compte…
+        </button>
+      ) : (
+        <form className="stack" onSubmit={submit}>
+          <label className="field">
+            Mot de passe
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          </label>
+          <label className="field">
+            Tapez SUPPRIMER pour confirmer
+            <input value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" required />
+          </label>
+          <ErrorBanner error={err} />
+          <div className="row">
+            <button className="btn danger" disabled={busy || confirm.trim().toUpperCase() !== 'SUPPRIMER'}>
+              {busy ? <span className="spinner" /> : 'Supprimer définitivement'}
+            </button>
+            <button type="button" className="btn ghost" onClick={() => setOpen(false)}>
+              Annuler
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
   );
 }
 

@@ -256,10 +256,10 @@ describe('authentification', () => {
   afterAll(() => env.close());
   it('validation, unicité, mauvais mot de passe, limitation des tentatives', async () => {
     const c = new Client(env.base);
-    expect((await c.post('/api/auth/signup', { email: 'pas-un-email', password: 'motdepasse-solide-42', name: 'x' })).status).toBe(400);
-    expect((await c.post('/api/auth/signup', { email: 'a@b.test', password: 'court', name: 'x' })).status).toBe(400);
+    expect((await c.post('/api/auth/signup', { email: 'pas-un-email', password: 'motdepasse-solide-42', name: 'x', acceptTerms: true })).status).toBe(400);
+    expect((await c.post('/api/auth/signup', { email: 'a@b.test', password: 'court', name: 'x', acceptTerms: true })).status).toBe(400);
     await c.signup('a@b.test');
-    expect((await new Client(env.base).post('/api/auth/signup', { email: 'A@B.test', password: 'motdepasse-solide-42', name: 'x' })).status).toBe(409);
+    expect((await new Client(env.base).post('/api/auth/signup', { email: 'A@B.test', password: 'motdepasse-solide-42', name: 'x', acceptTerms: true })).status).toBe(409);
     const d = new Client(env.base);
     for (let i = 0; i < 8; i++) expect((await d.post('/api/auth/login', { email: 'a@b.test', password: 'mauvais-mot-de-passe' })).status).toBe(401);
     expect((await d.post('/api/auth/login', { email: 'a@b.test', password: 'motdepasse-solide-42' })).status).toBe(429);

@@ -7,7 +7,9 @@ import type { AppContext } from '../context.ts';
 import { AuthError, SESSION_DAYS, type User } from '../accounts/auth.ts';
 import { QuotaError } from '../accounts/access.ts';
 import { BillingError } from '../billing/stripe.ts';
-import { publicPlans } from '../billing/plans.ts';
+import { publicPlans, type PaidPlanId } from '../billing/plans.ts';
+import { LEGAL_VERSION } from '../legal/legal.ts';
+import { passwordChangedEmail, passwordResetEmail } from '../email/templates.ts';
 import { aiAvailable, AI_MODEL, chat } from '../ai/chat.ts';
 import { parseFootballData } from '../ingest/footballData.ts';
 import { parseSackmann } from '../ingest/sackmann.ts';
@@ -170,6 +172,7 @@ export function createApp(ctx: AppContext, opts: { staticDir?: string } = {}) {
     false,
   );
   route('GET', '/api/plans', () => ({ ...publicPlans(), billing: ctx.billing.status() }), false);
+  route('GET', '/api/legal', () => ({ ...ctx.legal, supportEmail: ctx.supportEmail ?? null, emailAvailable: ctx.mailer.configured }), false);
   route('GET', '/api/ledger/verify', () => ctx.repo.verifyLedger(), false);
 
   route(
@@ -177,7 +180,10 @@ export function createApp(ctx: AppContext, opts: { staticDir?: string } = {}) {
     '/api/auth/signup',
     async (c) => {
       const b = await c.json();
+      if (b.acceptTerms !== true)
+        throw new HttpError(400, 'Pour créer un compte, confirmez avoir 18 ans ou plus et acceptez les conditions générales et la politique de confidentialité.', 'terms_required');
       const user = await ctx.auth.signup(String(b.email ?? ''), String(b.password ?? ''), String(b.name ?? ''));
+      ctx.consents.record(user.id, 'terms', 'signup', clientIp(c.req, ctx.trustProxy));
       const s = ctx.auth.createSession(user.id, String(c.req.headers['user-agent'] ?? ''));
       c.setCookie(sessionCookie(s.token, SESSION_DAYS * 86400));
       return me(user);
@@ -207,6 +213,44 @@ export function createApp(ctx: AppContext, opts: { staticDir?: string } = {}) {
     },
     false,
   );
+  route(
+    'POST',
+    '/api/auth/forgot',
+    async (c) => {
+      const b = await c.json();
+      if (!ctx.mailer.configured)
+        throw new HttpError(
+          503,
+          `La réinitialisation par e-mail n’est pas encore disponible. ${ctx.supportEmail ? `Écrivez à ${ctx.supportEmail} pour retrouver l’accès à votre compte.` : 'Contactez le support pour retrouver l’accès à votre compte.'}`,
+          'email_not_configured',
+        );
+      const email = String(b.email ?? '').trim().toLowerCase();
+      if (!email || email.length > 200) throw new HttpError(400, 'Adresse e-mail requise.');
+      if (!ctx.auth.allowResetRequest(email, clientIp(c.req, ctx.trustProxy))) throw new HttpError(429, 'Trop de demandes. Réessayez dans une heure.', 'rate_limited');
+      const user = ctx.auth.userByEmail(email);
+      if (user) {
+        const { token } = ctx.auth.createPasswordReset(user.id);
+        const link = `${ctx.billingConfig.appUrl}/#/reset-password?token=${encodeURIComponent(token)}`;
+        // Envoi sans attendre : la réponse est identique et aussi rapide que l'adresse existe ou non.
+        void ctx.mailer.send(passwordResetEmail(user, link)).catch((e) => console.error('E-mail de réinitialisation non envoyé :', e instanceof Error ? e.message : e));
+      }
+      return { ok: true, message: 'Si un compte existe pour cette adresse, un e-mail vient de lui être envoyé. Le lien est valable 1 heure.' };
+    },
+    false,
+  );
+  route(
+    'POST',
+    '/api/auth/reset',
+    async (c) => {
+      const b = await c.json();
+      const user = await ctx.auth.resetPassword(String(b.token ?? ''), String(b.password ?? ''));
+      const s = ctx.auth.createSession(user.id, String(c.req.headers['user-agent'] ?? ''));
+      c.setCookie(sessionCookie(s.token, SESSION_DAYS * 86400));
+      void ctx.mailer.send(passwordChangedEmail(user, ctx.billingConfig.appUrl)).catch(() => undefined);
+      return me(user);
+    },
+    false,
+  );
   route('POST', '/api/billing/webhook', async (c) => ctx.billing.handleWebhook(await c.raw(), c.req.headers['stripe-signature'] as string | undefined), false);
 
   /* ------------------------------ compte ------------------------------ */
@@ -222,6 +266,14 @@ export function createApp(ctx: AppContext, opts: { staticDir?: string } = {}) {
     return { ok: true, message: 'Mot de passe modifié. Reconnectez-vous.' };
   });
   route('GET', '/api/usage/log', (c) => ctx.access.usageLog(c.user!.id));
+  route('GET', '/api/me/export', (c) => ctx.privacy.export(c.user!));
+  route('POST', '/api/me/delete', async (c) => {
+    const b = await c.json();
+    if (String(b.confirm ?? '').trim().toUpperCase() !== 'SUPPRIMER') throw new HttpError(400, 'Tapez SUPPRIMER pour confirmer la suppression.', 'confirmation_required');
+    const r = await ctx.privacy.deleteAccount(c.user!, String(b.password ?? ''));
+    c.setCookie(sessionCookie('', 0));
+    return { ok: true, ...r };
+  });
 
   /* ------------------------------ analyses ------------------------------ */
   route('GET', '/api/dashboard', (c) => gw(c).dashboard());
@@ -327,7 +379,12 @@ export function createApp(ctx: AppContext, opts: { staticDir?: string } = {}) {
   route('GET', '/api/billing', async (c) => ({ ...me(c.user!), invoices: await ctx.billing.invoices(c.user!) }));
   route('POST', '/api/billing/checkout', async (c) => {
     const b = await c.json();
-    return ctx.billing.checkout(c.user!, b.plan as 'starter');
+    const plan = b.plan as PaidPlanId;
+    if (b.withdrawalWaiver !== true)
+      throw new HttpError(400, 'Cochez la case de demande d’accès immédiat (renonciation au droit de rétractation) pour continuer.', 'withdrawal_consent_required');
+    const session = await ctx.billing.checkout(c.user!, plan, { withdrawal_waiver: LEGAL_VERSION });
+    ctx.consents.record(c.user!.id, 'withdrawal_waiver', `checkout:${plan}:${session.id}`, clientIp(c.req, ctx.trustProxy));
+    return session;
   });
   route('POST', '/api/billing/confirm', async (c) => {
     const b = await c.json();

@@ -5,6 +5,8 @@ import { href, navigate } from '../lib/router';
 import { money } from '../lib/format';
 import { ICheck, IInfo, IShield } from '../components/Icons';
 import { ErrorBanner, Skeleton } from '../components/ui';
+import { ConsentCheck, LegalLinks } from '../components/Legal';
+import { useLegal } from '../lib/legal';
 
 /**
  * Offres et tarifs. Les boutons déclenchent un vrai Checkout Stripe (ou un changement de plan) ;
@@ -15,6 +17,8 @@ export function PricingCards({ data, compact }: { data: PlansResponse; compact?:
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [waiver, setWaiver] = useState(false);
+  const legal = useLegal();
   const sub = me?.subscription && ['active', 'trialing', 'past_due'].includes(me.subscription.status) ? me.subscription : null;
 
   const action = (p: PublicPlan): { label: string; disabled: boolean; hint?: string; run?: () => Promise<void> } => {
@@ -38,7 +42,11 @@ export function PricingCards({ data, compact }: { data: PlansResponse; compact?:
       label: p.cta ?? 'Choisir',
       disabled: false,
       run: async () => {
-        const { url } = await api.checkout(p.id);
+        if (!waiver) {
+          document.getElementById('pricing-waiver')?.focus();
+          throw new Error('Cochez la case de demande d’accès immédiat, au-dessus des offres, pour passer au paiement.');
+        }
+        const { url } = await api.checkout(p.id, true);
         window.location.assign(url);
       },
     };
@@ -52,7 +60,7 @@ export function PricingCards({ data, compact }: { data: PlansResponse; compact?:
     try {
       await a.run();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Impossible de lancer le paiement.');
+      setError(e instanceof ApiError || e instanceof Error ? e.message : 'Impossible de lancer le paiement.');
     } finally {
       setBusy(null);
     }
@@ -64,6 +72,13 @@ export function PricingCards({ data, compact }: { data: PlansResponse; compact?:
       {notice && (
         <div className="banner info">
           <div>{notice}</div>
+        </div>
+      )}
+      {me && legal && Object.values(data.billing.checkoutAvailable).some(Boolean) && me.plan !== 'lifetime' && (
+        <div className="card pad" style={{ marginBottom: 16 }}>
+          <ConsentCheck id="pricing-waiver" checked={waiver} onChange={setWaiver} text={legal.consentTexts.withdrawal_waiver}>
+            <LegalLinks docs={['cgv']} />
+          </ConsentCheck>
         </div>
       )}
       <div className="pricing-grid">

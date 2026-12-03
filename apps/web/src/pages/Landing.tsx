@@ -1,3 +1,4 @@
+import { LegalFooter } from '../components/Legal';
 import { useEffect, useState } from 'react';
 import { api, type PlansResponse } from '../lib/api';
 import { href } from '../lib/router';
@@ -99,9 +100,7 @@ export function Landing() {
           </>
         )}
       </section>
-      <footer className="small faint" style={{ marginTop: 56, textAlign: 'center' }}>
-        SportIQ fournit des estimations statistiques, pas des certitudes. Aucune garantie de gain. Si vous pariez, faites-le de manière responsable.
-      </footer>
+      <LegalFooter />
     </div>
   );
 }

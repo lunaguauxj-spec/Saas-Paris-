@@ -17,6 +17,9 @@ import { PricingPage } from './pages/Pricing';
 import { ProfilePage, SettingsPage, applyTheme } from './pages/Account';
 import { SupportPage } from './pages/Support';
 import { MethodologyPage } from './pages/MethodologyPage';
+import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordReset';
+import { LegalPage } from './pages/Legal';
+import { LegalFooter } from './components/Legal';
 import { ISpark } from './components/Icons';
 
 const SPORTS = new Set(['football', 'tennis', 'basketball', 'hockey']);
@@ -40,6 +43,8 @@ function Router() {
     );
 
   // Pages publiques
+  if (page === 'forgot-password') return <ForgotPasswordPage />;
+  if (page === 'reset-password') return <ResetPasswordPage token={query.get('token')} />;
   if (page === 'login' || page === 'signup') {
     if (me && !query.get('plan')) {
       navigate('dashboard');
@@ -68,6 +73,21 @@ function Router() {
           <MethodologyPage meta={meta} />
         </div>
       );
+    if (page === 'legal')
+      return (
+        <div className="landing" style={{ paddingTop: 24 }}>
+          <div className="landing-nav">
+            <a className="brand" href="#/">
+              SportIQ
+            </a>
+            <a className="btn" href={href('login')}>
+              Se connecter
+            </a>
+          </div>
+          <LegalPage doc={a} />
+          <LegalFooter />
+        </div>
+      );
     return <Landing />;
   }
 
@@ -88,7 +108,10 @@ function Router() {
   else if (page === 'profile') content = <ProfilePage />;
   else if (page === 'settings') content = <SettingsPage section={a} />;
   else if (page === 'support') content = <SupportPage />;
-  else if (page === 'methodology') {
+  else if (page === 'legal') {
+    active = 'support';
+    content = <LegalPage doc={a} />;
+  } else if (page === 'methodology') {
     active = 'support';
     content = <MethodologyPage meta={meta} />;
   } else
@@ -111,6 +134,7 @@ function Router() {
         </div>
       )}
       {content}
+      {page !== 'ai' && <LegalFooter />}
       {page !== 'ai' && !(page === 'match' && b === 'ai') && (
         <a className="btn primary ai-fab" href={page === 'match' && a ? href('match', a, 'ai') : href('ai')} aria-label="Ouvrir SportIQ AI">
           <ISpark size={17} /> <span>SportIQ AI</span>

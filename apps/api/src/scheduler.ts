@@ -70,11 +70,20 @@ export function warmCache(ctx: AppContext, limit = 40): number {
   return n;
 }
 
+/** Durées de conservation annoncées dans la politique de confidentialité. */
+export function purgeSecurityData(ctx: AppContext): void {
+  const now = ctx.now().getTime();
+  ctx.db.prepare('DELETE FROM login_attempts WHERE created_at < ?').run(new Date(now - 30 * 86_400_000).toISOString());
+  ctx.db.prepare('DELETE FROM password_resets WHERE expires_at < ?').run(new Date(now - 86_400_000).toISOString());
+  ctx.db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(new Date(now).toISOString());
+}
+
 export function startScheduler(ctx: AppContext, everyMs = 10 * 60_000): () => void {
   const tick = () => {
     try {
       warmCache(ctx);
       evaluateAlerts(ctx);
+      purgeSecurityData(ctx);
     } catch (e) {
       console.error('planificateur :', e);
     }

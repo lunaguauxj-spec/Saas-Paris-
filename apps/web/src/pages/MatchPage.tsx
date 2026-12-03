@@ -1,3 +1,4 @@
+import { ResponsibleGambling } from '../components/Legal';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FilterGroup } from '@sportiq/engine';
 import { api, ApiError, type AnalysisResult, type EventPreview, type OddsComparison, type ProbabilityEstimate, type ScenarioSpec, type ShapedAnalysis } from '../lib/api';
@@ -387,6 +388,9 @@ function Probabilities({ a, onExplain }: { a: ShapedAnalysis; onExplain: (e: Pro
       )}
       <div className="section-title">
         <h2>Comparaison avec les cotes</h2>
+      </div>
+      <div style={{ marginBottom: 12 }}>
+        <ResponsibleGambling compact />
       </div>
       {!a.access.oddsComparison ? (
         <Locked title="Comparaison avec les cotes réelles" />

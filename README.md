@@ -109,6 +109,15 @@ npm run cli -w @sportiq/api -- grant-plan client@exemple.fr pro --days 30 --reas
 npm run cli -w @sportiq/api -- user-info client@exemple.fr
 ```
 
+## Conformité : comptes, données, vente en ligne
+
+- **Mot de passe oublié** : lien à usage unique valable 1 heure (seule son empreinte est stockée), 3 demandes par adresse et 10 par IP par heure, même réponse que le compte existe ou non, toutes les sessions fermées après le changement, e-mail d'alerte. Envoi par Brevo (`BREVO_API_KEY`, `MAIL_FROM`) ; sans configuration, l'API répond `503 email_not_configured` et renvoie vers le support.
+- **Export des données** (`GET /api/me/export`) et **suppression du compte** (`POST /api/me/delete`, mot de passe + « SUPPRIMER ») depuis Paramètres → Sécurité. L'abonnement Stripe actif est résilié immédiatement avant l'effacement ; si c'est impossible, rien n'est supprimé. Les données personnelles sont effacées et le compte pseudonymisé ; les paiements, les preuves de consentement et le journal des quotas sont conservés sans nom ni e-mail.
+- **Consentements** : l'inscription exige l'acceptation (18 ans ou plus, CGU, CGV, confidentialité) et chaque paiement exige la demande d'accès immédiat avec renonciation au droit de rétractation (article L221-28 du Code de la consommation). Le texte exact, la version et la date sont enregistrés dans une table immuable ; la déclaration est rappelée dans l'e-mail de confirmation de commande, envoyé une seule fois par paiement.
+- **Pages légales** : mentions légales, CGU, CGV, confidentialité, cookies (`#/legal/...`). Les informations de l'éditeur viennent des variables `LEGAL_*` ; toute mention obligatoire manquante est affichée « à compléter ». Ces textes sont un point de départ à faire valider par un juriste.
+- **Jeu responsable** : message Joueurs Info Service (09 74 75 13 13) en pied de page et à côté de la comparaison avec les cotes.
+- **Purge automatique** : tentatives de connexion après 30 jours, liens de réinitialisation expirés, sessions expirées.
+
 ## Sécurité des comptes
 
 Mots de passe hachés par scrypt ; jetons de session aléatoires stockés hachés, cookie `HttpOnly`, `SameSite=Lax` (et `Secure` si `APP_URL` est en https), expiration à 30 jours ; limitation des tentatives de connexion ; protection CSRF par contrôle d'origine et JSON obligatoire sur les requêtes qui modifient des données.
@@ -123,7 +132,7 @@ Mots de passe hachés par scrypt ; jetons de session aléatoires stockés haché
 ## Tests
 
 ```bash
-npm test          # 94 tests : moteur, API, comptes, quotas, Stripe, registre, adaptateurs, IA, déploiement
+npm test          # 110 tests : moteur, API, comptes, quotas, Stripe, conformité, registre, adaptateurs, IA, déploiement
 npm run typecheck
 ```
 
@@ -140,7 +149,7 @@ Les tests vérifient notamment :
 
 ## Configuration
 
-Voir [`.env.example`](.env.example) : `PORT`, `APP_URL`, `ALLOWED_ORIGINS`, `SPORTIQ_DB`, `SPORTIQ_ADMIN_TOKEN`, `SPORTIQ_SCHEDULER`, `SUPPORT_EMAIL`, `TRUST_PROXY`, `SPORTIQ_DEMO_DATA`, `SPORTIQ_GRANT_PLANS`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_LIFETIME`, `ANTHROPIC_API_KEY`, `SPORTIQ_AI_MODEL`, `SPORTIQ_AI_EFFORT`, `ODDS_API_KEY`.
+Voir [`.env.example`](.env.example) : `PORT`, `APP_URL`, `ALLOWED_ORIGINS`, `SPORTIQ_DB`, `SPORTIQ_ADMIN_TOKEN`, `SPORTIQ_SCHEDULER`, `SUPPORT_EMAIL`, `TRUST_PROXY`, `SPORTIQ_DEMO_DATA`, `SPORTIQ_GRANT_PLANS`, `BREVO_API_KEY`, `MAIL_FROM`, `MAIL_FROM_NAME`, `LEGAL_*`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_LIFETIME`, `ANTHROPIC_API_KEY`, `SPORTIQ_AI_MODEL`, `SPORTIQ_AI_EFFORT`, `ODDS_API_KEY`.
 
 ## Licences des sources
 
@@ -154,5 +163,5 @@ Voir [`.env.example`](.env.example) : `PORT`, `APP_URL`, `ALLOWED_ORIGINS`, `SPO
 - Les adaptateurs HTTP (LNH, The Odds API, Football-Data) n'ont pas pu être exécutés contre les services réels dans l'environnement de développement, dont le réseau était restreint. Ils analysent les réponses de façon défensive (un champ absent n'est jamais complété) et doivent être validés au premier import réel.
 - Aucune source temps réel (scores en direct, compositions officielles, blessures) n'est branchée par défaut. Le moteur sait exploiter ces données dès qu'un adaptateur les fournit (format canonique).
 - Stripe et Claude n'ont pas pu être appelés réellement depuis l'environnement de développement (réseau restreint, pas de clés) : la logique est testée avec des doubles de test, la première mise en production doit passer par le mode test de Stripe.
-- Les notifications sont internes à l'application (cloche) ; aucun fournisseur d'e-mail n'est branché.
+- Les e-mails transactionnels passent par Brevo ; l'appel à l'API Brevo n'a pas pu être exécuté depuis l'environnement de développement (testé avec un double). Les notifications d'alertes restent internes à l'application.
 - Basket : le rythme (pace) est capté implicitement par les ratings ; les prolongations sont incluses dans les scores historiques.

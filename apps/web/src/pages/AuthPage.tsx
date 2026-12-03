@@ -3,6 +3,8 @@ import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { href, navigate } from '../lib/router';
 import { Brand } from '../components/Shell';
+import { ConsentCheck, LegalLinks } from '../components/Legal';
+import { useLegal } from '../lib/legal';
 
 export function AuthPage({ mode, plan }: { mode: 'login' | 'signup'; plan?: string | null }) {
   const { setMe } = useAuth();
@@ -11,17 +13,26 @@ export function AuthPage({ mode, plan }: { mode: 'login' | 'signup'; plan?: stri
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [waiver, setWaiver] = useState(false);
+  const legal = useLegal();
+  const paidPlan = plan && ['starter', 'pro', 'lifetime'].includes(plan) ? plan : null;
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === 'signup' && !acceptTerms) {
+      setError('Cochez la case d’acceptation des conditions pour créer votre compte.');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const me = mode === 'signup' ? await api.signup(email, password, name) : await api.login(email, password);
+      const me = mode === 'signup' ? await api.signup(email, password, name, acceptTerms) : await api.login(email, password);
       setMe(me);
-      if (plan && ['starter', 'pro', 'lifetime'].includes(plan) && me.plan === 'none') {
-        if (me.billing.checkoutAvailable[plan as 'pro']) {
+      if (paidPlan && me.plan === 'none') {
+        // Sans la déclaration d'accès immédiat, pas de paiement : la page Tarifs la redemande.
+        if (me.billing.checkoutAvailable[paidPlan as 'pro'] && waiver) {
           try {
-            const { url } = await api.checkout(plan as 'pro');
+            const { url } = await api.checkout(paidPlan as 'pro', true);
             window.location.assign(url);
             return;
           } catch {
@@ -63,7 +74,22 @@ export function AuthPage({ mode, plan }: { mode: 'login' | 'signup'; plan?: stri
           Mot de passe
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={mode === 'signup' ? 10 : undefined} required />
           {mode === 'signup' && <span className="xs faint">10 caractères minimum.</span>}
+          {mode === 'login' && (
+            <a className="xs" href={href('forgot-password')} style={{ alignSelf: 'flex-end' }}>
+              Mot de passe oublié ?
+            </a>
+          )}
         </label>
+        {mode === 'signup' && legal && (
+          <ConsentCheck id="accept-terms" checked={acceptTerms} onChange={setAcceptTerms} text={legal.consentTexts.terms}>
+            <LegalLinks docs={['cgu', 'cgv', 'confidentialite']} />
+          </ConsentCheck>
+        )}
+        {paidPlan && legal && (
+          <ConsentCheck id="withdrawal-waiver" checked={waiver} onChange={setWaiver} text={legal.consentTexts.withdrawal_waiver}>
+            <span className="faint">Sans cette case, vous choisirez votre offre après la connexion.</span>
+          </ConsentCheck>
+        )}
         {error && (
           <div className="banner error" role="alert" style={{ margin: 0 }}>
             {error}

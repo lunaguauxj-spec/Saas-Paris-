@@ -408,6 +408,40 @@ CREATE TABLE IF NOT EXISTS notifications (
   read_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications(user_id, created_at);
+
+-- Réinitialisation du mot de passe : seule l'empreinte du jeton est stockée ; usage unique, 1 h
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  used_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_resets_user ON password_resets(user_id, created_at);
+
+-- Preuves de consentement (CGU/CGV, renonciation au droit de rétractation) : texte exact et version, immuables
+CREATE TABLE IF NOT EXISTS consents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  kind TEXT NOT NULL CHECK (kind IN ('terms', 'withdrawal_waiver')),
+  version TEXT NOT NULL,
+  text TEXT NOT NULL,
+  context TEXT,
+  ip TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_consents_user ON consents(user_id, kind, created_at);
+CREATE TRIGGER IF NOT EXISTS consents_no_update BEFORE UPDATE ON consents
+BEGIN SELECT RAISE(ABORT, 'consents are immutable'); END;
+CREATE TRIGGER IF NOT EXISTS consents_no_delete BEFORE DELETE ON consents
+BEGIN SELECT RAISE(ABORT, 'consents are immutable'); END;
+
+-- Confirmations de commande envoyées par e-mail (une seule par session de paiement)
+CREATE TABLE IF NOT EXISTS purchase_confirmations (
+  checkout_session_id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL
+);
 `;
 
 export type Db = DatabaseSync;
@@ -416,7 +450,14 @@ export function openDb(path: string): Db {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
   db.exec(SCHEMA);
+  migrate(db);
   return db;
+}
+
+/** Évolutions de schéma pour les bases existantes (CREATE TABLE IF NOT EXISTS n'ajoute pas de colonne). */
+function migrate(db: Db): void {
+  const cols = (table: string) => (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).map((c) => c.name);
+  if (!cols('users').includes('deleted_at')) db.exec('ALTER TABLE users ADD COLUMN deleted_at TEXT');
 }
 
 export function sha256(s: string): string {

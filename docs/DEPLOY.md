@@ -66,6 +66,8 @@ Dans **Environment**, ajoutez au besoin :
 | `ANTHROPIC_API_KEY` | SportIQ AI avec Claude (sinon mode automatique à partir du moteur) |
 | `ODDS_API_KEY` | Cotes réelles (The Odds API) |
 | `SUPPORT_EMAIL` | Adresse affichée sur la page Support |
+| `BREVO_API_KEY`, `MAIL_FROM`, `MAIL_FROM_NAME` | E-mails : mot de passe oublié et confirmation de commande (adresse d'expédition validée dans Brevo) |
+| `LEGAL_COMPANY_NAME`, `LEGAL_FORM`, `LEGAL_ADDRESS`, `LEGAL_REGISTRATION`, `LEGAL_DIRECTOR`, `LEGAL_EMAIL`, `LEGAL_HOST_NAME`, `LEGAL_HOST_ADDRESS`, `LEGAL_MEDIATOR_NAME` (+ `LEGAL_CAPITAL`, `LEGAL_VAT`, `LEGAL_VAT_NOTE`, `LEGAL_PHONE`, `LEGAL_HOST_CONTACT`, `LEGAL_MEDIATOR_URL`) | Mentions légales, CGV et confidentialité ; obligatoires avant toute vente |
 | `APP_URL` | Uniquement avec un domaine personnalisé, ex. `https://sportiq.fr` |
 
 Domaine personnalisé : **Settings → Custom Domains** dans Render, puis `APP_URL` avec ce domaine (et mise à jour de l'URL du webhook Stripe).
