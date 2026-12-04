@@ -173,6 +173,84 @@ Elles cassaient l'unité. On les remplace par une scène vivante, la même pour 
   anneau `0 0 0 2px var(--ocl-bg)` pour rester visible sur le pied de page. Sur téléphone, il se réduit à une pastille
   ronde : le libellé reste lisible par les lecteurs d'écran (masqué visuellement).
 
+## Intro 3D au lancement de l'accueil
+
+Section `sections/odele-intro.liquid`. Elle est rendue depuis `layout/theme.liquid` par `{% section 'odele-intro' %}`,
+juste après le lien d'évitement. Elle ne sort rien hors de l'accueil, ni dans l'éditeur (`request.design_mode`).
+
+- **Décision avant le premier affichage.** Un petit script en ligne, placé avant le calque, pose `odi-on` ou `odi-off`
+  sur `<html>`. Il pose `odi-off` dans trois cas :
+  - l'intro a déjà été jouée dans la session (`sessionStorage`) ;
+  - l'adresse contient `customer_posted` (retour du formulaire e-mail) ;
+  - `prefers-reduced-motion` est actif.
+
+  Le calque n'est affiché qu'avec `html:is(.odi-on, .odi-leaving)`. Il n'y a donc ni flash ni intro rejouée.
+- **Scène.** Le mot (`ODELE`) est découpé en lettres. Chaque lettre prend un coloris de la palette (réglage `coloris`) :
+  - l'encre du coloris colore la lettre ;
+  - le fond du coloris colore la page au moment où la lettre se pose.
+
+  Les détourés (Contenu > Fichiers, `images['odele-detoure-…png']`) ont chacun une profondeur `data-z` et une rotation
+  `data-r`. Négatif = derrière et un peu flou.
+- **Chorégraphie en WAAPI** (et non en `@keyframes`, pour pouvoir l'interrompre) :
+  1. les lettres arrivent de `translateZ(-1800px)` en tournant, avec 140 ms d'écart entre deux lettres ;
+  2. pendant ce temps, la caméra (`.odi__cam`, `preserve-3d`, perspective 1100 px) passe de `rotateX(24deg) rotateY(-18deg)`
+     à presque de face ;
+  3. les lettres reprennent l'encre de la marque et la phrase apparaît ;
+  4. le rideau se lève : `clip-path: inset(0 0 100% 0 round 0 0 46vw 46vw)`, pendant que le mot recule en basculant
+     et que les objets s'envolent.
+
+  Durée totale : environ 3,5 s.
+- **Passer.** Un clic, une touche, la molette, un glissé ou le bouton « Passer l'intro » lancent la sortie tout de suite.
+  `commitStyles()` puis `cancel()` font partir les éléments de l'endroit où ils sont.
+- **Raccords avec l'accueil.**
+  - Le fond final est celui du hero (`odele-palette` « base »).
+  - La chute des détourés du hero (`.ocl-drop img`) est en pause tant que `odi-on` est actif : les produits tombent
+    dans le mot au moment où le rideau se lève.
+  - À la fin, l'événement `odele:intro-done` est envoyé sur `document`.
+- **Sécurités.**
+  - On attend la police des titres (`document.fonts.load`), 700 ms au maximum.
+  - Une animation CSS `odi-failsafe` masque le calque après 7 s si le script plante.
+- **Piège.** Pas de relief en `text-shadow` empilé (1 px, 2 px…) sur une police Didone : les empattements, plus fins
+  qu'un pixel, sortent en rayures grises. On met une ombre douce, et la profondeur vient du mouvement.
+
+## Pop-up e-mail avec code promo
+
+Section `sections/odele-noel.liquid`, ajoutée à `templates/index.json` (clé `noel`). C'est un `<dialog>` natif ouvert
+avec `showModal()` : couche supérieure, focus piégé, Échap, fond flouté. Son entrée et sa sortie passent par
+`@starting-style` et `allow-discrete`.
+
+- **Visuel.** Tuile au coloris choisi (« Rouge » pour Noël), mot en filigrane « Noël », deux détourés qui tournent en 3D
+  et une pastille « −15 % ». Sur ordinateur, la tuile et le formulaire sont côte à côte.
+- **Inscription.** `{% form 'customer', id: 'odele-noel-form' %}`, avec `contact[tags]` = `newsletter,noel26`. C'est le
+  formulaire standard de Shopify : il crée le client abonné. Le formulaire de pied de page de Horizon teste
+  `form.id == blank`, il n'affiche donc pas notre succès.
+- **Retour après envoi.** Shopify recharge la page. On a posé un drapeau `sessionStorage` à l'envoi, et un `<span>`
+  caché porte l'état (`ok` si `form.posted_successfully?`, `err` si `form.errors`). Le pop-up se rouvre alors :
+  - sur le code, avec « Copier » et un lien `/discount/CODE?redirect=…` qui applique la réduction tout seul ;
+  - ou sur l'erreur.
+- **Fréquence.**
+  - Il s'ouvre 1,2 s après `odele:intro-done`, ou après le délai réglé s'il n'y a pas eu d'intro.
+  - S'il est fermé, il reste caché 7 jours ; après une inscription, il ne revient plus (`localStorage`, avec try/catch).
+  - Il attend si un autre `dialog` (tiroir panier) ou le menu est ouvert.
+- **Le thème n'envoie pas d'e-mail.** L'envoi se fait par une automatisation Shopify : Marketing > Automatisations, modèle
+  d'accueil des nouveaux abonnés, avec le code dans l'e-mail. Tant qu'elle n'est pas active, le texte ne promet pas
+  d'e-mail et le code s'affiche à l'écran. Une case du réglage (`email_auto`) ajoute « Il vous attend aussi dans votre
+  boîte mail » une fois l'automatisation active.
+- **Ne pas tester avec une fausse adresse sur la vraie boutique** : chaque envoi crée un client.
+
+### Code promo qui ne casse pas les offres existantes
+
+Les offres Odele sont des réductions **produit** (−5 % / −10 % par lot, une coque offerte) et une livraison offerte.
+Cette livraison offerte ne se combine pas avec les réductions **commande**. Un code « −15 % sur tout » en `items: { all: true }`
+serait une réduction commande et ferait perdre la livraison offerte.
+
+Le code `NOEL26` vise donc la collection « Toute la maroquinerie » (réduction produit), avec
+`combinesWith: { productDiscounts: true, shippingDiscounts: true, orderDiscounts: false }` et une seule utilisation
+par client. Résultats vérifiés sur un panier de test (`/cart.js`) :
+- la coque reste offerte ;
+- la livraison reste offerte ;
+- sur un même article, Shopify garde la meilleure remise : −15 % remplace −10 %, sans cumul.
+
 ## Révélations 3D au défilement
 
 ```css
