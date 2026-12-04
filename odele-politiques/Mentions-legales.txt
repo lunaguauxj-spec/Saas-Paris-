@@ -1,0 +1,22 @@
+<p><em>Dernière mise à jour : 29 novembre 2026</em></p>
+<h2>Éditeur du site</h2>
+<p>Le site ODELE (le « Site ») est édité par :</p>
+<ul>
+<li>
+<strong>Exploitant :</strong> Justin Luna Guaux</li>
+<li>
+<strong>Adresse :</strong> Rue de l’Église, 31440 Signac, France</li>
+<li>
+<strong>E-mail :</strong> <a href="mailto:odelemaroquinerie@gmail.com">odelemaroquinerie@gmail.com</a>
+</li>
+<li>
+<strong>Responsable de la publication :</strong> Justin Luna Guaux</li>
+</ul>
+<h2>Hébergement</h2>
+<p>Le Site est hébergé par Shopify International Limited, Victoria Buildings, 2nd Floor, 1-2 Haddington Road, Dublin 4, D04 XN32, Irlande (<a href="https://www.shopify.com/" rel="noopener" target="_blank">www.shopify.com</a>).</p>
+<h2>Propriété intellectuelle</h2>
+<p>Les textes, le logo ODELE, la mise en page et les visuels du Site sont protégés par le droit de la propriété intellectuelle. Toute reproduction ou réutilisation, totale ou partielle, sans autorisation écrite préalable est interdite.</p>
+<h2>Données personnelles et cookies</h2>
+<p>Le traitement de vos données personnelles est décrit dans notre <a href="/pages/politique-de-confidentialite">Politique de confidentialité</a>, et l’utilisation des cookies dans notre <a href="/pages/cookies">Politique cookies</a>.</p>
+<h2>Conditions de vente</h2>
+<p>Les ventes réalisées sur le Site sont régies par nos <a href="/pages/conditions-generales-de-vente">Conditions générales de vente</a>.</p>
