@@ -196,15 +196,18 @@ juste après le lien d'évitement. Elle ne sort rien hors de l'accueil, ni dans 
   - l'encre du coloris colore la lettre ;
   - le fond du coloris colore la page au moment où la lettre se pose.
 
-  Les détourés (Contenu > Fichiers, `images['odele-detoure-…png']`) ont chacun une profondeur `data-z` et une rotation
-  `data-r`. Négatif = derrière et un peu flou.
+  Les détourés (Contenu > Fichiers, `images['odele-detoure-…png']`) sont listés avec un plan et une rotation
+  (`fichier|z|rotation`). Ils ne sont **pas** dans la scène 3D : une boucle Liquid les range sur deux calques plats,
+  `.odi__layer--back` (z négatif, avant la scène) et `.odi__layer--front` (z positif, après la scène). Le relief vient
+  de la taille, de l'empilement devant/derrière le mot et d'une parallaxe : les deux calques glissent en sens inverse
+  (`translate` 2D) pendant toute la pose.
 - **Chorégraphie en WAAPI** (et non en `@keyframes`, pour pouvoir l'interrompre) :
   1. les lettres arrivent de `translateZ(-1800px)` en tournant, avec 140 ms d'écart entre deux lettres ;
   2. pendant ce temps, la caméra (`.odi__cam`, `preserve-3d`, perspective 1100 px) passe de `rotateX(24deg) rotateY(-18deg)`
-     à presque de face ;
+     à **exactement de face** (`rotateX(0) rotateY(0)`) ; les objets arrivent en 2D (`translate` + `scale` + `rotate`) ;
   3. les lettres reprennent l'encre de la marque et la phrase apparaît ;
   4. le rideau se lève : `clip-path: inset(0 0 100% 0 round 0 0 46vw 46vw)`, pendant que le mot recule en basculant
-     et que les objets s'envolent.
+     et que les objets s'envolent (en 2D eux aussi).
 
   Durée totale : environ 3,5 s.
 - **Passer.** Un clic, une touche, la molette, un glissé ou le bouton « Passer l'intro » lancent la sortie tout de suite.
@@ -217,6 +220,14 @@ juste après le lien d'évitement. Elle ne sort rien hors de l'accueil, ni dans 
 - **Sécurités.**
   - On attend la police des titres (`document.fonts.load`), 700 ms au maximum.
   - Une animation CSS `odi-failsafe` masque le calque après 7 s si le script plante.
+- **Netteté du mot et des photos.** Le navigateur dessine en basse définition tout ce qui garde une transformation 3D,
+  animée ou non. Constaté sur mobile (DPR 3) : même la petite inclinaison résiduelle de la caméra (3° / 5°) rendait le
+  mot crénelé. Comparaison de cinq variantes : le mot n'est net que si la caméra et les lettres finissent sans aucune
+  transformation. D'où :
+  - la caméra finit à `rotateX(0) rotateY(0) scale(1)` ;
+  - `settle()` : à la fin de chaque animation d'arrivée (lettres, caméra), `commitStyles()`, `cancel()` puis
+    `transform: none`, pour qu'il ne reste aucune transformation figée par `fill` ;
+  - les photos restent hors de la 3D (calques plats ci-dessus) : la 3D ne sert qu'au vol des lettres et à la sortie.
 - **Piège.** Pas de relief en `text-shadow` empilé (1 px, 2 px…) sur une police Didone : les empattements, plus fins
   qu'un pixel, sortent en rayures grises. On met une ombre douce, et la profondeur vient du mouvement.
 
@@ -238,8 +249,8 @@ avec `showModal()` : couche supérieure, focus piégé, Échap, fond flouté. So
   - Donner un vrai `sizes` et des `widths` qui montent jusqu'à la taille du fichier source (environ 660 px pour les
     détourés).
   - Passer les images en `loading = 'eager'` environ 1,5 s avant l'ouverture, pour que la tuile ne s'ouvre pas vide.
-  - L'intro garde sa 3D : elle est en mouvement et ne dure que 3,5 s. Un léger flou y est acceptable, et l'astuce
-    « image 2× plus grande puis `scale: .5` » n'a rien amélioré.
+  - Même règle pour l'intro : ses photos sont sur des calques plats (voir plus haut). L'astuce « image 2× plus grande
+    puis `scale: .5` » n'a rien amélioré.
 - **Inscription.** `{% form 'customer', id: 'odele-noel-form' %}`, avec `contact[tags]` = `newsletter,noel26`. C'est le
   formulaire standard de Shopify : il crée le client abonné. Le formulaire de pied de page de Horizon teste
   `form.id == blank`, il n'affiche donc pas notre succès.
