@@ -226,8 +226,20 @@ Section `sections/odele-noel.liquid`, ajoutée à `templates/index.json` (clé `
 avec `showModal()` : couche supérieure, focus piégé, Échap, fond flouté. Son entrée et sa sortie passent par
 `@starting-style` et `allow-discrete`.
 
-- **Visuel.** Tuile au coloris choisi (« Rouge » pour Noël), mot en filigrane « Noël », deux détourés qui tournent en 3D
+- **Visuel.** Tuile au coloris choisi (« Rouge » pour Noël), mot en filigrane « Noël », deux détourés qui flottent
   et une pastille « −15 % ». Sur ordinateur, la tuile et le formulaire sont côte à côte.
+- **Photos nettes : pas de rotation 3D en boucle sur une photo qu'on regarde de près.** Une animation infinie
+  `rotateY` sous `perspective` / `preserve-3d` fait dessiner l'image à basse résolution : elle est floue sur iPhone,
+  même avec un fichier assez grand.
+  - Comparaison faite sur la même photo : seule la variante sans 3D (`transform-style: flat`, sans `perspective`) est
+    nette. Retirer le filtre ne change rien.
+  - Dans le pop-up, on fait donc flotter en 2D (`translateY` + `rotate` de quelques degrés).
+  - Pas de `blur()` décoratif sur un produit : ça passe pour une photo de mauvaise qualité.
+  - Donner un vrai `sizes` et des `widths` qui montent jusqu'à la taille du fichier source (environ 660 px pour les
+    détourés).
+  - Passer les images en `loading = 'eager'` environ 1,5 s avant l'ouverture, pour que la tuile ne s'ouvre pas vide.
+  - L'intro garde sa 3D : elle est en mouvement et ne dure que 3,5 s. Un léger flou y est acceptable, et l'astuce
+    « image 2× plus grande puis `scale: .5` » n'a rien amélioré.
 - **Inscription.** `{% form 'customer', id: 'odele-noel-form' %}`, avec `contact[tags]` = `newsletter,noel26`. C'est le
   formulaire standard de Shopify : il crée le client abonné. Le formulaire de pied de page de Horizon teste
   `form.id == blank`, il n'affiche donc pas notre succès.
