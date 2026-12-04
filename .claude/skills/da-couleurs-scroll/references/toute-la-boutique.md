@@ -179,12 +179,19 @@ Section `sections/odele-intro.liquid`. Elle est rendue depuis `layout/theme.liqu
 juste après le lien d'évitement. Elle ne sort rien hors de l'accueil, ni dans l'éditeur (`request.design_mode`).
 
 - **Décision avant le premier affichage.** Un petit script en ligne, placé avant le calque, pose `odi-on` ou `odi-off`
-  sur `<html>`. Il pose `odi-off` dans trois cas :
-  - l'intro a déjà été jouée dans la session (`sessionStorage`) ;
+  sur `<html>`. L'intro se joue à chaque **arrivée** sur le site : lien externe, adresse tapée ou rechargement.
+  Le script pose `odi-off` dans quatre cas :
+  - `document.referrer` vient de la boutique : on revient à l'accueil depuis une autre page ;
+  - la navigation est de type `back_forward` (`performance.getEntriesByType('navigation')`) ;
   - l'adresse contient `customer_posted` (retour du formulaire e-mail) ;
-  - `prefers-reduced-motion` est actif.
+  - `prefers-reduced-motion` est actif. Ce cas l'emporte sur tout, y compris `?intro`.
 
-  Le calque n'est affiché qu'avec `html:is(.odi-on, .odi-leaving)`. Il n'y a donc ni flash ni intro rejouée.
+  `?intro` dans l'adresse force l'intro dans tous les autres cas. Le calque n'est affiché qu'avec `html:is(.odi-on, .odi-leaving)`,
+  donc il n'y a pas de flash.
+  Première version abandonnée : une fois par session avec `sessionStorage`. La marchande ne la revoyait plus en rouvrant
+  l'aperçu, et pensait qu'elle n'existait pas.
+- **Aperçu Shopify.** L'adresse myshopify redirige vers le domaine principal et retire `preview_theme_id` une fois le
+  cookie d'aperçu posé : l'aperçu continue sur `odelemaroquinerie.com` sans paramètre.
 - **Scène.** Le mot (`ODELE`) est découpé en lettres. Chaque lettre prend un coloris de la palette (réglage `coloris`) :
   - l'encre du coloris colore la lettre ;
   - le fond du coloris colore la page au moment où la lettre se pose.
