@@ -155,6 +155,29 @@ Elles cassaient l'unité. On les remplace par une scène vivante, la même pour 
   par des espaces, utilisées en `rgb(var(--color-foreground-rgb) / .7)`) :
   `html .cart-page__summary [class*='color-scheme'] { --color-foreground: #3A332D; --color-foreground-rgb: 58 51 45; … }`.
 - Vérifier les textes figés dans `templates/cart.json` : « Cart », « You may also like » et « View all » étaient en anglais.
+- **Tiroir panier compact sur téléphone** (bloc `@media (max-width: 749px)` à la fin de `assets/odele-cart.css`).
+  Objectif : article(s), suggestions et bouton Payer visibles sur un écran de 390 × 664 sans défiler.
+  Avant, il fallait environ 940 px de contenu pour 357 px d'espace. Après : 2 articles, suggestions et Payer tiennent,
+  avec 12 px de marge.
+  - Ligne d'article :
+    - vignette de 52 px ;
+    - titre sur une ligne (ellipse) ;
+    - coloris et remise en 11,5 px, une ligne chacun ;
+    - prix unitaire barré et sélecteur de quantité (32 px) sur la même ligne.
+  - Piège : si la quantité est placée dans la colonne du prix, cette colonne prend sa largeur et le titre
+    est coupé à 140 px. On la place par lignes de grille (`grid-area: 3 / 2 / 4 / 4`, `justify-self: end`),
+    à cheval sur la colonne souple : la colonne du prix garde alors la largeur du prix.
+  - Neutraliser `.cart-items__details > * + *` (marge de 4 px par bloc), sinon chaque ligne gagne 8 px.
+  - Suggestions :
+    - cartes horizontales (`flex: 0 0 86%`) en grille `64px 1fr auto` : photo à gauche, nom, prix, puis choix + « Ajouter » ;
+    - la photo est forcée à 64 × 64 : avec `align-self: stretch` et `aspect-ratio: 1`, elle s'élargit et recouvre le nom ;
+    - titre italique ramené de 26 à 17 px.
+  - Ticket :
+    - `row-gap` de 2 px dans `.cart-totals__container` (la ligne vide des paiements en plusieurs fois ajoutait 16 px) ;
+    - mention des taxes en 10,5 px ;
+    - bouton Payer de 46 px.
+  - Vérifié : « Ajouter » d'une suggestion fait passer le panier de 2 à 3 articles, sans erreur JS ;
+    le tiroir sur ordinateur ne change pas.
 
 ## Haut et bas de page
 
