@@ -1,6 +1,6 @@
 # DA Saint-Valentin : « Le portant de la Saint-Valentin » (février 2027)
 
-Maquette seulement : rien n'a été modifié sur la boutique.
+Maquette, puis thème non publié « ODELE — Saint-Valentin (portant) » (voir plus bas). Le site en ligne n'a pas changé.
 
 ## Idée
 
@@ -50,3 +50,51 @@ Uniquement celles déjà en place : livraison express offerte, une coque offerte
 
 - Vidéo du portant (20 s, format TikTok), 8 écrans, planche de DA.
 - Prototype HTML piloté par le temps : `portant.html` + `rail.json` (produits, coloris, fonds et encres).
+
+## Thème « ODELE — Saint-Valentin (portant) » (décembre 2026)
+
+Copie **non publiée** du thème en ligne (id 203065819480). Rien n'est publié sans un « oui » explicite.
+Aperçu : https://5vb76w-8n.myshopify.com/?preview_theme_id=203065819480 (ajouter `&portant=3` pour ouvrir directement le 3e article).
+
+Ce qui change par rapport au thème en ligne :
+
+- Accueil : nouvelle section « Le portant » en premier, avec les 9 articles ci-dessous. La section
+  « Couleurs au défilement », les reels des anciens produits et le pop-up Noël (NOEL26) sont désactivés
+  (pas supprimés : on peut les réactiver dans l'éditeur). Les catégories restent.
+- Couleur de base de toute la boutique : rose `#FBE9E6` et encre `#8E1B24`.
+- Intro 3D ODELE, tuiles des catégories et pied de page : nouvelles photos détourées (Lune, Bicolore,
+  Coque dragonne, Coque chaîne, Minaudière, Dôme, Clouté). Lettres de l'intro en Rouge, Rose, Bordeaux.
+- Fiche produit : le compte à rebours « Noël » est remplacé par « Saint-Valentin » (14/02/2027) mais
+  laissé **désactivé** : le calcul ne tient pas compte du Nouvel An chinois. À activer seulement quand
+  EPROLO a confirmé les délais.
+- Les teintes par coloris reconnaissent aussi les noms anglais qui arrivent avec l'import EPROLO
+  (Black, Red, Wine red, Pink, Brown, Ivory…) et l'option « Color ».
+- 36 photos détourées dans Contenu > Fichiers (`odele-portant-<article>-<coloris>.webp`).
+
+Articles du portant (ordre, prix de secours, valeur de l'option chez EPROLO) :
+
+| # | Article | Prix | Coloris → valeur à l'import |
+|---|---|---|---|
+| 1 | Le Dôme | 45,90 € | Bordeaux → Wine red |
+| 2 | La Demi-Lune | 50,90 € | Ivoire → Ivory, Chocolat → Brown, Noir → Black |
+| 3 | La Lune | 87,90 € | Rouge → Red, Noir → Black, Blanc cassé → Off-White, Abricot → Apricot, Café → Coffee, Chocolat → Chocolate |
+| 4 | La Coque dragonne | 26,90 € | Rose → Pink, Bordeaux → Burgundy, Blanc → White, Abricot → Apricot, Chocolat → Dark Brown, Noir → Black |
+| 5 | Le Sac à anse | 44,90 € | Rouge → C, Noir → A, Crème → D |
+| 6 | La Minaudière dorée | 44,90 € | Or → Gold, Argent → Silver |
+| 7 | Le Bicolore | 24,90 € | Rose & bordeaux → Red, Bordeaux & orange → Milk Tea, Vert & noir → Black, Jaune & caramel → Brown |
+| 8 | La Coque chaîne | 27,90 € | Rose/Lilas/Blanc/Noir/Cognac/Gris → « Pink/Purple/White/Black/Brown/Gray (with metal chain) » |
+| 9 | Le Clouté | 28,90 € | Corail → Dk Pink, Noir → Black, Bleu ciel → Blue, Sauge → Green, Jaune → Yellow |
+
+Pour finir avant de publier :
+
+1. Importer les 9 produits depuis EPROLO (pas à la main : sinon les commandes ne partent pas chez le fournisseur).
+2. Dans l'éditeur du thème, ouvrir chaque article du portant : s'il affiche encore « Produit pas encore
+   importé », choisir le produit dans le sélecteur (le handle a pu changer à l'import, surtout la coque dragonne).
+3. Vérifier les prix de vente dans Shopify (le portant affiche le vrai prix de la variante) et retirer
+   les prix barrés qu'EPROLO aurait ajoutés.
+4. Ajouter les nouveaux produits aux collections Sacs, Portefeuilles et Coques.
+5. Relancer la vérification : `node .claude/skills/da-portant/scripts/verifier-portant.cjs "<aperçu>" 3`.
+6. Publier mi-janvier, quand le « oui » est donné.
+
+Skill réutilisable : `.claude/skills/da-portant/` (section de référence, calcul des teintes,
+générateur de blocs, script de vérification).

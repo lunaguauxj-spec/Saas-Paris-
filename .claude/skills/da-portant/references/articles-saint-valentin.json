@@ -1,0 +1,326 @@
+[
+ {
+  "handle": "cross-shoulder-half-circle-bag-handbag-single-shoulder-trendy-cross-shoulder-bag",
+  "title": "Le Dôme",
+  "price": "45,90 €",
+  "hang": "anse",
+  "chips": [
+   "Une coque offerte avec ce sac",
+   "Livraison express offerte"
+  ],
+  "cols": [
+   {
+    "name": "Bordeaux",
+    "hex": "#6E1420",
+    "file": "odele-portant-dome-bordeaux.webp",
+    "match": "Wine red"
+   }
+  ]
+ },
+ {
+  "handle": "la-festin-original-women-bag-2024-new-trendy-high-end-wedding-bag-shoulder-bag-commuting-handbag-retro-style-saddle-bag",
+  "title": "La Demi-Lune",
+  "price": "50,90 €",
+  "hang": "anse",
+  "chips": [
+   "Une coque offerte avec ce sac",
+   "Livraison express offerte"
+  ],
+  "cols": [
+   {
+    "name": "Ivoire",
+    "hex": "#EDE6D6",
+    "file": "odele-portant-demi-lune-ivoire.webp",
+    "match": "Ivory"
+   },
+   {
+    "name": "Chocolat",
+    "hex": "#5A3420",
+    "file": "odele-portant-demi-lune-chocolat.webp",
+    "match": "Brown"
+   },
+   {
+    "name": "Noir",
+    "hex": "#111111",
+    "file": "odele-portant-demi-lune-noir.webp",
+    "match": "Black"
+   }
+  ]
+ },
+ {
+  "handle": "stylish-genuine-leather-hobo-bag-for-women-single-shoulder-crossbody-bag",
+  "title": "La Lune",
+  "price": "87,90 €",
+  "hang": "anse",
+  "chips": [
+   "Une coque offerte avec ce sac",
+   "Livraison express offerte"
+  ],
+  "cols": [
+   {
+    "name": "Rouge",
+    "hex": "#8E1418",
+    "file": "odele-portant-lune-rouge.webp",
+    "match": "Red"
+   },
+   {
+    "name": "Noir",
+    "hex": "#111111",
+    "file": "odele-portant-lune-noir.webp",
+    "match": "Black"
+   },
+   {
+    "name": "Blanc cassé",
+    "hex": "#EFE9DF",
+    "file": "odele-portant-lune-blanc-casse.webp",
+    "match": "Off-White"
+   },
+   {
+    "name": "Abricot",
+    "hex": "#D8B48A",
+    "file": "odele-portant-lune-abricot.webp",
+    "match": "Apricot"
+   },
+   {
+    "name": "Café",
+    "hex": "#7A4A2A",
+    "file": "odele-portant-lune-cafe.webp",
+    "match": "Coffee"
+   },
+   {
+    "name": "Chocolat",
+    "hex": "#3E2418",
+    "file": "odele-portant-lune-chocolat.webp",
+    "match": "Chocolate"
+   }
+  ]
+ },
+ {
+  "handle": "36866299923352926524-16-pro2134521253251632642622771255542134517-pro-max-16e25163331092410225163264263038222871-rarr-card-holder-phone-case-with-wrist-strap-for-iphone-16-pro-17-pro-max-16e-leather-wallet-cover",
+  "title": "La Coque dragonne",
+  "price": "26,90 €",
+  "hang": "ruban",
+  "chips": [
+   "iPhone 13 à 17 Pro Max",
+   "Livraison express offerte"
+  ],
+  "cols": [
+   {
+    "name": "Rose",
+    "hex": "#F3B7C6",
+    "file": "odele-portant-coque-dragonne-rose.webp",
+    "match": "Pink"
+   },
+   {
+    "name": "Bordeaux",
+    "hex": "#8A3448",
+    "file": "odele-portant-coque-dragonne-bordeaux.webp",
+    "match": "Burgundy"
+   },
+   {
+    "name": "Blanc",
+    "hex": "#EEE9E0",
+    "file": "odele-portant-coque-dragonne-blanc.webp",
+    "match": "White"
+   },
+   {
+    "name": "Abricot",
+    "hex": "#E3CDB5",
+    "file": "odele-portant-coque-dragonne-abricot.webp",
+    "match": "Apricot"
+   },
+   {
+    "name": "Chocolat",
+    "hex": "#7A4E36",
+    "file": "odele-portant-coque-dragonne-chocolat.webp",
+    "match": "Dark Brown"
+   },
+   {
+    "name": "Noir",
+    "hex": "#111111",
+    "file": "odele-portant-coque-dragonne-noir.webp",
+    "match": "Black"
+   }
+  ]
+ },
+ {
+  "handle": "mabula-black-crocodile-pattern-leather-top-handle-purse-for-women-retro-small-soft-vegant-pu-satchel-bag-simple-female-handbag",
+  "title": "Le Sac à anse",
+  "price": "44,90 €",
+  "hang": "anse",
+  "chips": [
+   "Une coque offerte avec ce sac",
+   "Livraison express offerte"
+  ],
+  "cols": [
+   {
+    "name": "Rouge",
+    "hex": "#A3141C",
+    "file": "odele-portant-sac-anse-rouge.webp",
+    "match": "C"
+   },
+   {
+    "name": "Noir",
+    "hex": "#111111",
+    "file": "odele-portant-sac-anse-noir.webp",
+    "match": "A"
+   },
+   {
+    "name": "Crème",
+    "hex": "#EEE7DA",
+    "file": "odele-portant-sac-anse-creme.webp",
+    "match": "D"
+   }
+  ]
+ },
+ {
+  "handle": "acrylic-small-bag-for-women-european-and-american-fashion-design-foreign-style-shoulder-bag-crossbody-box-bag",
+  "title": "La Minaudière dorée",
+  "price": "44,90 €",
+  "hang": "ruban",
+  "chips": [
+   "Une coque offerte avec ce sac",
+   "Livraison express offerte"
+  ],
+  "cols": [
+   {
+    "name": "Or",
+    "hex": "#D4AF37",
+    "file": "odele-portant-minaudiere-doree-or.webp",
+    "match": "Gold"
+   },
+   {
+    "name": "Argent",
+    "hex": "#C9CBCF",
+    "file": "odele-portant-minaudiere-doree-argent.webp",
+    "match": "Silver"
+   }
+  ]
+ },
+ {
+  "handle": "brand-designer-geometric-panelled-trifold-women-wallet-pu-leather-zipper-coin-ladies-small-purse-card-holder-short-female-wallet",
+  "title": "Le Bicolore",
+  "price": "24,90 €",
+  "hang": "ruban",
+  "chips": [
+   "Livraison express offerte",
+   "−5 % dès 2 articles"
+  ],
+  "cols": [
+   {
+    "name": "Rose & bordeaux",
+    "hex": "#F2C9CB",
+    "file": "odele-portant-bicolore-rose-bordeaux.webp",
+    "match": "Red"
+   },
+   {
+    "name": "Bordeaux & orange",
+    "hex": "#7A1820",
+    "file": "odele-portant-bicolore-bordeaux-orange.webp",
+    "match": "Milk Tea"
+   },
+   {
+    "name": "Vert & noir",
+    "hex": "#8DA857",
+    "file": "odele-portant-bicolore-vert-noir.webp",
+    "match": "Black"
+   },
+   {
+    "name": "Jaune & caramel",
+    "hex": "#F0E68A",
+    "file": "odele-portant-bicolore-jaune-caramel.webp",
+    "match": "Brown"
+   }
+  ]
+ },
+ {
+  "handle": "cosmetic-mirror-crossbody-phone-case-for-iphone-17-pro-max-compatible-with-iphone-15-stand-iphone-16-card-slot-iphone-13-phone-case",
+  "title": "La Coque chaîne",
+  "price": "27,90 €",
+  "hang": "ruban",
+  "chips": [
+   "iPhone 13 à 17 Pro Max",
+   "Livraison express offerte"
+  ],
+  "cols": [
+   {
+    "name": "Rose",
+    "hex": "#DFA3C6",
+    "file": "odele-portant-coque-chaine-rose.webp",
+    "match": "Pink (with metal chain)"
+   },
+   {
+    "name": "Lilas",
+    "hex": "#9C88C4",
+    "file": "odele-portant-coque-chaine-lilas.webp",
+    "match": "Purple (with metal chain)"
+   },
+   {
+    "name": "Blanc",
+    "hex": "#F1EFEA",
+    "file": "odele-portant-coque-chaine-blanc.webp",
+    "match": "White (with metal chain)"
+   },
+   {
+    "name": "Noir",
+    "hex": "#111111",
+    "file": "odele-portant-coque-chaine-noir.webp",
+    "match": "Black (with metal chain)"
+   },
+   {
+    "name": "Cognac",
+    "hex": "#8A5232",
+    "file": "odele-portant-coque-chaine-cognac.webp",
+    "match": "Brown (with metal chain)"
+   },
+   {
+    "name": "Gris",
+    "hex": "#B8B2AA",
+    "file": "odele-portant-coque-chaine-gris.webp",
+    "match": "Gray (with metal chain)"
+   }
+  ]
+ },
+ {
+  "handle": "new-designer-rivet-button-trifold-long-wallet-women-big-capacity-female-wallets-thread-female-ladies-purse-phone-pocket-clutches",
+  "title": "Le Clouté",
+  "price": "28,90 €",
+  "hang": "ruban",
+  "chips": [
+   "Livraison express offerte",
+   "−5 % dès 2 articles"
+  ],
+  "cols": [
+   {
+    "name": "Corail",
+    "hex": "#EBA28F",
+    "file": "odele-portant-cloute-corail.webp",
+    "match": "Dk Pink"
+   },
+   {
+    "name": "Noir",
+    "hex": "#111111",
+    "file": "odele-portant-cloute-noir.webp",
+    "match": "Black"
+   },
+   {
+    "name": "Bleu ciel",
+    "hex": "#A9C3DA",
+    "file": "odele-portant-cloute-bleu-ciel.webp",
+    "match": "Blue"
+   },
+   {
+    "name": "Sauge",
+    "hex": "#9DB59A",
+    "file": "odele-portant-cloute-sauge.webp",
+    "match": "Green"
+   },
+   {
+    "name": "Jaune",
+    "hex": "#F4C53A",
+    "file": "odele-portant-cloute-jaune.webp",
+    "match": "Yellow"
+   }
+  ]
+ }
+]

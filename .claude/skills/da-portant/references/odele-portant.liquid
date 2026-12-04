@@ -1,0 +1,735 @@
+{%- comment -%}
+  Le portant (DA Saint-Valentin). Les articles pendent à une tringle dorée qu'on fait glisser :
+  ils se balancent selon la vitesse. Un clic ouvre l'article : il se décroche, la page prend la teinte
+  du coloris, et les étiquettes à droite changent de coloris. Ajout au panier sans quitter la page.
+  Chaque article se branche sur un vrai produit (sélecteur, sinon handle EPROLO). Tant que le produit
+  n'est pas importé, le titre et le prix de secours s'affichent et le bouton reste désactivé.
+{%- endcomment -%}
+{%- liquid
+  assign opt_id = 'opt-' | append: section.id
+  assign opt_word = section.settings.word | default: 'Amour' | strip
+  assign opt_bg = section.settings.bg | default: '#FBE9E6'
+  assign opt_ink = section.settings.ink | default: '#8E1B24'
+-%}
+<style>
+  html[data-ocl-teinte] body { background-color: var(--ocl-bg); }
+  html[data-ocl-teinte] #header-group .header-section,
+  html[data-ocl-teinte] #header-group .header__row { background-color: var(--ocl-bg) !important; }
+  body, #header-group .header-section, #header-group .header__row { transition: background-color .6s ease, color .6s ease; }
+
+  .opt { --opt-w: clamp(150px, 17vw, 260px); --opt-gap: clamp(14px, 3vw, 54px); --opt-gold: #B08D4C; --opt-ribbon: #B3122B;
+    position: relative; background: var(--ocl-bg); color: var(--ocl-ink); overflow: clip; font-family: var(--font-body--family);
+    transition: background-color .6s ease, color .6s ease; }
+  .opt *, .opt *::before, .opt *::after { box-sizing: border-box; }
+  .opt [hidden] { display: none !important; }
+  .opt__inner { display: grid; }
+  .opt__stage, .opt__view { grid-area: 1 / 1; min-width: 0; transition: opacity .5s ease, visibility 0s linear .5s; }
+  .opt__stage { position: relative; display: flex; flex-direction: column; align-items: center; padding: clamp(18px, 3vw, 40px) 0 clamp(64px, 7vw, 90px); min-height: min(100svh, 980px); }
+  .opt.is-view .opt__stage, .opt:not(.is-view) .opt__view { opacity: 0; visibility: hidden; pointer-events: none; }
+  .opt.is-view .opt__view, .opt:not(.is-view) .opt__stage { transition-delay: 0s; }
+
+  .opt__kicker { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .34em; text-transform: uppercase; opacity: .8; text-align: center; }
+  .opt__title { margin: .5em 0 0; font-family: var(--font-heading--family); font-weight: 400; font-size: clamp(28px, 3.4vw, 48px); line-height: 1.1; text-align: center; color: inherit; }
+  .opt__title em { display: block; font-style: italic; font-size: 1.18em; }
+
+  .opt__word { position: absolute; left: -4vw; right: -4vw; text-align: center; pointer-events: none; z-index: 0; }
+  .opt__stage > .opt__word { top: clamp(170px, 22vw, 300px); }
+  .opt__word span { position: absolute; left: 0; right: 0; top: 0; font-family: var(--font-heading--family); font-style: italic; font-weight: 400;
+    white-space: nowrap; line-height: .9; letter-spacing: -.02em; font-size: clamp(84px, calc(150vw / var(--chars, 6)), 340px); transition: opacity .45s ease; }
+  @media (max-width: 749px) { .opt__word span { font-size: clamp(64px, calc(160vw / var(--chars, 6)), 170px); } }
+
+  .opt__rack { position: relative; z-index: 2; width: 100%; margin-top: clamp(24px, 4vw, 56px); }
+  .opt__track { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+    padding: 18px 0 8px; cursor: grab; -webkit-overflow-scrolling: touch; }
+  .opt__track::-webkit-scrollbar { display: none; }
+  .opt__track.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+  .opt__track { -webkit-user-select: none; user-select: none; }
+  .opt__track img, .opt__track a { -webkit-user-drag: none; }
+  .opt__shelf { --opt-pad: clamp(28px, 6vw, 96px); position: relative; width: max-content; padding: 0 var(--opt-pad); }
+  .opt__bar { position: absolute; left: calc(var(--opt-pad) - 34px); right: calc(var(--opt-pad) - 34px); top: -3px; height: 6px; border-radius: 3px;
+    background: linear-gradient(#F1E2B5, #C9A866 45%, #8F6E35); box-shadow: 0 3px 6px rgb(0 0 0 / .18); }
+  .opt__bar::before, .opt__bar::after { content: ''; position: absolute; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F6E7BC, #A88443); }
+  .opt__bar::before { left: -6px; } .opt__bar::after { right: -6px; }
+  .opt__line { position: relative; display: flex; align-items: flex-start; gap: var(--opt-gap); margin: 0; padding: 0; list-style: none; }
+  .opt__item { flex: 0 0 var(--opt-w); scroll-snap-align: center; }
+  .opt__hang { display: block; color: inherit; text-decoration: none; background: none; border: 0; padding: 0; width: 100%; cursor: pointer; font: inherit; text-align: center; -webkit-tap-highlight-color: transparent; }
+  .opt__hang:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: 14px; }
+  .opt__drop { display: block; transition: transform .8s cubic-bezier(.2, 1.35, .4, 1), opacity .35s ease; transition-delay: calc(var(--i, 0) * 70ms); }
+  .opt--pre .opt__drop { transform: translateY(-140px); opacity: 0; }
+  .opt__swing { position: relative; display: block; transform-origin: 50% 0; will-change: transform; padding-top: 26px; }
+  .opt__hook { position: absolute; left: 50%; top: -12px; width: 24px; height: 40px; margin-left: -12px; overflow: visible; }
+  .opt__ribbon { position: absolute; left: 0; top: 22px; width: 100%; height: 34px; overflow: visible; }
+  .opt__swing.is-ribbon { padding-top: 54px; }
+  .opt__img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.08; object-fit: contain; object-position: 50% 0; filter: drop-shadow(0 18px 18px rgb(0 0 0 / .2)); transition: transform .35s ease; }
+  .opt__hang:hover .opt__img { transform: translateY(-4px) scale(1.03); }
+  .opt__label { display: inline-block; margin-top: 10px; padding: 6px 14px 7px; border-radius: 14px; font-size: 13px; line-height: 1.35; background: color-mix(in srgb, var(--ocl-bg) 84%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .opt__label b { display: block; font-family: var(--font-heading--family); font-weight: 400; font-size: 1.32em; }
+
+  .opt__foot { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: clamp(14px, 2vw, 26px); padding: 0 16px; text-align: center; }
+  .opt__hint-row { display: flex; align-items: center; gap: 14px; }
+  .opt__hint { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+  .opt__arrow { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid currentColor; background: none; color: inherit; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; cursor: pointer; padding: 0 0 2px; }
+  .opt__arrow:hover { background: var(--ocl-ink); color: var(--ocl-bg); }
+  .opt__arrow:focus-visible, .opt__cta:focus-visible, .opt__back:focus-visible, .opt__tag:focus-visible, .opt__buy:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .opt__tagline { margin: 0; font-family: var(--font-heading--family); font-style: italic; font-size: clamp(32px, 3.4vw, 48px); line-height: 1.1; }
+  .opt__cta { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 34px; border-radius: 999px; border: 0;
+    background: var(--ocl-ink); color: var(--ocl-bg); font: inherit; font-size: 15px; font-weight: 600; letter-spacing: .03em; text-decoration: none; cursor: pointer; transition: transform .2s ease; }
+  .opt__cta:hover { transform: translateY(-2px); }
+  .opt__offers { margin: 0; font-size: 13px; line-height: 1.9; opacity: .88; max-width: 34em; }
+
+  /* Vue article */
+  .opt__view { position: relative; display: grid; grid-template-columns: 1fr; align-content: start; gap: 18px; padding: 18px 16px clamp(70px, 8vw, 100px); min-height: min(100svh, 980px); }
+  .opt__back { justify-self: center; background: none; border: 0; color: inherit; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; cursor: pointer; padding: 10px 12px; }
+  .opt__hero { position: relative; height: clamp(360px, 62vh, 640px); }
+  .opt__hero > .opt__word { top: 26%; }
+  .opt__mini { position: absolute; left: 50%; top: 40px; width: min(240px, 60%); height: 6px; margin-left: calc(min(240px, 60%) / -2); border-radius: 3px; z-index: 2;
+    background: linear-gradient(#F1E2B5, #C9A866 45%, #8F6E35); box-shadow: 0 3px 6px rgb(0 0 0 / .18); }
+  .opt__big { position: absolute; left: 50%; top: 43px; width: min(78vw, 470px); margin-left: calc(min(78vw, 470px) / -2); z-index: 3; }
+  .opt__big .opt__swing { padding-top: 26px; }
+  .opt__big .opt__swing.is-ribbon { padding-top: 56px; }
+  .opt__big .opt__img { aspect-ratio: 1 / 1.05; height: auto; width: 100%; }
+  .opt__hero .opt__word span { font-size: clamp(72px, calc(96vw / var(--chars, 6)), 280px); }
+  .opt__nav { position: absolute; top: 50%; z-index: 5; margin-top: -20px; background: var(--ocl-bg); }
+  .opt__nav--prev { left: 0; } .opt__nav--next { right: 0; }
+  .opt__tags-wrap { position: absolute; right: 0; top: 0; z-index: 6; width: 132px; text-align: center; }
+  .opt__rod { height: 4px; border-radius: 2px; background: linear-gradient(#F1E2B5, #B8975A); margin: 0 6px; }
+  .opt__tags { display: flex; justify-content: center; gap: 4px; height: 100px; margin: 0; padding: 0; list-style: none; }
+  .opt__tag { position: relative; width: 22px; height: 92px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 0; transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+  .opt__tag::before { content: ''; position: absolute; left: 50%; top: 0; width: 1px; height: 30px; background: rgb(0 0 0 / .45); }
+  .opt__tag i { position: absolute; left: 0; top: 28px; width: 22px; height: 54px; background: var(--c); clip-path: polygon(50% 0, 100% 16%, 100% 100%, 0 100%, 0 16%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14); }
+  .opt__tag i::after { content: ''; position: absolute; left: 8px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: rgb(255 255 255 / .85); }
+  .opt__tag[aria-pressed='true'] { transform: translateY(14px) scale(1.1); z-index: 2; }
+  .opt__tag[aria-pressed='true'] i { box-shadow: inset 0 0 0 2px #fff, 0 0 0 1.5px var(--ocl-ink); }
+  .opt__tag:hover:not([aria-pressed='true']) { transform: rotate(-6deg); }
+  .opt__tag-label { margin: 6px 0 0; font-size: 10px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; opacity: .8; }
+
+  .opt__card { position: relative; z-index: 6; width: 100%; max-width: 560px; justify-self: center; background: #fff; color: #16120F; border-radius: 22px; padding: 20px 22px 22px; box-shadow: 0 14px 34px rgb(0 0 0 / .08); }
+  .opt__row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .opt__name, .opt__price { margin: 0; font-family: var(--font-heading--family); font-weight: 400; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.15; color: #16120F; }
+  .opt__price { white-space: nowrap; }
+  .opt__sub { margin: 6px 0 0; font-size: 13px; color: #6E655C; }
+  .opt__chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; padding: 0; list-style: none; }
+  .opt__chips li { font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--ocl-ink); color: var(--ocl-ink); }
+  .opt__form { margin: 16px 0 0; }
+  .opt__buy { width: 100%; min-height: 56px; border-radius: 999px; border: 0; background: var(--ocl-ink); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 8px 0 24px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; transition: transform .2s ease, opacity .2s ease; }
+  .opt__buy:hover:not([disabled]) { transform: translateY(-2px); }
+  .opt__buy[disabled] { cursor: not-allowed; opacity: .55; }
+  .opt__buy span { background: #fff; color: var(--ocl-ink); border-radius: 999px; padding: 10px 16px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .opt__buy.is-added span::after { content: ' ✓'; }
+  .opt__buy.is-loading { opacity: .7; }
+  .opt__note { margin: 10px 0 0; font-size: 12px; color: #6E655C; text-align: center; }
+
+  @media (min-width: 990px) {
+    .opt__view { grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(24px, 4vw, 64px); padding: 24px clamp(24px, 5vw, 80px) 100px; align-items: center; }
+    .opt__back { grid-column: 1 / -1; justify-self: start; }
+    .opt__hero { height: clamp(540px, 74vh, 700px); }
+    .opt__side { display: flex; flex-direction: column; gap: 26px; align-items: stretch; }
+    .opt__tags-wrap { position: relative; width: auto; max-width: 420px; align-self: center; }
+    .opt__tags { gap: 12px; }
+    .opt__tag { width: 30px; height: 104px; } .opt__tag i { width: 30px; height: 64px; } .opt__tag i::after { left: 12px; }
+    .opt__card { max-width: none; }
+  }
+  @media (max-width: 989px) { .opt__side { display: contents; } .opt__hero { margin-top: 4px; } }
+  @media (min-width: 990px) { .opt__track { scroll-snap-type: none; } }
+  @media (max-width: 749px) {
+    .opt__view { gap: 10px; padding-top: 10px; }
+    .opt__hero { height: clamp(390px, calc(70vw + 120px), 470px); }
+    .opt__hero .opt__word span { font-size: clamp(60px, calc(150vw / var(--chars, 6)), 150px); }
+    .opt__big { width: min(66vw, 300px); margin-left: calc(min(66vw, 300px) / -2); }
+    .opt__big .opt__img { max-height: 300px; }
+    .opt__tags-wrap { width: 116px; top: 54px; }
+    .opt__tags { gap: 3px; height: 80px; }
+    .opt__tag { width: 16px; height: 74px; }
+    .opt__tag::before { height: 22px; }
+    .opt__tag i { width: 16px; height: 40px; top: 20px; }
+    .opt__tag i::after { left: 5px; top: 5px; width: 5px; height: 5px; }
+    .opt__card { padding: 16px 18px 18px; }
+    .opt__label { font-size: 12px; }
+    .opt { --opt-w: 46vw; --opt-gap: 18px; }
+  }
+
+  .opt__band { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; height: 44px; overflow: hidden; display: flex; align-items: center;
+    background: var(--ocl-ink); color: var(--ocl-bg); transition: background-color .6s ease, color .6s ease; }
+  .opt__band-track { display: flex; width: max-content; white-space: nowrap; font-size: 12.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; animation: opt-marquee 46s linear infinite; }
+  .opt__band-track span { padding-right: .6em; }
+  @keyframes opt-marquee { to { transform: translateX(-50%); } }
+  .opt__sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .opt *, .opt *::before, .opt *::after { transition-duration: .01ms !important; animation: none !important; }
+    .opt--pre .opt__drop { transform: none; opacity: 1; }
+    .opt__stage, .opt__view { transition-delay: 0s !important; }
+  }
+</style>
+
+{%- capture opt_hook -%}<svg class="opt__hook" viewBox="-2 -4 24 40" aria-hidden="true" focusable="false"><path d="M10 34 V12 a6.5 6.5 0 1 0 -6.5 -6.5" stroke="#B08D4C" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>{%- endcapture -%}
+{%- capture opt_ribbon -%}<svg class="opt__ribbon" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M150 2 L104 32 M150 2 L196 32" stroke="#B3122B" stroke-width="3.2" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M150 4 c-14 -10 -22 2 -10 6 z M150 4 c14 -10 22 2 10 6 z" fill="#B3122B"/></svg>{%- endcapture -%}
+
+<section
+  id="{{ opt_id }}"
+  class="opt"
+  data-opt
+  data-bg="{{ opt_bg }}"
+  data-ink="{{ opt_ink }}"
+  data-word="{{ opt_word | escape }}"
+  aria-label="{{ section.settings.title | escape }} {{ section.settings.title_em | escape }}"
+>
+  <script>document.getElementById('{{ opt_id }}').classList.add('opt--pre');</script>
+  <div class="opt__inner">
+    <div class="opt__stage" data-opt-stage>
+      {%- if section.settings.kicker != blank -%}<p class="opt__kicker">{{ section.settings.kicker | escape }}</p>{%- endif -%}
+      <h2 class="opt__title">{{ section.settings.title | escape }}{% if section.settings.title_em != blank %} <em>{{ section.settings.title_em | escape }}</em>{% endif %}</h2>
+      <div class="opt__word" aria-hidden="true" data-opt-word-host style="--chars: {{ opt_word.size }}"><span data-opt-word-a>{{ opt_word | escape }}</span><span data-opt-word-b style="opacity:0"></span></div>
+
+      <div class="opt__rack">
+        <div class="opt__track" data-opt-track tabindex="-1">
+          <div class="opt__shelf">
+          <div class="opt__bar" aria-hidden="true"></div>
+          <ul class="opt__line" role="list" aria-label="{{ section.settings.rail_label | escape }}">
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign p = block.settings.product
+                if p == blank and block.settings.handle != blank
+                  assign p = all_products[block.settings.handle]
+                endif
+                assign has_p = false
+                if p != blank and p.id != blank
+                  assign has_p = true
+                endif
+                assign t = block.settings.title
+                if t == blank and has_p
+                  assign t = p.title
+                endif
+                assign first_img = block.settings.colour_1_image
+                if first_img == blank and has_p
+                  assign first_img = p.featured_image
+                endif
+                if has_p
+                  assign price_txt = p.price | money
+                else
+                  assign price_txt = block.settings.price
+                endif
+                assign alt = first_img.alt | default: t
+              -%}
+              <li class="opt__item" style="--i: {{ forloop.index0 }}" {{ block.shopify_attributes }}>
+                {%- if has_p -%}<a class="opt__hang" href="{{ p.url }}" data-opt-open="{{ forloop.index0 }}">{%- else -%}<button type="button" class="opt__hang" data-opt-open="{{ forloop.index0 }}">{%- endif -%}
+                  <span class="opt__drop">
+                    <span class="opt__swing{% if block.settings.hang == 'ruban' %} is-ribbon{% endif %}" data-opt-swing>
+                      {{ opt_hook }}{% if block.settings.hang == 'ruban' %}{{ opt_ribbon }}{% endif %}
+                      {%- if first_img != blank -%}
+                        {{ first_img | image_url: width: 640 | image_tag: class: 'opt__img', alt: alt, loading: 'lazy', widths: '320, 480, 640', sizes: '(min-width: 990px) 17vw, 150px' }}
+                      {%- endif -%}
+                    </span>
+                  </span>
+                  <span class="opt__label"><b>{{ t | escape }}</b>{{ price_txt }}</span>
+                {%- if has_p -%}</a>{%- else -%}</button>{%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="opt__foot">
+        <div class="opt__hint-row">
+          <button type="button" class="opt__arrow" data-opt-slide="-1" aria-label="{{ section.settings.prev_rail_label | escape }}">‹</button>
+          <p class="opt__hint">{{ section.settings.hint | escape }}</p>
+          <button type="button" class="opt__arrow" data-opt-slide="1" aria-label="{{ section.settings.next_rail_label | escape }}">›</button>
+        </div>
+        {%- if section.settings.tagline != blank -%}<p class="opt__tagline">{{ section.settings.tagline | escape }}</p>{%- endif -%}
+        {%- if section.settings.cta_label != blank -%}
+          {%- if section.settings.cta_link != blank -%}
+            <a class="opt__cta" href="{{ section.settings.cta_link }}">{{ section.settings.cta_label | escape }}</a>
+          {%- else -%}
+            <button type="button" class="opt__cta" data-opt-open="0">{{ section.settings.cta_label | escape }}</button>
+          {%- endif -%}
+        {%- endif -%}
+        {%- if section.settings.offers != blank -%}<p class="opt__offers">{{ section.settings.offers }}</p>{%- endif -%}
+      </div>
+    </div>
+
+    <div class="opt__view" data-opt-view role="region" aria-label="{{ section.settings.view_label | escape }}" inert>
+      <button type="button" class="opt__back" data-opt-back>← {{ section.settings.back_label | escape }}</button>
+      <div class="opt__hero">
+        <div class="opt__word" aria-hidden="true" data-opt-vword-host><span data-opt-vword-a></span><span data-opt-vword-b style="opacity:0"></span></div>
+        <div class="opt__mini" aria-hidden="true"></div>
+        <div class="opt__big" data-opt-big><span class="opt__swing" data-opt-big-swing></span></div>
+        <button type="button" class="opt__arrow opt__nav opt__nav--prev" data-opt-step="-1" aria-label="{{ section.settings.prev_label | escape }}">‹</button>
+        <button type="button" class="opt__arrow opt__nav opt__nav--next" data-opt-step="1" aria-label="{{ section.settings.next_label | escape }}">›</button>
+      </div>
+      <div class="opt__side">
+        <div class="opt__tags-wrap">
+          <div class="opt__rod" aria-hidden="true"></div>
+          <ul class="opt__tags" role="list" aria-label="{{ section.settings.colours_label | escape }}" data-opt-tags></ul>
+          <p class="opt__tag-label" data-opt-tag-label>{{ section.settings.colours_label | escape }}</p>
+        </div>
+        <div class="opt__card">
+          <div class="opt__row"><h3 class="opt__name" data-opt-name></h3><p class="opt__price" data-opt-price></p></div>
+          <p class="opt__sub" data-opt-sub></p>
+          <ul class="opt__chips" role="list" data-opt-chips></ul>
+          <form class="opt__form" method="post" action="{{ routes.cart_add_url }}" data-opt-form>
+            <input type="hidden" name="id" value="" data-opt-variant>
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="opt__buy" data-opt-buy>{{ section.settings.button_label | escape }}<span data-opt-buy-price></span></button>
+          </form>
+          <a class="opt__buy" href="#" data-opt-link hidden>{{ section.settings.link_label | escape }}<span data-opt-link-price></span></a>
+          <p class="opt__note" data-opt-note hidden></p>
+          <p class="opt__sr" role="status" aria-live="polite" data-opt-live></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {%- if section.settings.show_band and section.settings.band_text != blank -%}
+    <div class="opt__band" aria-hidden="true"><div class="opt__band-track">{%- for i in (1..8) -%}<span>{{ section.settings.band_text | escape }}</span>{%- endfor -%}</div></div>
+  {%- endif -%}
+
+  <script type="application/json" data-opt-data>
+    [
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign p = block.settings.product
+          if p == blank and block.settings.handle != blank
+            assign p = all_products[block.settings.handle]
+          endif
+          assign has_p = false
+          if p != blank and p.id != blank
+            assign has_p = true
+          endif
+          assign t = block.settings.title
+          if t == blank and has_p
+            assign t = p.title
+          endif
+          assign mode = 'soon'
+          if has_p
+            assign mode = 'add'
+            if p.options.size > 1
+              assign mode = 'link'
+            endif
+          endif
+          assign sep = ''
+        -%}
+        {%- unless forloop.first -%},{%- endunless -%}
+        {
+          "title": {{ t | json }},
+          "url": {% if has_p %}{{ p.url | json }}{% else %}""{% endif %},
+          "mode": {{ mode | json }},
+          "ribbon": {% if block.settings.hang == 'ruban' %}true{% else %}false{% endif %},
+          "chips": [{% if block.settings.chip_1 != blank %}{{ block.settings.chip_1 | json }}{% if block.settings.chip_2 != blank %},{% endif %}{% endif %}{% if block.settings.chip_2 != blank %}{{ block.settings.chip_2 | json }}{% endif %}],
+          "cols": [
+            {%- for j in (1..6) -%}
+              {%- liquid
+                assign k_name = 'colour_' | append: j | append: '_name'
+                assign k_hex = 'colour_' | append: j | append: '_hex'
+                assign k_img = 'colour_' | append: j | append: '_image'
+                assign k_match = 'colour_' | append: j | append: '_match'
+                assign cname = block.settings[k_name]
+                assign chex = block.settings[k_hex] | append: ''
+                if chex == blank
+                  assign chex = '#B3122B'
+                endif
+                assign cimg = block.settings[k_img]
+                assign m = block.settings[k_match] | default: cname
+                assign v = nil
+                if has_p
+                  for x in p.variants
+                    if x.option1 == m or x.option2 == m or x.option3 == m
+                      assign v = x
+                      break
+                    endif
+                  endfor
+                  if v == nil
+                    for x in p.variants
+                      if x.title contains m
+                        assign v = x
+                        break
+                      endif
+                    endfor
+                  endif
+                  if v == nil and p.has_only_default_variant
+                    assign v = p.selected_or_first_available_variant
+                  endif
+                  if cimg == blank and v != nil and v.featured_image != blank
+                    assign cimg = v.featured_image
+                  endif
+                  if cimg == blank
+                    assign cimg = p.featured_image
+                  endif
+                endif
+                if v != nil
+                  assign cprice = v.price | money
+                elsif has_p
+                  assign cprice = p.price | money
+                else
+                  assign cprice = block.settings.price
+                endif
+                assign calt = cimg.alt | default: t
+              -%}
+              {%- if cname != blank -%}
+              {{ sep }}{
+                "name": {{ cname | json }},
+                "hex": {{ chex | json }},
+                "img": {% if cimg != blank %}{{ cimg | image_url: width: 960 | json }}{% else %}""{% endif %},
+                "alt": {{ calt | json }},
+                "price": {{ cprice | json }},
+                "variant": {% if v != nil %}{{ v.id | json }}{% else %}null{% endif %},
+                "available": {% if v != nil and v.available %}true{% else %}false{% endif %},
+                "url": {% if v != nil %}{{ v.url | json }}{% elsif has_p %}{{ p.url | json }}{% else %}""{% endif %}
+              }
+              {%- assign sep = ',' -%}
+              {%- endif -%}
+            {%- endfor -%}
+          ]
+        }
+      {%- endfor -%}
+    ]
+  </script>
+
+  <script>
+    (() => {
+      const root = document.getElementById('{{ opt_id }}');
+      if (!root || root.dataset.optReady) return;
+      root.dataset.optReady = '1';
+      const html = document.documentElement;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const routeRoot = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+      const $ = (s, el = root) => el.querySelector(s);
+      const $$ = (s, el = root) => Array.from(el.querySelectorAll(s));
+      let DATA = [];
+      try { DATA = JSON.parse($('[data-opt-data]').textContent); } catch (e) { DATA = []; }
+      const T = {
+        coloris: {{ section.settings.colours_label | json }},
+        one: {{ section.settings.one_colour | json }},
+        many: {{ section.settings.many_colours | json }},
+        soon: {{ section.settings.soon_label | json }},
+        soldout: {{ section.settings.soldout_label | json }},
+        model: {{ section.settings.model_note | json }},
+        added: {{ section.settings.added_label | json }},
+        editor: {{ section.settings.editor_note | json }},
+      };
+      const design = {{ request.design_mode | json }};
+      const BASE = { bg: root.dataset.bg, ink: root.dataset.ink };
+      const baseWord = root.dataset.word;
+
+      /* --- Teinte d'un coloris : fond très clair et désaturé, encre foncée du même ton (contraste ≥ 7:1) --- */
+      const hexRgb = (h) => { const s = String(h || '').replace('#', ''); const f = s.length === 3 ? s.split('').map((c) => c + c).join('') : s; return [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) || 0); };
+      const rgbHex = (a) => '#' + a.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+      const toHls = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, l, 0]; const d = mx - mn; const s = l <= .5 ? d / (mx + mn) : d / (2 - mx - mn); let h; if (mx === r) h = (g - b) / d + (g < b ? 6 : 0); else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; return [h / 6, l, s]; };
+      const fromHls = (h, l, s) => { if (!s) return [l * 255, l * 255, l * 255]; const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q; const f = (t) => { t = (t + 1) % 1; if (t < 1 / 6) return p + (q - p) * 6 * t; if (t < .5) return q; if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6; return p; }; return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255]; };
+      const lum = (a) => { const [r, g, b] = a.map((c) => { c /= 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+      const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+      const tint = (hex) => {
+        const [h, l, s] = toHls(hexRgb(hex));
+        if (s < .1 || l > .9) return l < .3 ? { bg: '#E8E5E0', ink: '#141210' } : { bg: '#F1ECE4', ink: '#3B2F25' };
+        const bg = fromHls(h, .9, Math.min(s, .55));
+        let L = .4, ink = fromHls(h, L, Math.min(s, .65));
+        while (contrast(ink, bg) < 7 && L > .05) { L -= .01; ink = fromHls(h, L, Math.min(s, .65)); }
+        return { bg: rgbHex(bg), ink: rgbHex(ink) };
+      };
+      DATA.forEach((p) => p.cols.forEach((c) => Object.assign(c, tint(c.hex))));
+
+      const apply = (pal, id) => {
+        html.style.setProperty('--ocl-bg', pal.bg);
+        html.style.setProperty('--ocl-ink', pal.ink);
+        html.dataset.oclTeinte = id;
+      };
+
+      /* --- Mot géant en fondu enchaîné --- */
+      const makeWord = (host, a, b) => {
+        let cur = a, nxt = b;
+        return (w) => {
+          if (cur.textContent === w) return;
+          host.style.setProperty('--chars', Math.max(4, [...w].length));
+          nxt.textContent = w; nxt.style.opacity = 1; cur.style.opacity = 0;
+          [cur, nxt] = [nxt, cur];
+        };
+      };
+      const setStageWord = makeWord($('[data-opt-word-host]'), $('[data-opt-word-a]'), $('[data-opt-word-b]'));
+      const setViewWord = makeWord($('[data-opt-vword-host]'), $('[data-opt-vword-a]'), $('[data-opt-vword-b]'));
+
+      /* --- Balancement : ressort amorti, poussé par la vitesse du portant --- */
+      const track = $('[data-opt-track]');
+      const swings = $$('[data-opt-swing]').map((el, i) => ({ el, i, a: 0, v: 0 }));
+      const bigSwing = { el: $('[data-opt-big-swing]'), i: 3, a: 0, v: 0 };
+      let lastX = track.scrollLeft, lastT = 0, visible = false, looping = false;
+      const step = (s, target, dt) => { s.v += (-38 * (s.a - target) - 4.2 * s.v) * dt; s.a += s.v * dt; s.el.style.transform = 'rotate(' + s.a.toFixed(2) + 'deg)'; };
+      const frame = (now) => {
+        const dt = lastT ? Math.min(.05, (now - lastT) / 1000) : .016; lastT = now;
+        const x = track.scrollLeft, vx = (x - lastX) / Math.max(dt, .001); lastX = x;
+        const push = Math.max(-14, Math.min(14, -vx * .012));
+        const tsec = now / 1000;
+        if (root.classList.contains('is-view')) step(bigSwing, 1.1 * Math.sin(2 * Math.PI * tsec / 3.6), dt);
+        else swings.forEach((s) => step(s, push + 1.2 * Math.sin(2 * Math.PI * tsec / 3.4 + s.i * .9), dt));
+        if (visible) requestAnimationFrame(frame); else { looping = false; lastT = 0; }
+      };
+      const kick = (s, amount) => { s.v += amount; };
+      const startLoop = () => { if (reduce || looping) return; looping = true; requestAnimationFrame(frame); };
+
+      /* --- Couleur de la page et entrée en scène --- */
+      let state = { open: false, pi: 0, ci: 0 };
+      const currentPal = () => (state.open && DATA[state.pi] && DATA[state.pi].cols[state.ci]) ? DATA[state.pi].cols[state.ci] : BASE;
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) apply(currentPal(), 'portant'); }), { rootMargin: '-50% 0px -50% 0px' });
+      io.observe(root);
+      let dropped = false;
+      const vis = new IntersectionObserver((es) => es.forEach((e) => {
+        visible = e.isIntersecting;
+        if (visible) {
+          if (!dropped) {
+            dropped = true;
+            root.classList.remove('opt--pre');
+            if (!reduce) swings.forEach((s) => setTimeout(() => kick(s, 70 + 30 * Math.random()), 380 + s.i * 70));
+          }
+          startLoop();
+        }
+      }), { threshold: 0.05 });
+      vis.observe(root);
+      if (reduce || !('IntersectionObserver' in window)) root.classList.remove('opt--pre');
+
+      /* --- Glisser le portant à la souris (le tactile défile nativement) --- */
+      let drag = null, moved = false;
+      track.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        drag = { x: e.clientX, left: track.scrollLeft }; moved = false;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x;
+        if (!moved && Math.abs(dx) > 5) { moved = true; track.classList.add('is-dragging'); }
+        if (moved) track.scrollLeft = drag.left - dx;
+      });
+      window.addEventListener('pointerup', () => { if (!drag) return; drag = null; track.classList.remove('is-dragging'); setTimeout(() => { moved = false; }, 0); });
+      track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+      track.addEventListener('dragstart', (e) => e.preventDefault());
+      $$('[data-opt-slide]').forEach((b) => b.addEventListener('click', () => {
+        const w = track.querySelector('.opt__item');
+        const dist = w ? w.getBoundingClientRect().width + (parseFloat(getComputedStyle(track.querySelector('.opt__line')).columnGap) || 0) : 240;
+        track.scrollBy({ left: Number(b.dataset.optSlide) * dist * 2, behavior: reduce ? 'auto' : 'smooth' });
+      }));
+      $$('.opt__hang').forEach((a, i) => a.addEventListener('mouseenter', () => swings[i] && kick(swings[i], 26)));
+
+      /* --- Vue article --- */
+      const view = $('[data-opt-view]'), stage = $('[data-opt-stage]');
+      const big = $('[data-opt-big]'), bigEl = bigSwing.el;
+      const tags = $('[data-opt-tags]'), tagLabel = $('[data-opt-tag-label]');
+      const form = $('[data-opt-form]'), buy = $('[data-opt-buy]'), link = $('[data-opt-link]'), note = $('[data-opt-note]'), live = $('[data-opt-live]');
+      const hook = $('.opt__hook') ? $('.opt__hook').outerHTML : '';
+      const ribbon = $('.opt__ribbon') ? $('.opt__ribbon').outerHTML : '';
+      let opener = null;
+
+      const renderHero = () => {
+        const p = DATA[state.pi], c = p.cols[state.ci];
+        bigEl.classList.toggle('is-ribbon', !!p.ribbon);
+        bigEl.innerHTML = hook + (p.ribbon ? ribbon : '') + (c && c.img ? '<img class="opt__img" src="' + c.img + '" alt="">' : '');
+        const im = bigEl.querySelector('img'); if (im) im.alt = c.alt || p.title;
+      };
+      const renderCard = () => {
+        const p = DATA[state.pi], c = p.cols[state.ci] || { name: '', price: '' };
+        $('[data-opt-name]').textContent = p.title;
+        $('[data-opt-price]').textContent = c.price;
+        $('[data-opt-sub]').textContent = (c.name ? T.coloris + ' ' + c.name + ' · ' : '') + (p.cols.length > 1 ? p.cols.length + ' ' + T.many : T.one);
+        const chips = $('[data-opt-chips]'); chips.textContent = '';
+        p.chips.forEach((t) => { const li = document.createElement('li'); li.textContent = t; chips.appendChild(li); });
+        tagLabel.textContent = c.name ? T.coloris + ' · ' + c.name : T.coloris;
+        $('[data-opt-buy-price]').textContent = c.price; $('[data-opt-link-price]').textContent = c.price;
+        form.hidden = p.mode === 'link'; link.hidden = p.mode !== 'link'; note.hidden = true;
+        if (p.mode === 'add') {
+          $('[data-opt-variant]').value = c.variant || '';
+          buy.disabled = !c.variant || !c.available;
+          if (c.variant && !c.available) { note.hidden = false; note.textContent = T.soldout; }
+        } else if (p.mode === 'link') {
+          link.href = c.url || p.url; note.hidden = false; note.textContent = T.model;
+        } else {
+          buy.disabled = true; note.hidden = false; note.textContent = design ? T.editor : T.soon;
+        }
+      };
+      const renderTags = () => {
+        const p = DATA[state.pi]; tags.textContent = '';
+        p.cols.forEach((c, i) => {
+          const li = document.createElement('li');
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'opt__tag'; b.style.setProperty('--c', c.hex);
+          b.setAttribute('aria-pressed', String(i === state.ci)); b.setAttribute('aria-label', c.name);
+          b.appendChild(document.createElement('i'));
+          b.addEventListener('click', () => setColour(i));
+          li.appendChild(b); tags.appendChild(li);
+        });
+      };
+      const paint = () => { const c = DATA[state.pi].cols[state.ci]; if (c) { apply(c, 'portant'); setViewWord(c.name); } };
+      const setColour = (i) => {
+        if (i === state.ci) return;
+        state.ci = i; renderHero(); renderCard(); paint();
+        $$('.opt__tag', tags).forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+        if (!reduce) kick(bigSwing, -90);
+        live.textContent = T.coloris + ' ' + DATA[state.pi].cols[i].name;
+      };
+      const show = (pi, dir) => {
+        const go = () => { state.pi = pi; state.ci = 0; renderHero(); renderTags(); renderCard(); paint(); };
+        if (reduce || !dir || !big.animate) { go(); return; }
+        big.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + (-dir * 60) + 'vw) rotate(' + (dir * 14) + 'deg)', opacity: 0 }], { duration: 320, easing: 'ease-in' }).onfinish = () => {
+          go();
+          big.animate([{ transform: 'translateX(' + (dir * 60) + 'vw) rotate(' + (-dir * 18) + 'deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,1.2,.4,1)' });
+          kick(bigSwing, dir * 70);
+        };
+      };
+      const open = (pi, from) => {
+        if (!DATA[pi]) return;
+        opener = from || null; state.open = true;
+        show(pi, 0);
+        root.classList.add('is-view'); stage.inert = true; view.inert = false;
+        if (!reduce) { bigSwing.a = -10; kick(bigSwing, 40); }
+        startLoop();
+        const r = root.getBoundingClientRect();
+        if (r.top < -20 || r.top > window.innerHeight * .3) root.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        setTimeout(() => $('[data-opt-back]').focus({ preventScroll: true }), 60);
+      };
+      const close = () => {
+        state.open = false;
+        root.classList.remove('is-view'); view.inert = true; stage.inert = false;
+        apply(BASE, 'portant'); setStageWord(baseWord);
+        if (!reduce) swings.forEach((s) => kick(s, 30 * (Math.random() - .5)));
+        if (opener) opener.focus({ preventScroll: true });
+      };
+      $$('[data-opt-open]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); open(Number(el.dataset.optOpen), el); }));
+      $('[data-opt-back]').addEventListener('click', close);
+      $$('[data-opt-step]').forEach((b) => b.addEventListener('click', () => { const d = Number(b.dataset.optStep); show((state.pi + d + DATA.length) % DATA.length, d); }));
+      root.addEventListener('keydown', (e) => {
+        if (!state.open) return;
+        if (e.key === 'Escape') { e.preventDefault(); close(); }
+      });
+
+      /* --- Ajout au panier (Horizon) --- */
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = Number($('[data-opt-variant]').value);
+        if (!id) return;
+        buy.disabled = true; buy.classList.add('is-loading');
+        const sectionIds = Array.from(document.querySelectorAll('cart-items-component[data-section-id]')).map((x) => x.dataset.sectionId);
+        try {
+          const res = await fetch(routeRoot + 'cart/add.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ items: [{ id, quantity: 1 }], sections: sectionIds.join(','), sections_url: window.location.pathname }),
+          });
+          if (!res.ok) throw new Error('cart add failed');
+          const data = await res.json();
+          const cart = await (await fetch(routeRoot + 'cart.js')).json();
+          try {
+            const { CartAddEvent } = await import('@theme/events');
+            document.dispatchEvent(new CartAddEvent(cart, 'odele-portant', { source: 'odele-portant', itemCount: cart.item_count, variantId: String(id), sections: data.sections }));
+          } catch (err) { /* thème sans événements : le tiroir se mettra à jour au prochain chargement */ }
+          buy.classList.add('is-added'); live.textContent = T.added;
+          setTimeout(() => buy.classList.remove('is-added'), 2400);
+          const drawer = document.querySelector('cart-drawer-component');
+          if (drawer && !drawer.hasAttribute('auto-open') && typeof drawer.open === 'function') drawer.open();
+          if (!drawer) window.location.href = routeRoot + 'cart';
+        } catch (err) {
+          form.submit();
+        } finally {
+          buy.disabled = false; buy.classList.remove('is-loading');
+        }
+      });
+
+      apply(BASE, 'portant');
+      const deep = location.search.match(/[?&]portant=(\d+)/);
+      if (deep) open(Number(deep[1]) - 1);
+    })();
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Le portant",
+  "tag": "div",
+  "class": "opt-section",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "header", "content": "Textes" },
+    { "type": "text", "id": "kicker", "label": "Petite ligne du haut", "default": "Saint-Valentin · 14 février" },
+    { "type": "text", "id": "title", "label": "Titre", "default": "Le portant" },
+    { "type": "text", "id": "title_em", "label": "Suite du titre (italique)", "default": "de la Saint-Valentin" },
+    { "type": "text", "id": "word", "label": "Mot géant derrière le portant", "default": "Amour" },
+    { "type": "text", "id": "hint", "label": "Indication", "default": "Faites glisser le portant" },
+    { "type": "text", "id": "tagline", "label": "Phrase", "default": "Dis-le avec un sac." },
+    { "type": "text", "id": "cta_label", "label": "Bouton", "default": "Choisir mon cadeau" },
+    { "type": "url", "id": "cta_link", "label": "Lien du bouton", "info": "Vide : le bouton ouvre le premier article du portant." },
+    { "type": "inline_richtext", "id": "offers", "label": "Offres (uniquement les vraies offres de la boutique)", "default": "Livraison express offerte · Une coque offerte pour chaque sac · −5 % dès 2 articles · −10 % dès 3 · Retours 14 jours" },
+    { "type": "checkbox", "id": "show_band", "label": "Bandeau défilant en bas", "default": true },
+    { "type": "text", "id": "band_text", "label": "Texte du bandeau", "default": "Saint-Valentin ✦ Dis-le avec un sac ✦ Livraison express offerte ✦ Une coque offerte pour chaque sac ✦" },
+    { "type": "header", "content": "Couleurs de départ" },
+    { "type": "color", "id": "bg", "label": "Fond", "default": "#FBE9E6" },
+    { "type": "color", "id": "ink", "label": "Texte", "default": "#8E1B24" },
+    { "type": "paragraph", "content": "Dans la vue article, la page prend automatiquement une teinte calculée à partir de la couleur de chaque coloris." },
+    { "type": "header", "content": "Vue article" },
+    { "type": "text", "id": "back_label", "label": "Retour", "default": "Retour au portant" },
+    { "type": "text", "id": "button_label", "label": "Bouton d'ajout au panier", "default": "Je l'offre" },
+    { "type": "text", "id": "link_label", "label": "Bouton quand il faut choisir un modèle (coques)", "default": "Choisir mon modèle" },
+    { "type": "text", "id": "model_note", "label": "Note sous ce bouton", "default": "Le modèle de téléphone se choisit sur la fiche." },
+    { "type": "text", "id": "soon_label", "label": "Produit pas encore en boutique", "default": "Bientôt en boutique" },
+    { "type": "text", "id": "soldout_label", "label": "Coloris épuisé", "default": "Ce coloris est épuisé pour le moment." },
+    { "type": "text", "id": "added_label", "label": "Message après ajout (lecteurs d'écran)", "default": "Ajouté au panier" },
+    { "type": "text", "id": "colours_label", "label": "Mot « Coloris »", "default": "Coloris" },
+    { "type": "text", "id": "one_colour", "label": "Coloris unique", "default": "coloris unique" },
+    { "type": "text", "id": "many_colours", "label": "Plusieurs coloris (après le nombre)", "default": "coloris" },
+    { "type": "header", "content": "Accessibilité" },
+    { "type": "text", "id": "rail_label", "label": "Nom de la liste d'articles", "default": "Articles du portant" },
+    { "type": "text", "id": "view_label", "label": "Nom de la vue article", "default": "Article choisi" },
+    { "type": "text", "id": "prev_rail_label", "label": "Flèche gauche du portant", "default": "Faire glisser le portant vers la gauche" },
+    { "type": "text", "id": "next_rail_label", "label": "Flèche droite du portant", "default": "Faire glisser le portant vers la droite" },
+    { "type": "text", "id": "prev_label", "label": "Article précédent", "default": "Article précédent" },
+    { "type": "text", "id": "next_label", "label": "Article suivant", "default": "Article suivant" },
+    { "type": "text", "id": "editor_note", "label": "Note dans l'éditeur si le produit manque", "default": "Produit pas encore importé : choisissez-le dans les réglages de l'article ou vérifiez le handle." }
+  ],
+  "blocks": [
+    {
+      "type": "article",
+      "name": "Article",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Produit" },
+        { "type": "text", "id": "handle", "label": "Handle du produit (secours)", "info": "Utilisé si aucun produit n'est choisi : le handle donné par EPROLO à l'import. L'article se branche tout seul dès que le produit existe." },
+        { "type": "text", "id": "title", "label": "Nom affiché", "info": "Vide : le titre du produit." },
+        { "type": "text", "id": "price", "label": "Prix de secours", "info": "Affiché seulement tant que le produit n'est pas importé. Ensuite, le vrai prix de la variante s'affiche." },
+        { "type": "select", "id": "hang", "label": "Accroche", "options": [ { "value": "anse", "label": "Crochet dans l'anse" }, { "value": "ruban", "label": "Ruban rouge (pochettes, portefeuilles, coques)" } ], "default": "anse" },
+        { "type": "text", "id": "chip_1", "label": "Pastille 1" },
+        { "type": "text", "id": "chip_2", "label": "Pastille 2" },
+        { "type": "header", "content": "Coloris 1" },
+        { "type": "text", "id": "colour_1_name", "label": "Nom" },
+        { "type": "color", "id": "colour_1_hex", "label": "Couleur de l'étiquette" },
+        { "type": "image_picker", "id": "colour_1_image", "label": "Photo détourée" },
+        { "type": "text", "id": "colour_1_match", "label": "Valeur de l'option chez le fournisseur", "info": "Ex. « Wine red ». Vide : le nom." },
+        { "type": "header", "content": "Coloris 2" },
+        { "type": "text", "id": "colour_2_name", "label": "Nom" },
+        { "type": "color", "id": "colour_2_hex", "label": "Couleur de l'étiquette" },
+        { "type": "image_picker", "id": "colour_2_image", "label": "Photo détourée" },
+        { "type": "text", "id": "colour_2_match", "label": "Valeur de l'option chez le fournisseur" },
+        { "type": "header", "content": "Coloris 3" },
+        { "type": "text", "id": "colour_3_name", "label": "Nom" },
+        { "type": "color", "id": "colour_3_hex", "label": "Couleur de l'étiquette" },
+        { "type": "image_picker", "id": "colour_3_image", "label": "Photo détourée" },
+        { "type": "text", "id": "colour_3_match", "label": "Valeur de l'option chez le fournisseur" },
+        { "type": "header", "content": "Coloris 4" },
+        { "type": "text", "id": "colour_4_name", "label": "Nom" },
+        { "type": "color", "id": "colour_4_hex", "label": "Couleur de l'étiquette" },
+        { "type": "image_picker", "id": "colour_4_image", "label": "Photo détourée" },
+        { "type": "text", "id": "colour_4_match", "label": "Valeur de l'option chez le fournisseur" },
+        { "type": "header", "content": "Coloris 5" },
+        { "type": "text", "id": "colour_5_name", "label": "Nom" },
+        { "type": "color", "id": "colour_5_hex", "label": "Couleur de l'étiquette" },
+        { "type": "image_picker", "id": "colour_5_image", "label": "Photo détourée" },
+        { "type": "text", "id": "colour_5_match", "label": "Valeur de l'option chez le fournisseur" },
+        { "type": "header", "content": "Coloris 6" },
+        { "type": "text", "id": "colour_6_name", "label": "Nom" },
+        { "type": "color", "id": "colour_6_hex", "label": "Couleur de l'étiquette" },
+        { "type": "image_picker", "id": "colour_6_image", "label": "Photo détourée" },
+        { "type": "text", "id": "colour_6_match", "label": "Valeur de l'option chez le fournisseur" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Le portant",
+      "blocks": [ { "type": "article" }, { "type": "article" }, { "type": "article" } ]
+    }
+  ]
+}
+{% endschema %}
