@@ -388,7 +388,201 @@ function ad3() {
   };
 }
 
-({ 1: ad1, 2: ad2, 3: ad3 })[AD]();
+/* ============ PUBS 4 à 8 : un produit, tous ses coloris ============ */
+Object.assign(PAL, {
+  vert: ['#DCE8DF', '#1F4A33'], violet: ['#E6DEF0', '#4A2E6B'], bleu: ['#DCE5EF', '#1E3A5F'],
+  jaune: ['#F5ECC6', '#5C4A0E'], gris: ['#E5E5E2', '#3A3A38'], blanc: ['#F7F5F1', '#3A332D'],
+  orange: ['#F6E0CC', '#7A3A12'], camel: ['#F1E2CC', '#6B4420'], beige: ['#F2EADD', '#5A4632'],
+});
+const PRODUCTS = {
+  4: {
+    hook: ['Votre téléphone,', 'en bandoulière.'], end: ['La coque', 'portefeuille'], price: '22,90 €', w: 390,
+    colors: [['Bordeaux', 'coque-bordeaux', 'bordeaux'], ['Noir', 'coque-noir', 'noir'], ['Violet', 'coque-violet', 'violet'], ['Rose', 'coque-rose', 'rose'], ['Vert', 'coque-vert', 'vert']],
+    chips: ['Pour iPhone 11 à 14 Pro Max', 'Offerte avec chaque sac acheté', 'Livraison express offerte'],
+  },
+  5: {
+    hook: ['Plus besoin', 'd’un sac ce soir.'], end: ['Le portefeuille', 'long clouté'], price: '21,90 €', w: 720,
+    colors: [['Noir', 'wallet-noir', 'noir'], ['Bleu', 'wallet-bleu', 'bleu'], ['Rose', 'wallet-rose', 'rose'], ['Jaune', 'wallet-jaune', 'jaune'], ['Bordeaux', 'wallet-bordeaux', 'bordeaux']],
+    chips: ['Téléphone, cartes et monnaie', 'Dragonne au poignet', 'Livraison express offerte'],
+  },
+  6: {
+    hook: ['Il rentre dans', 'les petits sacs.'], end: ['Le petit', 'portefeuille'], price: '19,90 €', w: 700,
+    colors: [['Gris', 'small-gris', 'gris'], ['Blanc', 'small-blanc', 'blanc'], ['Orange', 'small-orange', 'orange'], ['Noir', 'small-noir', 'noir']],
+    chips: ['Cartes, billets et monnaie', 'Fermoir doré, bien fermé', 'Livraison express offerte'],
+  },
+  7: {
+    // Attention : le fichier card-camel est jaune et card-jaune est camel (vérifié sur les photos des variantes Shopify)
+    hook: ['Votre carte,', 'toujours sous la main.'], end: ['Le porte-cartes', 'magnétique'], price: '18,90 €', w: 520,
+    colors: [['Noir', 'card-noir', 'noir'], ['Jaune', 'card-camel', 'jaune'], ['Camel', 'card-jaune', 'camel']],
+    chips: ['Se fixe par aimant au dos', 'Type MagSafe, conçu pour iPhone 12', 'Livraison express offerte'],
+  },
+  8: {
+    hook: ['Le sac du soir', 'qui garde sa forme.'], end: ['Le sac boîte', 'effet croco'], price: '40,90 €', w: 640,
+    colors: [['Noir', 'box-noir', 'noir'], ['Beige', 'box-beige', 'beige']],
+    chips: ['À la main ou à l’épaule', '1 coque offerte avec ce sac', 'Livraison express offerte'],
+  },
+};
+function adProd(cfg) {
+  const n = cfg.colors.length, D = 1.2, C0 = 2.45, CE = C0 + n * D, TE = CE + .1;
+  window.DUR = TE + 3.7;
+  // Accroche
+  const hk = el('a kick', 'ODELE');
+  const h1 = el('a serif', cfg.hook[0]); h1.style.fontSize = '124px';
+  const h2 = el('a serif it', cfg.hook[1]); h2.style.fontSize = cfg.hook[1].length > 18 ? '96px' : '112px';
+  const side = [cut(cfg.colors[1 % n][1], cfg.w * .62), cut(cfg.colors[(2 % n)][1], cfg.w * .62)];
+  // Coloris
+  const cnt = el('a kick', ''); cnt.style.fontSize = '24px';
+  const words = cfg.colors.map(c => { const w = el('a serif it', c[0]); w.style.fontSize = Math.min(500, 2100 / c[0].length) + 'px'; w.style.letterSpacing = '-.035em'; return w; });
+  const imgs = cfg.colors.map(c => cut(c[1], cfg.w));
+  const chip = el('a chip', '');
+  const nm = el('a', cfg.end.join(' ')); nm.style.cssText += 'font-weight:600;font-size:44px;';
+  const pr = el('a serif', cfg.price); pr.style.fontSize = '76px';
+  // Fin
+  const ek = el('a kick', 'ODELE');
+  const e1 = el('a serif', cfg.end[0]); e1.style.fontSize = '112px';
+  const e2 = el('a serif it', cfg.end[1]); e2.style.fontSize = '104px';
+  const fan = [0, 1, 2].map(k => cut(cfg.colors[(k + (n > 2 ? 1 : 0)) % n][1], cfg.w * (k === 1 ? .78 : .6)));
+  const ep = el('a serif', cfg.price); ep.style.fontSize = '112px';
+  const chips = cfg.chips.map(s => el('a chip w', s));
+  const cta = pill('odelemaroquinerie.com');
+
+  window.renderAt = t => {
+    // Couleur de fond
+    let b = PAL.hero[0], i = PAL.hero[1], cur = 'hero';
+    cfg.colors.forEach((c, j) => {
+      const tj = C0 + j * D - .2;
+      if (t >= tj) { const k = E.inOut(P(t, tj, tj + .35)); b = mixC(PAL[cur][0], PAL[c[2]][0], k); i = mixC(PAL[cur][1], PAL[c[2]][1], k); cur = c[2]; }
+    });
+    if (t >= TE) { const k = E.inOut(P(t, TE, TE + .5)); b = mixC(PAL[cur][0], PAL.hero[0], k); i = mixC(PAL[cur][1], PAL.hero[1], k); }
+    paint(b, i);
+    cta.style.background = i;
+    const j = clamp(Math.floor((t - C0) / D), 0, n - 1);
+
+    // Accroche
+    const out = E.in(P(t, 2.0, 2.45));
+    let r = rise(t, -.2, .35); set(hk, { y: 190 + r.dy - out * 150, o: r.k * (1 - out) });
+    r = rise(t, -.2); set(h1, { y: 360 + r.dy - out * 150, o: r.k * (1 - out) });
+    r = rise(t, .3); set(h2, { y: 490 + r.dy - out * 150, o: r.k * (1 - out) });
+    side.forEach((e, k) => {
+      const t0 = .45 + k * .2, kk = E.back(P(t, t0, t0 + .7)), sg = k ? 1 : -1;
+      set(e, { x: 540 + sg * 330 + sg * out * 500, y: mix(-500, 1120, kk) + Math.sin(t * 2.4 + k) * 8, r: sg * 14 + (1 - kk) * 30 * sg, o: P(t, t0, t0 + .12) * (1 - out), z: 2 });
+    });
+
+    // Coloris : le premier produit apparaît dès l'accroche, puis chaque coloris arrive par la droite
+    imgs.forEach((e, k) => {
+      const tk = C0 + k * D - .25;
+      let x = 1500, y = 860, rr = 18, o = 0, s = 1;
+      if (k === 0) {
+        const kp = E.back(P(t, -.05, .5));
+        x = 540; y = mix(1070, 860, E.inOut(P(t, 2.0, 2.5))); s = mix(.4, mix(.9, 1, E.inOut(P(t, 2.0, 2.5))), kp); rr = 0; o = P(t, -.05, .1);
+      } else if (t >= tk) {
+        const ki = E.back(P(t, tk, tk + .5)); x = mix(1500, 540, ki); rr = mix(25, 0, ki); o = 1;
+      }
+      if (k < n - 1 && t >= C0 + (k + 1) * D - .25) { const ko = E.in(P(t, C0 + (k + 1) * D - .25, C0 + (k + 1) * D + .15)); x = mix(540, -500, ko); rr = mix(0, -25, ko); }
+      if (k === n - 1 && t >= TE) { o = 1 - P(t, TE, TE + .25); s = mix(1, .7, P(t, TE, TE + .25)); }
+      set(e, { x, y: y + Math.sin(t * 2.2) * 9, r: rr + Math.sin(t * 1.5) * 2, s, o, z: 3 });
+    });
+    words.forEach((w, k) => {
+      const tk = C0 + k * D - .2, kin = E.out(P(t, tk, tk + .5)), kout = k < n - 1 ? E.in(P(t, tk + D, tk + D + .3)) : P(t, TE, TE + .3);
+      set(w, { x: 540 - (t - tk) * 14, y: 500 + (1 - kin) * 90 - kout * 70, o: kin * (1 - kout), z: 1 });
+    });
+    const inC = P(t, C0 - .2, C0 + .2) * (1 - P(t, TE, TE + .3));
+    cnt.textContent = `0${j + 1} / 0${n} · Coloris`;
+    set(cnt, { y: 190, o: inC });
+    chip.textContent = `Coloris ${cfg.colors[j][0]}`;
+    set(chip, { y: 1270, o: inC, z: 5 });
+    set(nm, { y: 1352, o: inC, z: 5 });
+    set(pr, { y: 1432, o: inC, z: 5 });
+
+    // Fin
+    r = rise(t, TE + .1, .35); set(ek, { y: 190 + r.dy, o: r.k });
+    r = rise(t, TE + .15); set(e1, { y: 320 + r.dy, o: r.k });
+    r = rise(t, TE + .3); set(e2, { y: 440 + r.dy, o: r.k });
+    fan.forEach((e, k) => {
+      const t0 = TE + .2 + k * .08, kk = E.back(P(t, t0, t0 + .6)), sg = k - 1;
+      set(e, { x: 540 + sg * 290, y: 790 + Math.abs(sg) * 30 + Math.sin(t * 2.3 + k) * 7, r: sg * 12 * kk, s: mix(.5, 1, kk), o: P(t, t0, t0 + .15), z: k === 1 ? 3 : 2 });
+    });
+    r = rise(t, TE + .5); set(ep, { y: 1080 + r.dy, o: r.k, z: 4 });
+    chips.forEach((c, k) => { const kk = E.out(P(t, TE + .7 + k * .15, TE + 1.2 + k * .15)); set(c, { x: 540 + (1 - kk) * 260, y: 1180 + k * 76, o: kk, z: 5 }); });
+    const kc = E.back(P(t, TE + 1.2, TE + 1.7));
+    set(cta, { y: 1420, s: mix(.6, 1, kc) * (1 + .025 * Math.sin(Math.max(0, t - TE - 1.7) * 5)), o: P(t, TE + 1.2, TE + 1.4), z: 6 });
+  };
+}
+
+/* ============ PUB 9 : Noël ============ */
+function ad9() {
+  window.DUR = 13.5;
+  const BG = '#5E1220', IV = '#F4F0EA', GOLD = '#D9B56B';
+  paint(BG, IV);
+  // Neige (positions fixes, rendu déterministe)
+  const flakes = [];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 70; k++) {
+    const f = el('a'); const sz = 4 + rnd() * 10;
+    f.style.cssText += `width:${sz}px;height:${sz}px;border-radius:50%;background:${IV};`;
+    flakes.push({ e: f, x: rnd() * W, y: rnd() * 2100, v: 60 + rnd() * 120, ph: rnd() * 6.28, o: .35 + rnd() * .5 });
+  }
+  const hk = el('a kick', 'ODELE · Noël'); hk.style.color = GOLD;
+  const h1 = el('a serif', 'Le cadeau'); h1.style.fontSize = '150px';
+  const h2 = el('a serif it', 'qui change de couleur.'); h2.style.fontSize = '90px';
+  // Boîte cadeau
+  const box = el('a'); box.style.cssText += `width:520px;height:330px;`;
+  box.innerHTML = `<div style="position:absolute;inset:0;background:${IV};border-radius:10px;box-shadow:0 30px 50px rgba(0,0,0,.35)"></div><div style="position:absolute;left:225px;top:0;width:70px;height:330px;background:${GOLD}"></div>`;
+  const lid = el('a'); lid.style.cssText += `width:566px;height:96px;transform-origin:10% 100%;`;
+  lid.innerHTML = `<div style="position:absolute;inset:0;background:${IV};border-radius:10px;box-shadow:0 10px 20px rgba(0,0,0,.25)"></div><div style="position:absolute;left:248px;top:0;width:70px;height:96px;background:${GOLD}"></div><div style="position:absolute;left:170px;top:-62px;width:108px;height:72px;border:14px solid ${GOLD};border-radius:50%;transform:rotate(-20deg)"></div><div style="position:absolute;left:288px;top:-62px;width:108px;height:72px;border:14px solid ${GOLD};border-radius:50%;transform:rotate(20deg)"></div>`;
+  const gifts = [
+    { e: cut('wallet-rose', 320), x: 220, y: 900, r: -14, t0: 2.75 },
+    { e: cut('coque-bordeaux', 190), x: 860, y: 890, r: 14, t0: 3.0 },
+    { e: cut('croco-noir', 470), x: 540, y: 850, r: 0, t0: 2.5 },
+  ];
+  const offers = [
+    { big: '−15 %', small: 'pour Noël, en vous inscrivant<br>sur le site · jusqu’au 31 décembre', t0: 4.7 },
+    { big: '+1 coque', small: 'offerte avec chaque sac', t0: 6.4 },
+    { big: '0 €', small: 'la livraison express,<br>sur toutes les commandes', t0: 8.0 },
+  ].map(o => {
+    o.b = el('a serif', o.big); o.b.style.fontSize = '230px'; o.b.style.color = GOLD;
+    o.s = el('a', o.small); o.s.style.cssText += 'font-weight:600;font-size:44px;line-height:1.3;text-align:center;white-space:normal;width:900px;';
+    return o;
+  });
+  const eW = el('a serif', 'ODELE'); eW.style.fontSize = '210px'; eW.style.letterSpacing = '.02em';
+  const eT = el('a serif it', 'Offrez une couleur.'); eT.style.fontSize = '88px';
+  const cta = pill('odelemaroquinerie.com'); cta.style.background = GOLD; cta.style.color = BG;
+
+  window.renderAt = t => {
+    paint(BG, IV);
+    for (const f of flakes) set(f.e, { x: f.x + Math.sin(t * 1.3 + f.ph) * 24, y: ((f.y + t * f.v) % 2100) - 90, o: f.o });
+    // Accroche
+    const out = E.in(P(t, 2.15, 2.6));
+    let r = rise(t, -.2, .35); set(hk, { y: 200 + r.dy, o: r.k * (1 - P(t, 4.35, 4.65)), z: 5 });
+    r = rise(t, -.2); set(h1, { y: 380 + r.dy - out * 150, o: r.k * (1 - out) });
+    r = rise(t, .3); set(h2, { y: 515 + r.dy - out * 150, o: r.k * (1 - out) });
+    // Boîte : arrive, tremble, s'ouvre, les cadeaux sortent ; elle s'efface à la fin
+    const kb = E.back(P(t, -.1, .5)), shake = t > 1.4 && t < 2.3 ? Math.sin(t * 40) * 2.5 * Math.sin(Math.PI * P(t, 1.4, 2.3)) : 0;
+    const bx = 540, by = 1290, fade = 1 - P(t, 9.4, 9.8);
+    set(box, { x: bx, y: by + (1 - fade) * 60, s: mix(.5, 1, kb), r: shake, o: P(t, -.1, .05) * fade, z: 3 });
+    const ko = E.out(P(t, 2.3, 2.85));
+    lid.style.left = '0px'; lid.style.top = '0px';
+    set(lid, { x: bx - 780 * ko, y: by - 213 - 760 * ko + 260 * ko * ko, r: -150 * ko + shake, s: mix(.5, 1, kb), o: P(t, -.1, .05) * fade * (1 - P(t, 2.6, 2.9)), z: 6 });
+    const settle = E.inOut(P(t, 9.4, 10.0)) * 90;
+    for (const g of gifts) {
+      const k = E.back(P(t, g.t0, g.t0 + .7));
+      set(g.e, { x: mix(540, g.x, k), y: mix(1270, g.y, k) + settle + Math.sin(t * 2.3 + g.x) * 8, r: g.r * k, s: mix(.25, 1, k), o: P(t, g.t0, g.t0 + .1), z: g.x === 540 ? 5 : 4 });
+    }
+    // Offres
+    offers.forEach(o => {
+      const kin = E.out(P(t, o.t0, o.t0 + .45)), kout = E.in(P(t, o.t0 + 1.45, o.t0 + 1.7));
+      set(o.b, { y: 320 + (1 - kin) * 60 - kout * 60, s: mix(.85, 1, kin), o: kin * (1 - kout), z: 7 });
+      set(o.s, { y: 505 + (1 - kin) * 40 - kout * 40, o: kin * (1 - kout), z: 7 });
+    });
+    // Fin
+    r = rise(t, 9.7); set(eW, { y: 320 + r.dy, o: r.k, z: 7 });
+    r = rise(t, 9.9); set(eT, { y: 490 + r.dy, o: r.k, z: 7 });
+    const kc = E.back(P(t, 10.4, 10.9));
+    set(cta, { y: 1400, s: mix(.6, 1, kc) * (1 + .025 * Math.sin(Math.max(0, t - 10.9) * 5)), o: P(t, 10.4, 10.6), z: 8 });
+  };
+}
+
+({ 1: ad1, 2: ad2, 3: ad3, 9: ad9 }[AD] || (() => adProd(PRODUCTS[AD])))();
 (async () => {
   await Promise.all(['400 100px "Bodoni Moda"', 'italic 400 100px "Bodoni Moda"', '600 40px Inter', '700 40px Inter'].map(f => document.fonts.load(f)));
   await document.fonts.ready;
