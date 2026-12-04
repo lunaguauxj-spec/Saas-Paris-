@@ -136,6 +136,23 @@ Elles cassaient l'unité. On les remplace par une scène vivante, la même pour 
   `html .cart-page__summary [class*='color-scheme'] { --color-foreground: #3A332D; --color-foreground-rgb: 58 51 45; … }`.
 - Vérifier les textes figés dans `templates/cart.json` : « Cart », « You may also like » et « View all » étaient en anglais.
 
+## Haut et bas de page
+
+- **Bandeau d'annonces** (`header-announcements`, schéma 3) : fond `var(--ocl-ink)`, texte `var(--ocl-bg)`.
+  Il suit donc la couleur de la page (bordeaux sur les portefeuilles, cognac sur les sacs…).
+  Sur téléphone : 10 px et `letter-spacing: .12em`, sinon « Une coque offerte par article acheté » passe sur deux lignes.
+- **Lettre d'information** (section générique avec un bloc `email-signup`) : on la cible avec
+  `.shopify-section:has(.email-signup-block)`, on remplace le fond du schéma 4 par `var(--ocl-bg)`,
+  titre en italique géant, champ en pastille blanche, bouton rond à l'encre.
+- **Pied de page** (`sy-footer-links`) : fond `var(--ocl-ink)`, texte `color-mix(in srgb, var(--ocl-bg) 80%, var(--ocl-ink))`
+  (contraste d'environ 6:1 au minimum, avec le bordeaux). En dessous, le nom de la marque en italique géant
+  (`clamp(110px, 27vw, 420px)`), avec trois objets détourés qui flottent dans les lettres, comme dans le hero.
+  La rangée copyright (`footer-utilities`) prend la même encre ; sa couleur de texte est forcée,
+  parce que le thème la calcule avec `--color-foreground-rgb`.
+- **Bouton « Une question ? »** (section maison `odele-assistant`, ce n'est pas une appli) : encre du coloris,
+  anneau `0 0 0 2px var(--ocl-bg)` pour rester visible sur le pied de page. Sur téléphone, il se réduit à une pastille
+  ronde : le libellé reste lisible par les lecteurs d'écran (masqué visuellement).
+
 ## Révélations 3D au défilement
 
 ```css
