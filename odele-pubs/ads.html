@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pubs ODELE</title>
+<style>
+@font-face{font-family:'Bodoni Moda';font-style:italic;font-weight:400;src:url(fonts/BodoniModa-italic-400.woff2) format('woff2');}
+@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400 500;src:url(fonts/BodoniModa-normal-400.woff2) format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 800;src:url(fonts/Inter-normal-400.woff2) format('woff2');}
+html,body{margin:0;padding:0;background:#000;}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#F4F0EA;color:#1A1410;font-family:'Inter',sans-serif;perspective:1100px;perspective-origin:50% 46%;}
+#stage *{box-sizing:border-box;}
+.a{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform,opacity;}
+.serif{font-family:'Bodoni Moda',serif;font-weight:400;line-height:1;letter-spacing:-.025em;}
+.it{font-style:italic;}
+.kick{font-weight:700;font-size:26px;letter-spacing:.32em;text-transform:uppercase;}
+.cut{position:absolute;left:0;top:0;filter:drop-shadow(0 34px 34px rgba(26,20,16,.26));will-change:transform,opacity;}
+.cut.blur{filter:blur(7px) drop-shadow(0 20px 24px rgba(26,20,16,.18));}
+.chip{font-weight:600;font-size:38px;padding:18px 34px;border-radius:999px;border:2.5px solid currentColor;background:rgba(255,255,255,.45);}
+.chip.w{background:#fff;border-color:#fff;box-shadow:0 14px 30px rgba(26,20,16,.10);}
+.pill{font-weight:700;font-size:38px;letter-spacing:.01em;padding:28px 34px 28px 50px;border-radius:999px;color:#fff;display:flex;align-items:center;gap:22px;}
+.pill b{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#fff;color:#1A1410;font-size:34px;}
+.cam{position:absolute;left:0;top:0;width:1080px;height:1920px;}
+.word3d{position:absolute;left:0;top:0;width:1080px;display:flex;justify-content:center;perspective:1100px;}
+.word3d span{display:inline-block;font-family:'Bodoni Moda',serif;font-size:300px;line-height:.82;letter-spacing:-.02em;will-change:transform,opacity;}
+.slot{position:absolute;left:100px;top:236px;width:880px;height:44px;border-radius:22px;}
+.paperwrap{position:absolute;left:150px;top:262px;width:780px;overflow:hidden;will-change:transform,height;}
+.paper{background:#fff;color:#1A1410;padding:34px 40px 40px;font-family:'DejaVu Sans Mono',ui-monospace,monospace;font-size:33px;box-shadow:0 22px 40px rgba(26,20,16,.16);border-bottom:3px dashed #D8D0C6;}
+.paper .row{display:flex;justify-content:space-between;align-items:center;height:64px;}
+.paper .hd{justify-content:center;height:96px;font-family:'Bodoni Moda',serif;font-size:72px;letter-spacing:.06em;}
+.paper .sub{justify-content:center;height:44px;font-family:'Inter';font-weight:700;font-size:22px;letter-spacing:.3em;}
+.paper .sep{height:34px;border-bottom:3px dashed #CFC6BB;margin-bottom:16px;}
+.paper .acc span:last-child{font-weight:700;color:#5E1220;display:inline-block;}
+.paper .tot{font-weight:700;font-size:38px;height:74px;}
+.card{position:absolute;left:0;top:0;width:840px;padding:44px 56px;border-radius:40px;background:#fff;box-shadow:0 26px 50px rgba(26,20,16,.14);will-change:transform,opacity;}
+.card .big{font-family:'Bodoni Moda',serif;font-size:112px;line-height:1;letter-spacing:-.03em;}
+.card .small{margin-top:14px;font-weight:600;font-size:36px;line-height:1.25;color:#3a302a;}
+#guides{position:absolute;inset:0;pointer-events:none;display:none;z-index:999;}
+#guides div{position:absolute;background:rgba(255,0,0,.18);}
+</style>
+</head>
+<body>
+<div id="stage"><div id="guides"><div style="left:0;right:0;top:0;height:140px"></div><div style="left:0;right:0;bottom:0;height:420px"></div><div style="right:0;top:640px;width:150px;height:860px"></div></div></div>
+<script>
+const W = 1080, H = 1920;
+const stage = document.getElementById('stage');
+const qs = new URLSearchParams(location.search);
+const AD = +qs.get('ad') || 1;
+if (qs.get('guides')) document.getElementById('guides').style.display = 'block';
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, b) => clamp((t - a) / (b - a));
+const E = {
+  out: k => 1 - Math.pow(1 - k, 3),
+  out5: k => 1 - Math.pow(1 - k, 5),
+  in: k => k * k * k,
+  inOut: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2,
+  back: k => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); },
+  expo: k => k >= 1 ? 1 : 1 - Math.pow(2, -10 * k),
+};
+const mix = (a, b, k) => a + (b - a) * k;
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mixC = (a, b, k) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(mix(v, B[i], k))).join(',')})`; };
+const PAL = {
+  hero: ['#F4F0EA', '#1A1410'], noir: ['#E8E5E0', '#141210'], marron: ['#EFDCC8', '#5A3018'],
+  bordeaux: ['#EBD3D2', '#5E1220'], rose: ['#F5DDE3', '#7E2A4A'],
+};
+function el(cls, html, parent = stage, tag = 'div') {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  parent.appendChild(e);
+  return e;
+}
+function cut(name, w, parent = stage, extra = '') {
+  const e = el('cut' + (extra ? ' ' + extra : ''), null, parent, 'img');
+  e.src = `img/${name}.webp`;
+  e.style.width = w + 'px';
+  return e;
+}
+function set(e, o) {
+  const x = o.x ?? 540, y = o.y ?? 960, r = o.r ?? 0, s = o.s ?? 1;
+  const sx = o.sx ?? s, sy = o.sy ?? s;
+  let t3 = '';
+  if (o.tz || o.rx || o.ry) t3 = ` translateZ(${o.tz || 0}px) rotateX(${o.rx || 0}deg) rotateY(${o.ry || 0}deg)`;
+  e.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)${t3} rotate(${r}deg) scale(${sx},${sy})`;
+  e.style.opacity = o.o ?? 1;
+  if (o.z != null) e.style.zIndex = o.z;
+}
+// Entrée « fondu + montée »
+const rise = (t, t0, d = .45, dist = 50) => { const k = E.out(P(t, t0, t0 + d)); return { k, dy: (1 - k) * dist }; };
+let bg = PAL.hero[0], ink = PAL.hero[1];
+function paint(b, i) { bg = b; ink = i; stage.style.background = b; stage.style.color = i; }
+function pill(text, parent = stage) { return el('a pill', `${text}<b>→</b>`, parent); }
+
+/* ============ PUB 1 : la maroquinerie qui change de couleur ============ */
+function ad1() {
+  window.DUR = 15.5;
+  const stops = [[0, 0], [2.4, 0], [3.0, 1], [4.7, 1], [5.3, 2], [7.0, 2], [7.6, 3], [9.3, 3], [9.9, 4], [11.6, 4], [12.2, 5]];
+  const panelPal = ['noir', 'noir', 'marron', 'bordeaux', 'rose', 'hero'];
+  const S = t => {
+    for (let i = 0; i < stops.length - 1; i++) {
+      const [t0, s0] = stops[i], [t1, s1] = stops[i + 1];
+      if (t < t1) return s0 === s1 ? s0 : mix(s0, s1, E.inOut(P(t, t0, t1)));
+    }
+    return stops[stops.length - 1][1];
+  };
+  // Hero
+  const hk = el('a kick', 'ODELE');
+  const h1 = el('a serif', 'La maroquinerie'); h1.style.fontSize = '112px';
+  const h2 = el('a serif it', 'qui change de couleur'); h2.style.fontSize = '100px';
+  const h3 = el('a serif', 'avec vous.'); h3.style.fontSize = '112px';
+  const hp = [
+    { e: cut('wallet-rose', 400), x: 250, y: 1150, r: -12, t0: .55, z: 3 },
+    { e: cut('box-beige', 380), x: 830, y: 1130, r: 12, t0: .75, z: 3 },
+    { e: cut('croco-noir', 540), x: 540, y: 1030, r: 0, t0: .35, z: 4 },
+  ];
+  // Panneaux couleur
+  const data = [
+    { i: 1, pal: 'noir', word: 'Noir', main: 'croco-noir', back: 'wallet-noir', front: 'coque-noir', title: 'Sac croco + portefeuille assorti', price: '83,30 €' },
+    { i: 2, pal: 'marron', word: 'Marron', main: 'croco-marron', back: 'wallet-bordeaux', front: 'small-orange', title: 'Sac croco + portefeuille assorti', price: '83,30 €' },
+    { i: 3, pal: 'bordeaux', word: 'Bordeaux', main: 'wallet-bordeaux', back: 'croco-rouge', front: 'coque-bordeaux', title: 'Portefeuille long matelassé', price: '21,90 €' },
+    { i: 4, pal: 'rose', word: 'Rose', main: 'wallet-rose', back: 'box-beige', front: 'coque-rose', title: 'Portefeuille long matelassé', price: '21,90 €' },
+  ];
+  for (const d of data) {
+    d.cnt = el('a kick', `0${d.i} / 04 · Coloris`); d.cnt.style.fontSize = '24px';
+    d.w = el('a serif it', d.word); d.w.style.fontSize = Math.min(520, 2100 / d.word.length) + 'px'; d.w.style.letterSpacing = '-.035em';
+    d.b = cut(d.back, 300, stage, 'blur');
+    d.m = cut(d.main, d.main.startsWith('croco') ? 690 : 700);
+    d.f = cut(d.front, d.front.startsWith('coque') ? 230 : 300);
+    d.chip = el('a chip', `Coloris ${d.word}`);
+    d.t = el('a', d.title); d.t.style.cssText += 'font-weight:600;font-size:44px;';
+    d.p = el('a serif', d.price); d.p.style.fontSize = '76px';
+  }
+  // Fin
+  const ek = el('a kick', 'ODELE');
+  const e1 = el('a serif', 'Trouvez'); e1.style.fontSize = '132px';
+  const e2 = el('a serif it', 'votre couleur.'); e2.style.fontSize = '120px';
+  const ep = [
+    { e: cut('wallet-bordeaux', 380), x: 250, y: 860, r: -12, d: 0, z: 2 },
+    { e: cut('wallet-rose', 380), x: 830, y: 860, r: 12, d: .08, z: 2 },
+    { e: cut('croco-noir', 560), x: 540, y: 800, r: 0, d: .16, z: 3 },
+  ];
+  const chips = ['Livraison express offerte', '1 coque offerte avec chaque sac', '−5 % dès 2 articles · −10 % dès 3'].map(s => el('a chip w', s));
+  const cta = pill('odelemaroquinerie.com');
+
+  window.renderAt = t => {
+    const s = S(t);
+    // Couleur : mélange entre panneaux, et cycle rapide des teintes pendant l'accroche
+    const fl = Math.floor(s), fr = s - fl;
+    const pa = PAL[panelPal[fl]], pb = PAL[panelPal[Math.min(5, fl + 1)]];
+    let b = mixC(pa[0], pb[0], fr), i = mixC(pa[1], pb[1], fr);
+    if (t < 1.15) { b = PAL.hero[0]; i = PAL.hero[1]; }
+    else if (t < 2.4) {
+      const seq = ['hero', 'marron', 'bordeaux', 'rose', 'noir'];
+      const u = (t - 1.15) / .3, n = Math.min(seq.length - 2, Math.floor(u)), k = E.inOut(clamp((u - n) / .4));
+      b = mixC(PAL[seq[n]][0], PAL[seq[n + 1]][0], k); i = mixC(PAL[seq[n]][1], PAL[seq[n + 1]][1], k);
+    }
+    paint(b, i);
+    cta.style.background = i;
+
+    // Hero (panneau 0)
+    const o0 = (0 - s) * H;
+    let r = rise(t, -.2, .35); set(hk, { y: 200 + r.dy + o0, o: r.k });
+    r = rise(t, -.2); set(h1, { y: 360 + r.dy + o0, o: r.k });
+    r = rise(t, .35); set(h2, { y: 482 + r.dy + o0, o: r.k });
+    r = rise(t, .65); set(h3, { y: 604 + r.dy + o0, o: r.k });
+    for (const p of hp) {
+      const k = E.back(P(t, p.t0, p.t0 + .75));
+      const bob = Math.sin(t * 2.4 + p.x) * 8 * P(t, p.t0 + .75, p.t0 + 1.2);
+      set(p.e, { x: p.x, y: mix(-520, p.y, k) + bob + o0 * 1.15, r: p.r + (1 - k) * 25, o: P(t, p.t0, p.t0 + .15) * clamp(1 - s * 1.4), z: p.z });
+    }
+    // Panneaux couleur
+    for (const d of data) {
+      const off = (d.i - s) * H;
+      const near = E.out(clamp(1 - Math.abs(d.i - s) / .6));
+      const lt = t - (stops[d.i * 2][0]);
+      set(d.cnt, { y: 190 + off, o: near });
+      set(d.w, { x: 540 - lt * 16, y: 480 + off + (1 - near) * 80, o: near, z: 2 });
+      set(d.b, { x: 860, y: 360 + off * (1 - .45), r: 12 + lt * 3, o: .9 * clamp(1 - Math.abs(d.i - s) * 1.1), z: 1 });
+      set(d.m, { x: 540, y: 820 + off * (1 - .18) + Math.sin(t * 2.2 + d.i) * 10, r: -3 + Math.sin(t * 1.5 + d.i) * 2.5, z: 3 });
+      set(d.f, { x: 190, y: 1080 + off * (1 + .35), r: -14 + Math.sin(t * 1.8 + d.i) * 3, o: clamp(1 - Math.abs(d.i - s) * 1.1), z: 4 });
+      set(d.chip, { y: 1255 + off, o: near, z: 5 });
+      set(d.t, { y: 1338 + off, o: near, z: 5 });
+      set(d.p, { y: 1418 + off, o: near, z: 5 });
+    }
+    // Fin (panneau 5)
+    const o5 = (5 - s) * H, te = 11.85;
+    r = rise(t, te - .1); set(ek, { y: 190 + o5 + r.dy, o: r.k });
+    r = rise(t, te); set(e1, { y: 330 + o5 + r.dy, o: r.k });
+    r = rise(t, te + .15); set(e2, { y: 465 + o5 + r.dy, o: r.k });
+    for (const p of ep) {
+      const k = E.back(P(t, te + .1 + p.d, te + .75 + p.d));
+      set(p.e, { x: p.x, y: p.y + o5 + Math.sin(t * 2.3 + p.x) * 7, r: p.r * k, s: mix(.5, 1, k), o: P(t, te + .1 + p.d, te + .3 + p.d), z: p.z });
+    }
+    chips.forEach((c, n) => {
+      const k = E.out(P(t, te + .45 + n * .16, te + .95 + n * .16));
+      set(c, { x: 540 + (1 - k) * 260, y: 1150 + n * 76 + o5, o: k, z: 5 });
+    });
+    const kc = E.back(P(t, te + 1.0, te + 1.5));
+    set(cta, { y: 1415 + o5, s: mix(.6, 1, kc) * (1 + .025 * Math.sin(Math.max(0, t - te - 1.5) * 5)), o: P(t, te + 1.0, te + 1.2), z: 6 });
+  };
+}
+
+/* ============ PUB 2 : 1 sac acheté = 1 coque offerte (ticket) ============ */
+function ad2() {
+  window.DUR = 13;
+  const hk = el('a kick', 'ODELE');
+  const hA = el('a serif', '1 sac acheté'); hA.style.fontSize = '150px';
+  const hB = el('a serif it', '= 1 coque offerte.'); hB.style.fontSize = '108px';
+  const bag = cut('croco-noir', 660); bag.style.transformOrigin = '50% 6%';
+  const coque = cut('coque-bordeaux', 270);
+  const slot = el('slot');
+  const wrap = el('paperwrap');
+  const rows = [
+    ['hd', 'ODELE'], ['sub', 'TICKET DE CAISSE'], ['sep', ''],
+    ['', 'Sac croco + portefeuille', '83,30 €'], ['acc', 'Coque portefeuille', 'OFFERTE'], ['acc', 'Livraison express', 'OFFERTE'],
+    ['', 'Retours', '14 jours'], ['sep', ''], ['tot', 'TOTAL', '83,30 €'],
+  ];
+  const paper = el('paper', rows.map(r => r[0] === 'hd' || r[0] === 'sub' ? `<div class="row ${r[0]}">${r[1]}</div>` : r[0] === 'sep' ? `<div class="row sep"></div>` : `<div class="row ${r[0]}"><span>${r[1]}</span><span>${r[2]}</span></div>`).join(''), wrap);
+  const t1 = el('a serif', 'C’est dans'); t1.style.fontSize = '150px';
+  const t2 = el('a serif it', 'le sac.'); t2.style.fontSize = '150px';
+  const chips = ['Livraison express offerte', '−5 % dès 2 articles · −10 % dès 3'].map(s => el('a chip w', s));
+  const cta = pill('odelemaroquinerie.com');
+  let bottoms = null, padTop = 34, stamps = null;
+  const T0 = 3.15, STEP = .42;
+
+  window.renderAt = t => {
+    if (!bottoms) {
+      const rr = [...paper.querySelectorAll('.row')];
+      const top = paper.getBoundingClientRect().top;
+      bottoms = rr.map(x => x.getBoundingClientRect().bottom - top);
+      stamps = rr.map(x => x.classList.contains('acc') ? x.lastElementChild : null);
+    }
+    // Couleurs : accroche claire, ticket sur gris, final cognac
+    let b = PAL.hero[0], i = PAL.hero[1];
+    if (t >= 2.4 && t < 8.4) { const k = E.inOut(P(t, 2.4, 3.0)); b = mixC(PAL.hero[0], PAL.noir[0], k); i = mixC(PAL.hero[1], PAL.noir[1], k); }
+    else if (t >= 8.4) { const k = E.inOut(P(t, 8.4, 9.0)); b = mixC(PAL.noir[0], PAL.marron[0], k); i = mixC(PAL.noir[1], PAL.marron[1], k); }
+    paint(b, i);
+    slot.style.background = i; cta.style.background = i;
+
+    // Accroche
+    const out = E.in(P(t, 2.35, 2.85));
+    let r = rise(t, -.2, .35); set(hk, { y: 190 + r.dy - out * 160, o: r.k * (1 - out) });
+    r = rise(t, -.2); set(hA, { y: 360 + r.dy - out * 160, o: r.k * (1 - out) });
+    r = rise(t, .55); set(hB, { y: 505 + r.dy - out * 160, o: r.k * (1 - out) });
+
+    // Sac
+    let bx = 540, by = 1060, bs = E.back(P(t, -.1, .45)), br = 0, bsx = 1, bsy = 1;
+    bs = mix(.4, 1, bs);
+    const k1 = E.inOut(P(t, 2.4, 3.0)); by = mix(by, 1340, k1); bs = mix(bs, .56, k1);
+    const k2 = E.inOut(P(t, 8.5, 9.3)); by = mix(by, 900, k2); bs = mix(bs, .86, k2);
+    br = Math.sin(t * 2.6) * (t > 2.4 ? 4 : 1.5);
+    const kb = P(t, 10.0, 10.4); if (kb > 0 && kb < 1) { bsx = 1 + .04 * Math.sin(Math.PI * kb); bsy = 1 - .06 * Math.sin(Math.PI * kb); }
+    set(bag, { x: bx, y: by, s: bs, sx: bs * bsx, sy: bs * bsy, r: br, o: P(t, -.1, .05), z: 3 });
+
+    // Coque
+    let cx = 840, cy = mix(-320, 1170, E.back(P(t, .95, 1.55))), cs = 1, cr = 14 - (1 - P(t, .95, 1.55)) * 30, co = P(t, .95, 1.05), cz = 4;
+    const k3 = E.inOut(P(t, 2.4, 3.0)); cx = mix(cx, 845, k3); cy = mix(cy, 1395, k3); cs = mix(1, .58, k3); cr = mix(cr, 22, k3);
+    cy += Math.sin(t * 2.6 + 1) * 6 * P(t, 3, 3.4);
+    if (t > 9.0) {
+      const ka = E.out(P(t, 9.0, 9.55)), kd = E.in(P(t, 9.55, 10.0));
+      cx = mix(mix(845, 770, ka), 570, kd); cy = mix(mix(1395, 700, ka), 880, kd);
+      cs = mix(mix(.58, .7, ka), .32, kd); cr = mix(22, -10, ka) + kd * 20; co = 1 - P(t, 9.85, 10.0);
+      cz = t > 9.72 ? 2 : 4;
+    }
+    set(coque, { x: cx, y: cy, s: cs, r: cr, o: co, z: cz });
+
+    // Ticket
+    const ks = E.out(P(t, 2.8, 3.1));
+    set(slot, { x: 540, y: 258, sx: mix(.6, 1, ks), sy: 1, o: ks * (1 - P(t, 8.3, 8.6)), z: 6 });
+    slot.style.left = '0px'; slot.style.top = '0px';
+    let h = 0;
+    for (let n = 0; n < rows.length; n++) {
+      const kn = E.out(P(t, T0 + n * STEP, T0 + n * STEP + .2));
+      const prev = n ? bottoms[n - 1] : padTop;
+      if (kn > 0) h = prev + (bottoms[n] - prev) * kn;
+      if (stamps[n]) { const kp = E.back(P(t, T0 + n * STEP + .15, T0 + n * STEP + .5)); stamps[n].style.transform = `scale(${mix(1.8, 1, kp)})`; stamps[n].style.opacity = P(t, T0 + n * STEP + .15, T0 + n * STEP + .25); }
+    }
+    if (t > T0 + rows.length * STEP) h = paper.offsetHeight;
+    const fly = E.in(P(t, 8.3, 8.9));
+    wrap.style.height = Math.max(0, h) + 'px';
+    wrap.style.transform = `translateY(${-fly * 1300}px) rotate(${-fly * 5}deg)`;
+    wrap.style.opacity = t < T0 ? 0 : 1;
+    wrap.style.zIndex = 5;
+
+    // Final
+    r = rise(t, 8.85); set(t1, { y: 330 + r.dy, o: r.k });
+    r = rise(t, 9.05); set(t2, { y: 485 + r.dy, o: r.k });
+    chips.forEach((c, n) => { const k = E.out(P(t, 10.3 + n * .18, 10.8 + n * .18)); set(c, { x: 540 + (1 - k) * 260, y: 1225 + n * 76, o: k, z: 6 }); });
+    const kc = E.back(P(t, 10.8, 11.3));
+    set(cta, { y: 1400, s: mix(.6, 1, kc) * (1 + .025 * Math.sin(Math.max(0, t - 11.3) * 5)), o: P(t, 10.8, 11.0), z: 7 });
+  };
+}
+
+/* ============ PUB 3 : ODELE en 3D + offres ============ */
+function ad3() {
+  window.DUR = 11.2;
+  const cam = el('cam');
+  const back = cut('croco-rouge', 500, cam);
+  const word = el('word3d', 'ODELE'.split('').map(c => `<span>${c}</span>`).join(''), cam);
+  const letters = [...word.children];
+  const f1 = cut('box-beige', 380, cam), f2 = cut('wallet-rose', 360, cam);
+  const tag = el('a kick', 'Sacs · Portefeuilles · Coques', cam); tag.style.fontSize = '26px';
+  const g1 = el('a serif', 'La maroquinerie', cam); g1.style.fontSize = '92px';
+  const g2 = el('a serif it', 'qui change de couleur.', cam); g2.style.fontSize = '84px';
+  const ot = el('a serif it', 'Les offres ODELE'); ot.style.fontSize = '96px';
+  const cards = [
+    { big: '0 €', small: 'La livraison express,<br>sur toutes les commandes', pal: 'marron', c: 'box-noir', cw: 230 },
+    { big: '+1 coque', small: 'offerte avec chaque sac', pal: 'bordeaux', c: 'coque-rose', cw: 170 },
+    { big: '−10 %', small: 'dès 3 articles<br>(−5 % dès 2)', pal: 'rose', c: 'wallet-noir', cw: 250 },
+  ].map((d, n) => {
+    d.e = el('card', `<div class="big">${d.big}</div><div class="small">${d.small}</div>`);
+    d.e.style.color = PAL[d.pal][1];
+    d.i = cut(d.c, d.cw);
+    d.y = 560 + n * 350;
+    return d;
+  });
+  const eWord = el('a serif', 'ODELE'); eWord.style.fontSize = '220px'; eWord.style.letterSpacing = '.02em';
+  const eTag = el('a serif it', 'Trouvez votre couleur.'); eTag.style.fontSize = '78px';
+  const eBag = cut('croco-noir', 470);
+  const cta = pill('odelemaroquinerie.com');
+
+  window.renderAt = t => {
+    // Fond
+    let b = PAL.hero[0], i = PAL.hero[1];
+    const seq = [[5.0, 'marron'], [5.9, 'bordeaux'], [6.8, 'rose'], [8.7, 'hero']];
+    let cur = 'hero';
+    for (const [ts, p] of seq) {
+      if (t >= ts) {
+        const k = E.inOut(P(t, ts, ts + .45));
+        b = mixC(PAL[cur][0], PAL[p][0], k); i = mixC(PAL[cur][1], PAL[p][1], k); cur = p;
+      }
+    }
+    paint(b, i);
+    cta.style.background = PAL.hero[1];
+
+    // Lettres en 3D
+    letters.forEach((L, n) => {
+      const t0 = -.35 + n * .12, k = E.expo(P(t, t0, t0 + 1.0)), sgn = (n - 2) / 2;
+      const tx = sgn * 260 * (1 - k), ty = (n % 2 ? 650 : -650) * (1 - k), tz = -1800 * (1 - k);
+      const rx = (n % 2 ? -70 : 70) * (1 - k), ry = sgn * -30 * (1 - k);
+      L.style.transform = `translate3d(${tx}px,${ty}px,${tz}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      L.style.opacity = clamp(k * 2);
+      L.style.color = PAL.hero[1];
+    });
+    word.style.transform = `translate(0px, 880px) translateY(-50%)`;
+    const kt = E.out(P(t, 1.25, 1.65));
+    set(tag, { y: 1105 + (1 - kt) * 30, o: kt });
+    tag.style.color = PAL.hero[1];
+    let rg = rise(t, .5); set(g1, { y: 300 + rg.dy, o: rg.k }); g1.style.color = PAL.hero[1];
+    rg = rise(t, .75); set(g2, { y: 405 + rg.dy, o: rg.k }); g2.style.color = PAL.hero[1];
+    rg = rise(t, 5.0); set(ot, { y: 250 + rg.dy, o: rg.k * (1 - P(t, 8.3, 8.7)) });
+    // Produits qui tombent dans les lettres
+    const drop = (e, t0, x, y, r, tz) => {
+      const k = E.back(P(t, t0, t0 + .8));
+      const bob = Math.sin(t * 2.4 + x) * 8 * P(t, t0 + .8, t0 + 1.2);
+      set(e, { x, y: mix(-600, y, k) + bob, r: r + (1 - k) * 30, o: P(t, t0, t0 + .12), tz });
+    };
+    drop(back, 1.9, 540, 760, 0, 0);
+    drop(f1, 2.15, 240, 1130, -10, 0);
+    drop(f2, 2.4, 840, 1140, 12, 0);
+    // Caméra qui s'éloigne
+    const kc = E.inOut(P(t, 4.2, 5.0));
+    cam.style.transform = `translate3d(0, ${-346 * kc}px, ${-800 * kc}px) rotateX(${42 * kc}deg) scale(${mix(1, .92, kc)})`;
+    cam.style.opacity = 1 - P(t, 4.55, 5.0);
+
+    // Cartes offres
+    cards.forEach((d, n) => {
+      const t0 = 5.0 + n * .9, k = E.expo(P(t, t0, t0 + 1.0));
+      const ko = E.in(P(t, 8.4 + n * .08, 8.9 + n * .08));
+      const tz = -1600 * (1 - k) - 1000 * ko, ty = 380 * (1 - k), rx = -65 * (1 - k) + 30 * ko;
+      d.e.style.transform = `translate(540px, ${d.y}px) translate(-50%,-50%) translate3d(0, ${ty}px, ${tz}px) rotateX(${rx}deg)`;
+      d.e.style.opacity = clamp(k * 1.6) * (1 - ko);
+      const kb = E.back(P(t, t0 + .35, t0 + .95));
+      d.i.style.transform = `translate(${870}px, ${d.y - 40}px) translate(-50%,-50%) translate3d(0, ${ty}px, ${tz + 2}px) rotate(${10 - (1 - kb) * 30}deg) scale(${mix(.3, 1, kb)})`;
+      d.i.style.opacity = P(t, t0 + .35, t0 + .5) * (1 - ko);
+    });
+
+    // Fin
+    const kw = E.out5(P(t, 9.0, 9.9));
+    set(eWord, { y: 520, rx: 24 * (1 - kw), ry: -18 * (1 - kw), s: mix(.9, 1, kw), o: P(t, 9.0, 9.3) });
+    let r = rise(t, 9.3); set(eTag, { y: 700 + r.dy, o: r.k });
+    const kb = E.back(P(t, 9.4, 10.0));
+    set(eBag, { y: 1040 + Math.sin(t * 2.3) * 8, s: mix(.5, 1, kb), r: (1 - kb) * -15, o: P(t, 9.4, 9.55) });
+    const kp = E.back(P(t, 9.7, 10.2));
+    set(cta, { y: 1400, s: mix(.6, 1, kp) * (1 + .025 * Math.sin(Math.max(0, t - 10.2) * 5)), o: P(t, 9.7, 9.9) });
+  };
+}
+
+({ 1: ad1, 2: ad2, 3: ad3 })[AD]();
+(async () => {
+  await Promise.all(['400 100px "Bodoni Moda"', 'italic 400 100px "Bodoni Moda"', '600 40px Inter', '700 40px Inter'].map(f => document.fonts.load(f)));
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+  window.renderAt(+qs.get('t') || 0);
+  window.READY = true;
+})();
+</script>
+</body>
+</html>
