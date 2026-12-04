@@ -109,6 +109,26 @@ Les sections maison qui codent leurs couleurs en dur (`background: #fff`) se rep
     la liste des coloris porte `data-ocl-img`, `data-ocl-bg`, `data-ocl-ink` et `data-ocl-word`. Un écouteur `change`
     posé sur `document` met la tuile à jour ; il survit aux rechargements du tiroir. Retirer `srcset` avant de changer `src`.
 
+### Les textes de la carte suivent le coloris
+
+Le titre, le prix, le badge « -30 % », la liste des coloris et le bouton « Ajouter » prennent l'encre du coloris
+(gris pour un produit gris, bordeaux pour un rouge…). On n'a rien à toucher dans le Liquid de chaque carte :
+
+- `odele-scene.js` cherche chaque `.ocl-tile`, remonte à sa carte (`.odele-upsell__card, .odele-giftcard, .resource-card,
+  .product-card, .lux-card, .syc__tile, .cart-items__table-row`), recopie `--tile-ink` dans `--card-ink` et ajoute la classe
+  `ocl-inked`. Le script s'exécute au chargement, puis à chaque ajout dans le DOM, via un `MutationObserver` limité à une
+  passe par image (`requestAnimationFrame`). Ça couvre le tiroir panier et le menu, qui se rechargent.
+- L'écouteur `change` des suggestions met aussi `--card-ink` à jour : changer « Noir » pour « Jaune » passe le texte et le
+  bouton en `#5E4610`. Un changement d'attribut `style` n'est pas un ajout dans le DOM, donc l'observateur ne le voit pas.
+- CSS (section 20 de `odele-scene.css`) :
+  - `.ocl-inked` redéfinit `--color-foreground` et `--color-foreground-heading` ;
+  - les titres et les prix passent en `var(--card-ink)` ;
+  - `.price-badge` et `.odele-upsell__btn` prennent un fond `var(--card-ink)` avec un texte blanc ;
+  - la bordure de la liste des coloris est un `color-mix` à 35 % de l'encre.
+- Le nom du coloris en filigrane (`.ocl-tile__word`) passe de `.13` à `.26` d'opacité pour rester lisible.
+- Contraste : toutes les encres de la palette sont foncées (≥ 6,7:1 sur leur fond) et restent lisibles sur les fonds de
+  page clairs.
+
 ## Vidéos produits remplacées par une scène 3D commune
 
 Les vidéos de la section `odele-reels` venaient de tournages différents : photo sur marbre et panneau de texte ivoire.
