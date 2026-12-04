@@ -245,8 +245,9 @@ Cette livraison offerte ne se combine pas avec les réductions **commande**. Un 
 serait une réduction commande et ferait perdre la livraison offerte.
 
 Le code `NOEL26` vise donc la collection « Toute la maroquinerie » (réduction produit), avec
-`combinesWith: { productDiscounts: true, shippingDiscounts: true, orderDiscounts: false }` et une seule utilisation
-par client. Résultats vérifiés sur un panier de test (`/cart.js`) :
+`combinesWith: { productDiscounts: true, shippingDiscounts: true, orderDiscounts: false }`, une seule utilisation
+par client et une fin au 31 décembre 2026 à 23 h 59, heure de Paris (`endsAt` avec le décalage du fuseau de la boutique).
+La mention sous le formulaire du pop-up reprend cette date. Résultats vérifiés sur un panier de test (`/cart.js`) :
 - la coque reste offerte ;
 - la livraison reste offerte ;
 - sur un même article, Shopify garde la meilleure remise : −15 % remplace −10 %, sans cumul.
