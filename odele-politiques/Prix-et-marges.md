@@ -33,3 +33,19 @@ Prix barrés retirés partout sauf sur le lot (119 €) : les nouveaux prix dép
 ## À refaire quand EPROLO donne le tarif express par produit
 
 Remplacer les estimations d'express ci-dessus par les vrais tarifs, recalculer avec la formule, et baisser les prix si la marge le permet. Le poids du lot sac + portefeuille (3 048 g chez EPROLO) doit être corrigé chez eux : même facturé 3 kg, le lot reste rentable jusqu'à environ 45 € d'express.
+
+## Vérification avec les tarifs publics EPROLO (4 décembre 2026, soir)
+
+Tarifs de livraison réels vers la France trouvés sur les fiches EPROLO (détail dans `Lots-EPROLO.md`).
+Marge pire cas recalculée avec ces tarifs + 3 € de taxes par colis en sécurité :
+
+| Produit | Prix | Livraison réelle | Marge pire cas | Marge sans code |
+|---|---|---|---|---|
+| Coque | 22,90 € | 4,38 € | 6,25 € | 9,58 € |
+| Porte-cartes | 18,90 € | 4,78 € | 5,31 € | 8,06 € |
+| Petit portefeuille | 19,90 € | 4,47 € | 6,08 € | 8,97 € |
+| Portefeuille long | 21,90 € | 5,02 € | 5,59 € | 8,77 € |
+| Sac boîte (+ coque offerte) | 40,90 € | 12,66 € | 2,69 € | 8,64 € |
+| Lot sac + portefeuille (+ coque offerte) | 83,30 € | 32,50 € | 14,18 € | 26,30 € |
+
+Le sac boîte passe sous 5 € dans le pire cas si une taxe de 3 € s'ajoute : il faudrait 43,90 €. Sans cette taxe, 40,90 € laisse 5,69 €. Prix non modifié, en attente de la décision.
