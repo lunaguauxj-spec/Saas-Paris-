@@ -109,6 +109,24 @@ Les sections maison qui codent leurs couleurs en dur (`background: #fff`) se rep
     la liste des coloris porte `data-ocl-img`, `data-ocl-bg`, `data-ocl-ink` et `data-ocl-word`. Un écouteur `change`
     posé sur `document` met la tuile à jour ; il survit aux rechargements du tiroir. Retirer `srcset` avant de changer `src`.
 
+## Vidéos produits remplacées par une scène 3D commune
+
+Les vidéos de la section `odele-reels` venaient de tournages différents : photo sur marbre et panneau de texte ivoire.
+Elles cassaient l'unité. On les remplace par une scène vivante, la même pour chaque produit, rendue par
+`snippets/odele-reel-3d.liquid`. La vidéo reste en repli, et la case « Scènes 3D » de la section permet de revenir aux vidéos.
+
+- Une `<img>` détourée par coloris, empilées. Chacune porte `data-bg`, `data-ink` et `data-word` (via les attributs libres d'`image_tag`).
+- Trois plans en boucle, 2,8 s chacun, pilotés par `data-shot` sur la scène :
+  1 « plan large » (`translateY(6%)`), 2 « gros plan » (`translateY(26%) scale(1.8)`), 3 « plongée » (`rotateX(26deg) rotateZ(-5deg)`).
+  La caméra (`.orl3d__cam`) passe d'un plan à l'autre par une transition d'1,1 s. L'objet (`.orl3d__obj`) oscille en continu (rotateY ±24°).
+- À chaque coupe : flash blanc (`::after`), demi-tour de l'objet, coloris suivant (fond, encre, mot géant).
+  Trois barres en haut, façon story, se remplissent plan par plan.
+- La carte « offres » utilise le bloc `offer_scene` et `snippets/odele-reel-offre.liquid` : une offre par ligne
+  (« −5 % | dès 2 articles »), chacune sur une couleur de la palette. N'y mettre que des offres réelles.
+- Le JS ne joue une scène que lorsqu'elle est à l'écran (IntersectionObserver), décale le départ de chaque carte
+  pour éviter des coupes simultanées, et ne fait rien avec `prefers-reduced-motion` (premier coloris, plan large).
+- Le compteur « 01 / 03 coloris » est posé dans une pastille blanche translucide, sinon il disparaît sur l'objet en gros plan.
+
 ## Panier
 
 - Le récapitulatif devient un ticket blanc, avec une dentelure en `::after` faite de deux `linear-gradient`.
