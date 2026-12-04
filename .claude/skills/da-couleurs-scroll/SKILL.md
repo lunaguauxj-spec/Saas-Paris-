@@ -1,6 +1,6 @@
 ---
 name: da-couleurs-scroll
-description: Page boutique où la couleur de fond change à chaque coloris pendant le défilement, avec des produits détourés qui flottent en parallaxe, un mot géant derrière les produits, une étiquette à tirer et un final « dans le sac » avec ticket de caisse. À utiliser quand on veut mettre en scène plusieurs coloris d'un produit (maroquinerie, mode, accessoires) sur une page d'accueil Shopify ou une landing page, ou quand on demande l'effet « la page change de couleur au scroll » vu sur TikTok.
+description: Page boutique où la couleur de fond change à chaque coloris pendant le défilement, avec des produits détourés qui flottent en parallaxe, un mot géant derrière les produits, une étiquette à tirer et un final « dans le sac » avec ticket de caisse. À utiliser quand on veut mettre en scène plusieurs coloris d'un produit (maroquinerie, mode, accessoires) sur une page d'accueil Shopify ou une landing page, ou quand on demande l'effet « la page change de couleur au scroll » vu sur TikTok. Couvre aussi l'extension à toute la boutique : fiche produit aux couleurs du coloris choisi, tuiles détourées dans les collections, panier en ticket de caisse, révélations 3D au défilement.
 ---
 
 # Couleurs au défilement
@@ -12,6 +12,10 @@ géant, à des vitesses différentes. Le visiteur ajoute au panier sans quitter 
 Implémentation de référence : section `sections/odele-couleurs.liquid` du thème Shopify
 « ODELE — test couleurs (TikTok) » (thème Horizon 3.5.1, id 203018633560, boutique Odele).
 Le cœur du code est reproduit plus bas.
+
+**Toute la boutique** (fiche produit dont la page prend la couleur du coloris, collections, catalogue,
+panier en ticket de caisse, révélations 3D au défilement) : voir
+[`references/toute-la-boutique.md`](references/toute-la-boutique.md).
 
 ## Règles
 

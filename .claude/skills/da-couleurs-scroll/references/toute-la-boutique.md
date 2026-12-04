@@ -1,0 +1,168 @@
+# Étendre la DA « couleurs » à toute la boutique
+
+La section d'accueil ne suffit plus quand on veut la même DA partout : fiche produit, collections,
+catalogue, panier, tiroir panier. Le principe ne change pas : deux variables sur `<html>`
+(`--ocl-bg`, `--ocl-ink`) pilotent toute la page. La seule différence est qui les fixe : le
+coloris choisi sur une fiche produit, la collection sur une page de collection, le défilement sur
+l'accueil.
+
+Référence : thème « ODELE — test couleurs (TikTok) » (Horizon 3.5.1, id 203018633560).
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `snippets/odele-palette.liquid` | `cle` (coloris ou handle de collection) → `fond\|encre`. Clé = premier mot en minuscules. |
+| `snippets/odele-detoure.liquid` | produit + coloris → nom du PNG détouré dans Contenu > Fichiers (`odele-detoure-<modèle>-<coloris>.png`), ou rien. |
+| `snippets/odele-palette-init.liquid` | rendu dans `<head>` : calcule la palette de départ côté serveur (fiche = coloris sélectionné, collection = handle, sinon base) pour éviter un flash, puis charge `odele-scene.css` et `odele-scene.js`. |
+| `snippets/odele-scene-produit.liquid` | la scène de la fiche produit (mot géant, objet détouré, pastilles). |
+| `assets/odele-scene.css` | tout le style, numéroté par zone (schéma, collections, cartes, fiche, panier, révélations 3D, mobile). |
+| `assets/odele-scene.js` | `window.OdeleScene.setPalette()`, scène produit, inclinaison 3D des cartes, carrousel 3D, ticket, repli des révélations. |
+| `sections/odele-angles.liquid` | « Photos en 3D » : carrousel en scroll-snap dont les photos tournent autour du centre. |
+| `sections/odele-ticket.liquid` | final « C'est dans le sac » réutilisable (fiche, panier, accueil). |
+
+Retouches du thème Horizon :
+
+- `layout/theme.liquid` : `{% render 'odele-palette-init' %}` après les autres feuilles de style.
+- `snippets/product-information-content.liquid` : `{% render 'odele-scene-produit', product: product %}` juste avant `{{ media_gallery }}`.
+  La galerie Horizon est masquée en CSS quand la scène est présente (`:has([data-ocp-stage])`).
+- `snippets/card-gallery.liquid` : la première diapositive devient une tuile `.ocl-tile` quand un détourage existe ; sinon la photo d'origine.
+- `snippets/cart-products.liquid` : vignette du panier en tuile détourée, repli sur l'image d'origine.
+- Sections maison qui affichent des produits ou des catégories (`catalogue-tabs`, `sy-categories`…) :
+  même tuile, avec la même logique Liquid que `card-gallery`.
+
+## Le schéma de couleurs suit la page
+
+Horizon pose ses variables sur `:root, .color-scheme-1`. On les redéfinit avec un sélecteur un cran plus spécifique :
+
+```css
+html:root, html .color-scheme-1 {
+  --color-background: var(--ocl-bg);
+  --color-foreground: color-mix(in srgb, var(--ocl-ink) 86%, var(--ocl-bg));
+  --color-foreground-heading: var(--ocl-ink);
+  --color-border: color-mix(in srgb, var(--ocl-ink) 16%, var(--ocl-bg));
+  --color-primary-button-background: var(--ocl-ink);
+  --color-primary-button-text: #fff;
+  /* … */
+}
+html .color-scheme-4 { --color-background: color-mix(in srgb, var(--ocl-bg) 88%, var(--ocl-ink)); }
+```
+
+Les sections maison qui codent leurs couleurs en dur (`background: #fff`) se reprennent avec
+`html .ma-section { background: transparent; color: var(--ocl-ink); }` : `html` ajoute juste assez de spécificité.
+
+## Fiche produit : la scène
+
+- Mot géant = nom du coloris, taille relative à la scène : `container-type: inline-size` sur la scène,
+  puis `font-size: clamp(76px, calc(190cqi / var(--chars)), 360px)` (`--chars` = nombre de lettres).
+- Synchronisation dans les deux sens :
+  - clic sur une pastille de la scène → clic sur le `variant-picker input[type=radio]` de même valeur ;
+  - changement de variante Horizon → événement `variant:update`, dont `detail.resource.options[position - 1]` donne le coloris.
+- Changement de coloris : `setPalette(fond, encre)`, demi-tour de l'objet (rotateY 90°), échange de l'image, atterrissage.
+- 3D : le pointeur et le défilement règlent `--rx`, `--ry` et `--ty` sur l'objet ; le mot glisse en sens inverse (`--tx`).
+- L'objet ne doit jamais passer sous les pastilles. Sur ordinateur : `padding-bottom: 96px` sur la scène et
+  `max-height: 52vh` sur l'image. Sur mobile : `padding-bottom: 72px`, `aspect-ratio: 1 / 1.22`, `max-height: 56vw`.
+  À contrôler en mesurant (voir Vérification).
+
+## Tuiles produit
+
+```liquid
+{%- liquid
+  assign ocl_o = product.options_by_name['Couleur']
+  if ocl_o
+    assign ocl_i = ocl_o.position | minus: 1
+    assign ocl_c = product.selected_or_first_available_variant.options[ocl_i] | append: ''
+    capture ocl_f
+      render 'odele-detoure', product: product, couleur: ocl_c
+    endcapture
+    assign ocl_f = ocl_f | strip
+  endif
+-%}
+{%- if ocl_f != blank -%}
+  {%- capture ocl_pal -%}{%- render 'odele-palette', cle: ocl_c -%}{%- endcapture -%}
+  {%- assign ocl_pal = ocl_pal | strip | split: '|' -%}
+  <div class="ocl-tile" style="--tile-bg: {{ ocl_pal[0] }}; --tile-ink: {{ ocl_pal[1] }};">
+    <span class="ocl-tile__word" aria-hidden="true">{{ ocl_c | split: ' ' | first }}</span>
+    {{ images[ocl_f] | image_url: width: 800 | image_tag: loading: 'lazy', widths: '400, 600, 800', alt: product.title }}
+  </div>
+{%- else -%}
+  … image d'origine …
+{%- endif -%}
+```
+
+- `| append: ''` transforme la valeur d'option en texte. Sans ça, `downcase` et `split` ne marchent pas.
+- Le mot de la tuile se limite au premier mot du coloris : « Gris éléphant » débordait de la tuile.
+- Les cartes Horizon étirent leurs images (`object-fit: cover`, position absolue). Pour garder l'objet entier, il faut forcer :
+  `html .ocl-tile > img { position: relative !important; inset: auto !important; width: 74% !important; height: 74% !important; object-fit: contain !important; }`.
+- Inclinaison 3D au survol : `perspective(900px) rotateX(var(--o3d-rx)) rotateY(var(--o3d-ry))`, avec des variables posées
+  par le JS sur `pointermove`, seulement pour les pointeurs fins et sans `prefers-reduced-motion`.
+
+## Panier
+
+- Le récapitulatif devient un ticket blanc, avec une dentelure en `::after` faite de deux `linear-gradient`.
+- Piège : le bloc `_cart-summary` porte un schéma sombre (texte `#CFC6BA`). Le texte devenait illisible sur le papier blanc.
+  Il faut redéfinir les variables du schéma sur ses descendants, **y compris `--color-foreground-rgb`** (valeurs séparées
+  par des espaces, utilisées en `rgb(var(--color-foreground-rgb) / .7)`) :
+  `html .cart-page__summary [class*='color-scheme'] { --color-foreground: #3A332D; --color-foreground-rgb: 58 51 45; … }`.
+- Vérifier les textes figés dans `templates/cart.json` : « Cart », « You may also like » et « View all » étaient en anglais.
+
+## Révélations 3D au défilement
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    main > .shopify-section:not(:first-child):not(:has(.facets, [data-ocp-stage], .ocl, .syc, .lux-cat)) > *,
+    .product-card, .lux-card, .syc__tile {
+      animation: o3d-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+  }
+}
+@keyframes o3d-in { from { opacity: 0; transform: perspective(1100px) translateY(80px) rotateX(18deg) scale(.96); } }
+```
+
+- Repli JS quand `animation-timeline` n'existe pas (Safari, Firefox) : classe `o3d-io` sur `<html>`, puis
+  IntersectionObserver qui ajoute `.is-in`. Un MutationObserver tague les cartes chargées plus tard (filtres, onglets).
+- Ne pas animer à la fois une section et les cartes qu'elle contient : exclure ces sections (`:has(.syc, .lux-cat)`).
+- Pas de révélation dans une piste à défilement horizontal : la timeline `view()` s'accrocherait à la piste.
+- Une capture Playwright `fullPage` montre les éléments sous la ligne de flottaison à moitié transparents. C'est normal :
+  ils n'ont pas encore défilé. Pour juger, faire défiler jusqu'à l'élément, puis capturer.
+
+## Pièges des outils Shopify
+
+- `theme_bash` : `sed` échoue avec « command expected » sur un remplacement qui contient `||` ou `? :`.
+  Utiliser plutôt un remplacement littéral en awk :
+
+  ```bash
+  rep() {
+    awk -v a="$2" -v b="$3" '{ i = index($0, a); if (i) { $0 = substr($0, 1, i - 1) b substr($0, i + length(a)); n++ } print }
+      END { if (!n) print "NOMATCH: " a > "/dev/stderr" }' "$1" > /tmp/r.tmp && cp /tmp/r.tmp "$1"
+  }
+  rep assets/odele-scene.js "ancien texte" "nouveau texte"
+  ```
+
+- Pour insérer un bloc avant une ligne : écrire le bloc dans `/tmp/blk` avec un heredoc, puis
+  `awk 'NR==FNR { blk = blk $0 "\n"; next } /motif/ && !d { printf "%s", blk; d = 1 } { print }' /tmp/blk fichier`.
+- Pour ajouter du CSS sans écraser une version plus récente : utiliser `cat >> assets/odele-scene.css <<'EOF'`, plutôt que de
+  renvoyer une copie locale qui a pu vieillir.
+- Les en-têtes de commentaire des templates JSON ne se terminent pas tous pareil : certains finissent par `*/{` sur la même ligne.
+  Après `sed '1,/\*\//d'`, contrôler que le `{` est toujours là.
+- `{% stylesheet %}` d'une nouvelle section n'apparaît pas dans l'aperçu des modifications en attente : utiliser `<style>`.
+- `theme_screenshot` montre les modifications en attente, mais avec une hauteur d'écran inhabituelle. Pour mesurer, faire le
+  `theme_commit` puis passer par Playwright sur l'URL d'aperçu.
+- Playwright sur `/cart` : `waitUntil: 'load'`. Avec `networkidle`, le chargement expire.
+- `theme_bash` est limité à environ un appel par minute : regrouper lectures et modifications dans un même script.
+
+## Vérification
+
+1. Fiche produit à 1440 px et à 390 px : mesurer `[data-ocp-img]` et `.ocp-stage__picks`. Le bas de l'image doit rester
+   au-dessus du haut des pastilles.
+2. Cliquer sur une pastille de la scène, puis sur une pastille Horizon : le fond, le mot et la variante cochée doivent suivre.
+3. Collections : chaque collection prend sa palette, et les tuiles montrent l'objet entier.
+4. Panier : ajouter un article avec `fetch('/cart/add.js')`, puis vérifier que tous les textes du ticket sont foncés
+   (`getComputedStyle(x).color`) et que les libellés sont en français.
+5. Aucune erreur JS (`page.on('pageerror')`) sur l'accueil, la fiche, une collection et le panier.
+6. Ne jamais modifier les médias produit dans Shopify : ce sont ceux de la boutique en ligne. Les détourages vivent dans
+   Contenu > Fichiers et seul le thème de test les affiche. Si deux variantes ont leurs photos inversées dans le catalogue,
+   le signaler à l'utilisateur au lieu de corriger en silence.
