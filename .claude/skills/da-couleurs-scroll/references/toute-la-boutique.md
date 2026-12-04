@@ -96,6 +96,18 @@ Les sections maison qui codent leurs couleurs en dur (`background: #fff`) se rep
   `html .ocl-tile > img { position: relative !important; inset: auto !important; width: 74% !important; height: 74% !important; object-fit: contain !important; }`.
 - Inclinaison 3D au survol : `perspective(900px) rotateX(var(--o3d-rx)) rotateY(var(--o3d-ry))`, avec des variables posées
   par le JS sur `pointermove`, seulement pour les pointeurs fins et sans `prefers-reduced-motion`.
+- La même logique est rangée dans `snippets/odele-tile.liquid`. Paramètres : `product`, `width`, `sizes`, `word`, `decor`, `class`.
+  Le snippet n'affiche rien s'il n'y a pas de détourage, ce qui permet d'écrire :
+  `{%- capture t -%}{%- render 'odele-tile', product: p -%}{%- endcapture -%}{%- if t != blank -%}{{ t }}{%- else -%}…photo d'origine…{%- endif -%}`.
+  Attention : écrire `image_url: width: width | default: 600` applique `default` à l'URL, pas à la largeur. Il faut assigner la largeur avant.
+- Ne pas oublier les petites cartes :
+  - **menu mobile, méga-menu et recherche** : `snippets/resource-card.liquid` (`resource_type == 'product'`).
+    Le cadre `.resource-card__media` n'a pas de hauteur, c'est l'image qui porte le ratio. Il faut donc
+    `.resource-card__media:has(.ocl-tile) { position: relative; aspect-ratio: var(--resource-card-aspect-ratio, 4 / 5); }`,
+    sinon le titre et le prix passent par-dessus la tuile ;
+  - **suggestions du tiroir panier** et carte « coque offerte » (`snippets/odele-cart-upsell.liquid`). Chaque `<option>` de
+    la liste des coloris porte `data-ocl-img`, `data-ocl-bg`, `data-ocl-ink` et `data-ocl-word`. Un écouteur `change`
+    posé sur `document` met la tuile à jour ; il survit aux rechargements du tiroir. Retirer `srcset` avant de changer `src`.
 
 ## Panier
 
