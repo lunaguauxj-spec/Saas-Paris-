@@ -1,16 +1,15 @@
-<p><em>Dernière mise à jour : 30 novembre 2026</em></p>
+<p><em>Dernière mise à jour : 4 décembre 2026</em></p>
 <h2>Zone de livraison</h2>
 <p>Nous livrons en France métropolitaine (Corse comprise).</p>
-<h2>Modes et frais de livraison</h2>
+<h2>Mode et frais de livraison</h2>
 <ul>
-<li><strong>Livraison standard :</strong> <strong>offerte sur toutes les commandes</strong>, sans minimum d’achat</li>
-<li><strong>Livraison express :</strong> 10,99 € TTC</li>
+<li><strong>Livraison express :</strong> <strong>offerte sur toutes les commandes</strong>, sans minimum d’achat, avec numéro de suivi</li>
 </ul>
-<p>Les frais de livraison éventuels (livraison express) sont indiqués avant la validation de votre commande et s’ajoutent au prix des articles.</p>
+<p>Aucun frais de livraison ne s’ajoute au prix des articles.</p>
 <h2>Délais</h2>
 <ul>
-<li><strong>Préparation :</strong> 1 à 3 jours ouvrés (commande passée avant 14 h, heure de Paris, un jour ouvré ; sinon à partir du jour ouvré suivant)</li>
-<li><strong>Livraison standard :</strong> 7 à 12 jours ouvrés après expédition</li>
+<li><strong>Préparation :</strong> 2 à 4 jours ouvrés (commande passée avant 14 h, heure de Paris, un jour ouvré ; sinon à partir du jour ouvré suivant)</li>
+<li><strong>Livraison express :</strong> 7 à 12 jours ouvrés après expédition</li>
 </ul>
 <p>La date de livraison estimée affichée sur chaque fiche produit est calculée à partir de ces délais (jours ouvrés du lundi au vendredi).</p>
 <p>Certains articles sont expédiés directement depuis les entrepôts de nos partenaires logistiques, le cas échéant situés hors de l’Union européenne. Une commande de plusieurs articles peut donc arriver en plusieurs colis. Dans tous les cas, la livraison intervient au plus tard 30 jours après la conclusion de la commande, sauf délai différent indiqué au moment de l’achat.</p>
