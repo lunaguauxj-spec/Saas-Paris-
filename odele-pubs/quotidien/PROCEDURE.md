@@ -2,10 +2,10 @@
 
 Procédure suivie chaque matin par la tâche programmée. Publication directe sur le compte
 TikTok **odele.maroquinerie** via Buffer (organisation « My organization », canal TikTok
-`6b15392e5ead0a865d305438`). Validé par la propriétaire le 10/12/2026 : publication sans
+`6b15392e5ead0a865d305438`). Validé par la propriétaire le 9/12/2026 : publication sans
 validation préalable, 2 vidéos par jour, avatars IA autorisés comme présentatrice.
 
-Mise à jour du 10/12/2026 (choix de la propriétaire) :
+Mise à jour du 9/12/2026 (choix de la propriétaire) :
 - **12 h 30 : publication automatique**, avec une musique originale composée par `musique.py` (libre de droits).
 - **19 h 30 : notification** (Buffer envoie un rappel sur son téléphone). Vidéo **sans musique** : elle choisit
   un son tendance dans la bibliothèque TikTok et publie. La légende (description + hashtags) est entièrement
@@ -32,7 +32,9 @@ Lire `journal.json`. Règles :
 - Un même couple produit + angle : pas avant 10 jours.
 - Varier les formats sur la semaine : `produit` (tous les coloris), `versus` (1 ou 2 ?), `raisons` (3 raisons),
   `avatar` (vidéo de la présentatrice IA, voir 4). Pas deux fois le même format d'affilée.
-- 12 h 30 : plutôt un angle « découverte / utilité ». 19 h 30 : plutôt « envie / cadeau / question ».
+- 12 h 30 : plutôt un angle « découverte / utilité », mais avec une accroche situation ou question (pas le produit d'abord).
+  19 h 30 : toujours un angle « accroche forte » (humour, mème, pov, question), voir les règles de `angles.md`.
+- Lundi : tout angle dont les vidéos sont regardées moins de 2 s en moyenne sur 2 essais est mis de côté 2 semaines.
 - Angles disponibles : `angles.md`. En adapter un ou en créer un nouveau, dans les règles de `angles.md`.
 
 ## 3. Fabriquer la vidéo
@@ -84,7 +86,7 @@ et `price` = « Dès 23,94 € », le plus bas des deux).
    - 1 à 2 phrases avec le produit, le prix du jour et une offre vraie.
    - « Lien en bio 🛍️ »
    - 4 à 6 hashtags : 2 larges (#maroquinerie #sacamain…), 2 de niche (#portefeuillefemme…), 1 de saison
-     (#ideecadeaunoel jusqu'au 25/12, #saintvalentin à partir de mi-janvier), #odele.
+     (#ideecadeau, sans « Noël » à partir du 10/12, #saintvalentin à partir de mi-janvier), #odele.
    - Pas de prix barré, pas de « stock limité » ni de compte à rebours inventés, pas de « livré avant Noël ».
    - Pour 19 h 30, la légende doit être complète et prête à coller : la propriétaire ne fait que choisir le son.
 4. Vérifier avec `list_posts` que les 2 posts sont bien « scheduled ».

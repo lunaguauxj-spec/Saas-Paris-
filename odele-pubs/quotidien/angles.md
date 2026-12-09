@@ -11,6 +11,13 @@ Ton : direct, complice, tutoiement, phrases courtes. Jamais de promesse qu'on ne
 - Pas de délai de livraison promis dans les vidéos (« livré avant Noël » interdit).
 - Ne jamais citer ni imiter une marque de luxe (pas de « style Chanel », pas de « dupe »).
 - Accroche lisible en moins de 2 secondes : 2 lignes de 2 à 4 mots.
+- **Les 2 premières secondes ne montrent jamais une offre ni un nom de produit** (bilan du 9/12 : les vidéos
+  qui commencent par le produit et une offre sont regardées 1,3 à 2 s ; l'humour et les mèmes, 4 à 5,3 s).
+  Commencer par une situation, une question, une réaction ou une blague. Prix et offre arrivent seulement à la fin.
+- Au moins 1 vidéo sur 2 utilise un angle « accroche forte » (humour, mème, pov, question). Le soir (19 h 30,
+  son tendance ajouté par la propriétaire), toujours un de ces angles.
+- Les délais de livraison ne permettent plus d'arriver avant Noël : à partir du 10/12, ne plus présenter
+  un produit comme cadeau « pour Noël » ou « sous le sapin ». Dire « à offrir début janvier » ou parler d'autre chose.
 
 ## Angles
 
@@ -18,7 +25,7 @@ Ton : direct, complice, tutoiement, phrases courtes. Jamais de promesse qu'on ne
 |---|---|---|---|
 | sans-sac | Sortir le soir sans sac | « Plus besoin / d'un sac ce soir. » | produit, raisons |
 | tout-rentre | Ce qui rentre dedans | « Téléphone, cartes, / monnaie : tout rentre. » | raisons, avatar |
-| cadeau-elle | Idée cadeau pour elle (jusqu'au 24/12, puis Saint-Valentin) | « Tu cherches / un cadeau pour elle ? » | produit, versus, avatar |
+| cadeau-elle | Idée cadeau pour elle (jusqu'au 9/12, puis « à offrir début janvier », puis Saint-Valentin) | « Tu cherches / un cadeau pour elle ? » | produit, versus, avatar |
 | sondage-coloris | Faire voter pour un coloris | « Rouge / ou noir ? » | versus |
 | duel-produits | Deux produits face à face | « Coque ou / porte-cartes ? » | versus |
 | caisse | La carte qu'on cherche à la caisse | « Ta carte, / toujours sous la main. » | produit, raisons |
@@ -30,10 +37,14 @@ Ton : direct, complice, tutoiement, phrases courtes. Jamais de promesse qu'on ne
 | couleur-humeur | Une couleur par humeur / par tenue | « Ta couleur / dit quoi de toi ? » | produit, versus |
 | pov | Situation vécue (POV : tu sors, tu as juste ton téléphone) | « POV : tu sors / avec juste ça. » | produit, avatar |
 | prix | Joli rendu, prix doux | « Ça a l'air cher. / Ça ne l'est pas. » (seulement si prix < 40 €) | produit, raisons |
+| humour-pire | Humour : le pire endroit où chercher sa carte (fond du sac, poche du manteau) | « Moi à la caisse / pendant 3 minutes : » | raisons, produit |
+| meme-reaction | Mème réaction : la tête de quelqu'un qui voit le prix ou le coloris | « Quand elle voit / le prix : 😳 » | produit, versus |
+| question-debat | Question qui divise, à trancher en commentaire | « Sac ou pas sac / pour sortir le soir ? » | versus |
+| pov-copine | POV : ta copine te demande où tu as eu ton portefeuille | « POV : ta copine / veut le même. » | produit, versus |
 | mains-libres | Bandoulière / dragonne : les mains libres | « Les mains libres, / le téléphone sur toi. » | raisons, produit |
 
 ## Saisons
 
-- Jusqu'au 24/12 : cadeau, fêtes, marché de Noël. Code de Noël (−15 % à l'inscription) jusqu'au 31/12.
+- Jusqu'au 24/12 : fêtes, soirées, marché de Noël (sans promettre une arrivée avant Noël). Code de Noël (−15 % à l'inscription) jusqu'au 31/12.
 - 26/12 → mi-janvier : « nouvelle année, nouveau sac », bonnes résolutions rangement.
 - Mi-janvier → 14/02 : Saint-Valentin (« Dis-le avec un sac »), voir `odele-politiques/DA-Saint-Valentin.md`.
