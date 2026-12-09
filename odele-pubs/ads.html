@@ -393,6 +393,7 @@ Object.assign(PAL, {
   vert: ['#DCE8DF', '#1F4A33'], violet: ['#E6DEF0', '#4A2E6B'], bleu: ['#DCE5EF', '#1E3A5F'],
   jaune: ['#F5ECC6', '#5C4A0E'], gris: ['#E5E5E2', '#3A3A38'], blanc: ['#F7F5F1', '#3A332D'],
   orange: ['#F6E0CC', '#7A3A12'], camel: ['#F1E2CC', '#6B4420'], beige: ['#F2EADD', '#5A4632'],
+  rouge: ['#F7D9D5', '#7A1A1A'],
 });
 const PRODUCTS = {
   4: {
@@ -505,7 +506,7 @@ function adProd(cfg) {
     r = rise(t, TE + .5); set(ep, { y: 1080 + r.dy, o: r.k, z: 4 });
     chips.forEach((c, k) => { const kk = E.out(P(t, TE + .7 + k * .15, TE + 1.2 + k * .15)); set(c, { x: 540 + (1 - kk) * 260, y: 1180 + k * 76, o: kk, z: 5 }); });
     const kc = E.back(P(t, TE + 1.2, TE + 1.7));
-    set(cta, { y: 1420, s: mix(.6, 1, kc) * (1 + .025 * Math.sin(Math.max(0, t - TE - 1.7) * 5)), o: P(t, TE + 1.2, TE + 1.4), z: 6 });
+    set(cta, { y: 1440, s: mix(.6, 1, kc) * (1 + .025 * Math.sin(Math.max(0, t - TE - 1.7) * 5)), o: P(t, TE + 1.2, TE + 1.4), z: 6 });
   };
 }
 
@@ -582,7 +583,114 @@ function ad9() {
   };
 }
 
-({ 1: ad1, 2: ad2, 3: ad3, 9: ad9 }[AD] || (() => adProd(PRODUCTS[AD])))();
+/* ============ FORMAT « VERSUS » : 1 ou 2 ? (sondage en commentaire) ============ */
+// cfg = { question: ['Rouge', 'ou noir ?'], a: { label, img, pal }, b: { label, img, pal }, w,
+//         name, price, chips: [..], ask: 'Réponds 1 ou 2 en commentaire' }
+function adVersus(cfg) {
+  window.DUR = 9.6;
+  const A = PAL[cfg.a.pal], B = PAL[cfg.b.pal];
+  const left = el('a', ''), right = el('a', '');
+  [left, right].forEach((p, k) => { p.style.cssText += `width:540px;height:1920px;background:${(k ? B : A)[0]};`; });
+  const hk = el('a kick', 'ODELE');
+  const q1 = el('a serif', cfg.question[0]); q1.style.fontSize = '150px';
+  const q2 = el('a serif it', cfg.question[1]); q2.style.fontSize = cfg.question[1].length > 14 ? '104px' : '130px';
+  const ia = cut(cfg.a.img, cfg.w * .7), ib = cut(cfg.b.img, cfg.w * .7);
+  const na = el('a serif', '1'), nb = el('a serif', '2');
+  [na, nb].forEach(n => { n.style.fontSize = '180px'; });
+  const la = el('a chip w', cfg.a.label), lb = el('a chip w', cfg.b.label);
+  const ask = el('a', cfg.ask || 'Réponds 1 ou 2 en commentaire');
+  ask.style.cssText += 'font-weight:700;font-size:46px;padding:26px 44px;border-radius:999px;background:#fff;box-shadow:0 18px 36px rgba(26,20,16,.14);';
+  const nm = el('a', cfg.name); nm.style.cssText += 'font-weight:600;font-size:46px;';
+  const pr = el('a serif', cfg.price); pr.style.fontSize = '120px';
+  const chips = (cfg.chips || []).map(s => el('a chip w', s));
+  const cta = pill('odelemaroquinerie.com');
+  const T2 = 6.2; // passage à la fin
+  window.renderAt = t => {
+    const kEnd = E.inOut(P(t, T2, T2 + .6));
+    paint(mixC(A[0], PAL.hero[0], kEnd), mixC(A[1], PAL.hero[1], kEnd));
+    cta.style.background = mixC(A[1], PAL.hero[1], kEnd);
+    const ks = E.out5(P(t, .05, .6));
+    set(left, { x: mix(-270, 270, ks) - kEnd * 600, y: 960, z: 0 });
+    set(right, { x: mix(1350, 810, ks) + kEnd * 600, y: 960, z: 0 });
+    let r = rise(t, .1, .35); set(hk, { y: 190 + r.dy, o: r.k * (1 - kEnd), z: 4 });
+    r = rise(t, .2); set(q1, { y: 360 + r.dy, o: r.k * (1 - kEnd), z: 4 });
+    r = rise(t, .45); set(q2, { y: 500 + r.dy, o: r.k * (1 - kEnd), z: 4 });
+    q1.style.color = q2.style.color = hk.style.color = '#1A1410';
+    [[ia, 285, .7, -1], [ib, 790, .9, 1]].forEach(([e, x, t0, sg]) => {
+      const kk = E.back(P(t, t0, t0 + .7));
+      const pulse = sg < 0 ? P(t, 3.0, 3.3) * (1 - P(t, 3.9, 4.2)) : P(t, 4.0, 4.3) * (1 - P(t, 4.9, 5.2));
+      set(e, { x: x + sg * kEnd * 700, y: mix(-400, 1010, kk) + Math.sin(t * 2.3 + sg) * 9, r: sg * 6 * (1 - kk) + Math.sin(t * 1.4 + sg) * 2, s: 1 + .08 * pulse, o: P(t, t0, t0 + .1), z: 3 });
+    });
+    [[na, 270, A[1], 1.2], [nb, 810, B[1], 1.35]].forEach(([e, x, c, t0]) => {
+      const kk = E.back(P(t, t0, t0 + .5)); e.style.color = c;
+      set(e, { x: x - (x < 540 ? 1 : -1) * kEnd * 700, y: 1300, s: mix(.3, 1, kk), o: P(t, t0, t0 + .1), z: 4 });
+    });
+    [[la, 270, 1.5], [lb, 810, 1.6]].forEach(([e, x, t0]) => {
+      r = rise(t, t0); set(e, { x: x - (x < 540 ? 1 : -1) * kEnd * 700, y: 1450 + r.dy, o: r.k, z: 4 });
+    });
+    const ka = E.back(P(t, 2.3, 2.8));
+    set(ask, { y: 700, s: mix(.6, 1, ka) * (1 + .02 * Math.sin(Math.max(0, t - 2.8) * 5)), o: P(t, 2.3, 2.45) * (1 - kEnd), z: 6 });
+    // Fin
+    r = rise(t, T2 + .3); set(nm, { y: 330 + r.dy, o: r.k, z: 5 });
+    r = rise(t, T2 + .4); set(pr, { y: 470 + r.dy, o: r.k, z: 5 });
+    const kf = E.back(P(t, T2 + .2, T2 + .8));
+    if (t >= T2) set(ia, { x: mix(270 - 700, 330, kf), y: 920 + Math.sin(t * 2.3) * 9, r: -8 * kf, s: .82, o: P(t, T2 + .2, T2 + .3), z: 3 });
+    if (t >= T2) set(ib, { x: mix(810 + 700, 750, kf), y: 960 + Math.sin(t * 2.3 + 1) * 9, r: 8 * kf, s: .82, o: P(t, T2 + .2, T2 + .3), z: 3 });
+    chips.forEach((c, k) => { const kk = E.out(P(t, T2 + .8 + k * .15, T2 + 1.3 + k * .15)); set(c, { x: 540 + (1 - kk) * 260, y: 1220 + k * 76, o: kk, z: 5 }); });
+    const kc = E.back(P(t, T2 + 1.4, T2 + 1.9));
+    set(cta, { y: 1430, s: mix(.6, 1, kc) * (1 + .025 * Math.sin(Math.max(0, t - T2 - 1.9) * 5)), o: P(t, T2 + 1.4, T2 + 1.6), z: 6 });
+  };
+}
+
+/* ============ FORMAT « RAISONS » : 3 raisons de craquer ============ */
+// cfg = { hook: ['3 raisons', 'de l’adopter.'], img, pal, w, reasons: ['..', '..', '..'], name, price, chips: [..] }
+function adRaisons(cfg) {
+  const R = cfg.reasons.length, D = 1.7, R0 = 2.2, TE = R0 + R * D;
+  window.DUR = TE + 3.4;
+  const C = PAL[cfg.pal];
+  const hk = el('a kick', 'ODELE');
+  const h1 = el('a serif', cfg.hook[0]); h1.style.fontSize = '150px';
+  const h2 = el('a serif it', cfg.hook[1]); h2.style.fontSize = cfg.hook[1].length > 16 ? '100px' : '124px';
+  const img = cut(cfg.img, cfg.w);
+  const nums = cfg.reasons.map((_, k) => { const n = el('a serif it', `0${k + 1}`); n.style.fontSize = '330px'; return n; });
+  const cards = cfg.reasons.map(s => { const c = el('card', `<div class="small" style="margin:0;font-size:46px;white-space:normal;color:#1A1410">${s}</div>`); c.style.width = '860px'; return c; });
+  const nm = el('a', cfg.name); nm.style.cssText += 'font-weight:600;font-size:46px;';
+  const pr = el('a serif', cfg.price); pr.style.fontSize = '120px';
+  const chips = (cfg.chips || []).map(s => el('a chip w', s));
+  const cta = pill('odelemaroquinerie.com');
+  window.renderAt = t => {
+    const kIn = E.inOut(P(t, R0 - .4, R0)), kOut = E.inOut(P(t, TE, TE + .5));
+    const kc0 = kIn * (1 - kOut);
+    paint(mixC(PAL.hero[0], C[0], kc0), mixC(PAL.hero[1], C[1], kc0));
+    cta.style.background = C[1];
+    const out = E.in(P(t, R0 - .5, R0 - .1));
+    let r = rise(t, -.2, .35); set(hk, { y: 190 + r.dy - out * 150, o: r.k * (1 - out) });
+    r = rise(t, -.1); set(h1, { y: 380 + r.dy - out * 150, o: r.k * (1 - out) });
+    r = rise(t, .3); set(h2, { y: 530 + r.dy - out * 150, o: r.k * (1 - out) });
+    const kp = E.back(P(t, .2, .8));
+    const inR = t >= R0 && t < TE;
+    const yImg = t < R0 ? mix(1500, 1080, kp) : (t < TE ? mix(1080, 640, E.inOut(P(t, R0 - .4, R0))) : mix(640, 840, E.inOut(P(t, TE, TE + .5))));
+    set(img, { y: yImg + Math.sin(t * 2.2) * 9, r: Math.sin(t * 1.5) * 2.5, s: t < TE ? (inR ? .8 : 1) : .8, o: P(t, .2, .3), z: 3 });
+    cfg.reasons.forEach((_, k) => {
+      const tk = R0 + k * D, ki = E.out(P(t, tk, tk + .45)), ko = k < R - 1 ? E.in(P(t, tk + D - .3, tk + D)) : E.in(P(t, TE, TE + .3));
+      set(nums[k], { x: 540 + (1 - ki) * 200 - ko * 200, y: 1250, o: ki * (1 - ko) * .9, z: 2 });
+      set(cards[k], { x: 540 + (1 - ki) * 300 - ko * 300, y: 1450, o: ki * (1 - ko), z: 4 });
+    });
+    r = rise(t, TE + .2); set(nm, { y: 260 + r.dy, o: r.k, z: 5 });
+    r = rise(t, TE + .3); set(pr, { y: 390 + r.dy, o: r.k, z: 5 });
+    chips.forEach((c, k) => { const kk = E.out(P(t, TE + .7 + k * .15, TE + 1.2 + k * .15)); set(c, { x: 540 + (1 - kk) * 260, y: 1180 + k * 76, o: kk, z: 5 }); });
+    const kc = E.back(P(t, TE + 1.2, TE + 1.7));
+    set(cta, { y: 1440, s: mix(.6, 1, kc) * (1 + .025 * Math.sin(Math.max(0, t - TE - 1.7) * 5)), o: P(t, TE + 1.2, TE + 1.4), z: 6 });
+  };
+}
+
+// Une vidéo décrite par un fichier (voir quotidien/) : window.SPEC est injecté par render.cjs --spec
+if (window.SPEC) {
+  const S = window.SPEC;
+  ({ produit: adProd, versus: adVersus, raisons: adRaisons }[S.format])(S);
+} else {
+  ({ 1: ad1, 2: ad2, 3: ad3, 9: ad9 }[AD] || (() => adProd(PRODUCTS[AD])))();
+}
 (async () => {
   await Promise.all(['400 100px "Bodoni Moda"', 'italic 400 100px "Bodoni Moda"', '600 40px Inter', '700 40px Inter'].map(f => document.fonts.load(f)));
   await document.fonts.ready;

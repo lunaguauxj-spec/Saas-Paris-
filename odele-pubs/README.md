@@ -18,6 +18,8 @@ Les pubs 4 à 8 suivent le même modèle (`adProd` et la liste `PRODUCTS` dans `
 
 Les vidéos sont muettes : ajouter un son tendance directement dans TikTok ou Instagram.
 
+⚠️ Les prix ont changé sur la boutique le 7 décembre 2026 : les pubs 1 à 9 ci-dessus affichent les anciens prix et ne doivent plus être publiées telles quelles.
+
 Rien n'est inventé : prix et offres correspondent à la boutique au 4 décembre 2026 (coque 22,90 €, porte-cartes 18,90 €, petit portefeuille 19,90 €, portefeuille long 21,90 €, sac boîte 40,90 €, lot 83,30 €, code NOEL26 −15 % via l'inscription jusqu'au 31/12/2026, livraison express offerte, une coque offerte avec chaque sac, −5 % dès 2 articles, −10 % dès 3, retours 14 jours). Si un prix ou une offre change, modifier `ads.html` et refaire le rendu.
 
 ## Refaire le rendu
@@ -29,3 +31,15 @@ node render.cjs video 1 2 3 4 5 6 7 8 9           # out/odele-pub-1.mp4 ...
 ```
 
 Il faut Playwright (Chromium) et ffmpeg. `img/` contient les produits détourés (aussi dans Contenu > Fichiers de la boutique), `fonts/` les polices du site (licence OFL).
+
+## Vidéos TikTok quotidiennes (depuis le 10 décembre 2026)
+
+Deux vidéos par jour (12 h 30 et 19 h 30), fabriquées et programmées chaque matin par une tâche automatique.
+Tout est dans `quotidien/` : `PROCEDURE.md` (la marche à suivre), `angles.md` (angles marketing et règles),
+`catalogue.json` (faits produits), `journal.json` (ce qui a été publié), `specs/` (description de chaque vidéo).
+
+Formats pilotés par fichier : `produit` (tous les coloris), `versus` (« 1 ou 2 ? »), `raisons` (3 raisons).
+
+```bash
+node render.cjs spec quotidien/specs/2026-12-10-midi.json 0.5,2,4,6,8   # vidéo + planche de contrôle
+```

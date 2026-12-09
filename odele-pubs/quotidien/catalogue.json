@@ -1,0 +1,68 @@
+{
+  "_lisez_moi": "Faits produits pour les vidéos TikTok quotidiennes. Le prix n'est PAS ici : il est lu chaque jour sur Shopify (handle). Les arguments ('faits') sont les seuls autorisés à l'écran et dans les textes. 'img' = fichier dans img/ (sans .webp), 'pal' = palette de ads.html, 'w' = largeur d'affichage du produit détouré.",
+  "offres": {
+    "_note": "Vérifier chaque jour sur Shopify (remises actives, tag offre-coque) avant de les afficher.",
+    "livraison": "Livraison offerte",
+    "lot": "−5 % dès 2 articles, −10 % dès 3",
+    "coque": "Une coque offerte avec chaque sac",
+    "retours": "Retours sous 14 jours",
+    "noel26": "−15 % avec le code de Noël reçu à l'inscription sur le site, une fois par personne, jusqu'au 31/12/2026"
+  },
+  "produits": {
+    "coque": {
+      "handle": "luxury-leather-wallet-crossbody-lanyard-soft-phone-case-back-hard-cover",
+      "nom": ["La coque", "portefeuille"],
+      "nom_court": "la coque bandoulière",
+      "w": 390,
+      "coloris": [["Bordeaux", "coque-bordeaux", "bordeaux"], ["Noir", "coque-noir", "noir"], ["Violet", "coque-violet", "violet"], ["Rose", "coque-rose", "rose"], ["Vert", "coque-vert", "vert"]],
+      "faits": ["Se porte en bandoulière", "Rangement cartes intégré", "De l'iPhone 11 à l'iPhone 17 Pro Max (vérifier la liste des modèles sur Shopify)", "5 coloris", "Offerte avec chaque sac acheté"],
+      "cible": "Celle qui sort sans sac : téléphone, cartes, c'est tout."
+    },
+    "portefeuille-long": {
+      "handle": "brand-wristband-rivet-plaid-women-wallets-pu-leather-phone-pocket-card-holder-ladies-coin-purse-long-wallet-clutch-female-bag",
+      "nom": ["Le portefeuille", "long clouté"],
+      "nom_court": "le portefeuille long clouté",
+      "w": 720,
+      "coloris": [["Noir", "wallet-noir", "noir"], ["Bleu", "wallet-bleu", "bleu"], ["Rose", "wallet-rose", "rose"], ["Jaune", "wallet-jaune", "jaune"], ["Bordeaux", "wallet-bordeaux", "bordeaux"]],
+      "faits": ["Matelassé et clouté", "Dragonne au poignet", "Téléphone, cartes et monnaie dedans", "Se porte comme une pochette", "5 coloris"],
+      "cible": "Celle qui veut sortir le soir sans sac."
+    },
+    "petit-portefeuille": {
+      "handle": "womens-wallet-instagram-womens-small-wallet-womens-premium",
+      "nom": ["Le petit", "portefeuille"],
+      "nom_court": "le petit portefeuille",
+      "w": 700,
+      "coloris": [["Gris", "small-gris", "gris"], ["Blanc", "small-blanc", "blanc"], ["Orange", "small-orange", "orange"], ["Noir", "small-noir", "noir"]],
+      "faits": ["Format compact", "Rentre dans les petits sacs", "Cartes, billets et monnaie", "Fermoir doré", "4 coloris"],
+      "cible": "Celle qui change de sac tous les jours."
+    },
+    "porte-cartes": {
+      "handle": "magnetic-safe-magnetic-wallet-card-bag",
+      "nom": ["Le porte-cartes", "magnétique"],
+      "nom_court": "le porte-cartes magnétique",
+      "w": 520,
+      "coloris": [["Noir", "card-noir", "noir"], ["Jaune", "card-camel", "jaune"], ["Camel", "card-jaune", "camel"]],
+      "_attention": "card-camel.webp montre le JAUNE et card-jaune.webp le CAMEL : garder ces associations.",
+      "faits": ["Se fixe par aimant au dos du téléphone", "Type MagSafe, conçu pour iPhone 12 et plus récents", "Cartes toujours sous la main", "3 coloris"],
+      "cible": "Celle qui cherche sa carte à chaque caisse."
+    },
+    "sac-boite": {
+      "handle": "square-box-women-top-handle-bag-crocodile-pattern-shoulder-bags-simple-design-handbag-purse-wallet-leather",
+      "nom": ["Le sac boîte", "effet croco"],
+      "nom_court": "le sac boîte effet croco",
+      "w": 640,
+      "coloris": [["Noir", "box-noir", "noir"], ["Beige", "box-beige", "beige"]],
+      "faits": ["Effet croco (similicuir : ne jamais écrire « cuir »)", "Garde sa forme", "À la main ou à l'épaule", "Une coque offerte avec ce sac", "2 coloris"],
+      "cible": "Le sac des soirées et des fêtes."
+    },
+    "lot-croco": {
+      "handle": "womens-bag-handbag-designer-luxury-new-pu-leather-crocodile-pattern-shoulder-bag-2pcs-crossbody-clucth-ladies-wallet",
+      "nom": ["Le sac croco", "+ portefeuille"],
+      "nom_court": "le sac effet croco et son portefeuille assorti",
+      "w": 700,
+      "coloris": [["Noir", "croco-noir", "noir"], ["Marron", "croco-marron", "marron"], ["Rouge", "croco-rouge", "rouge"]],
+      "faits": ["Sac effet croco livré avec son portefeuille assorti", "Trois compartiments", "Une coque offerte avec ce sac", "3 coloris", "Similicuir : ne jamais écrire « cuir »"],
+      "cible": "Le cadeau qui fait effet : deux pièces assorties."
+    }
+  }
+}
