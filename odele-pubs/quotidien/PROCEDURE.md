@@ -5,6 +5,13 @@ TikTok **odele.maroquinerie** via Buffer (organisation « My organization », ca
 `6b15392e5ead0a865d305438`). Validé par la propriétaire le 10/12/2026 : publication sans
 validation préalable, 2 vidéos par jour, avatars IA autorisés comme présentatrice.
 
+Mise à jour du 10/12/2026 (choix de la propriétaire) :
+- **12 h 30 : publication automatique**, avec une musique originale composée par `musique.py` (libre de droits).
+- **19 h 30 : notification** (Buffer envoie un rappel sur son téléphone). Vidéo **sans musique** : elle choisit
+  un son tendance dans la bibliothèque TikTok et publie. La légende (description + hashtags) est entièrement
+  rédigée par toi : elle n'a rien à écrire.
+- Ne jamais récupérer ni intégrer une musique venant de TikTok ou d'un artiste (droits d'auteur).
+
 ## 1. Lire l'état réel de la boutique (Shopify)
 
 - Prix de chaque produit actif (`catalogue.json` → `handle`). **Toujours afficher le prix lu ce jour-là**,
@@ -35,6 +42,9 @@ Lire `journal.json`. Règles :
    → `out/<nom>.mp4` + planche `sheet-<nom>.jpg`.
 3. **Regarder la planche** : textes lisibles, rien de coupé, prix et offres justes, rien dans les zones
    rouges (interface TikTok). Corriger et refaire sinon.
+4. **Vidéo de 12 h 30 seulement** : ajouter la musique
+   `python3 -I musique.py mux out/<nom>.mp4 out/<nom>-son.mp4` et publier `out/<nom>-son.mp4`.
+   La vidéo de 19 h 30 reste muette (le son est ajouté dans TikTok).
 
 Formats de spec (`img`, `pal`, `w` et coloris : prendre ceux de `catalogue.json`) :
 
@@ -64,7 +74,8 @@ et `price` = « Dès 23,94 € », le plus bas des deux).
 ## 5. Publier (Buffer)
 
 1. `upload_asset` (fichier sur disque : nom + taille exacte, puis `curl --fail-with-body -X PUT --data-binary @fichier "<url>"`).
-2. `create_post` : `channelId` TikTok, `schedulingType: "automatic"`, `mode: "customScheduled"`,
+2. `create_post` : `channelId` TikTok, `mode: "customScheduled"`,
+   `schedulingType: "automatic"` pour 12 h 30, `schedulingType: "notification"` pour 19 h 30 (rappel demandé par la propriétaire),
    `dueAt` = aujourd'hui 12:30:00 ou 19:30:00 avec le décalage de Paris (+01:00 en hiver, +02:00 en été),
    `metadata.tiktok`: `{ "title": "…", "isBrandOrganic": true, "isAiGenerated": <true si avatar> }`.
    Si l'heure est déjà passée, ne pas publier ce créneau (le noter dans le journal).
@@ -75,6 +86,7 @@ et `price` = « Dès 23,94 € », le plus bas des deux).
    - 4 à 6 hashtags : 2 larges (#maroquinerie #sacamain…), 2 de niche (#portefeuillefemme…), 1 de saison
      (#ideecadeaunoel jusqu'au 25/12, #saintvalentin à partir de mi-janvier), #odele.
    - Pas de prix barré, pas de « stock limité » ni de compte à rebours inventés, pas de « livré avant Noël ».
+   - Pour 19 h 30, la légende doit être complète et prête à coller : la propriétaire ne fait que choisir le son.
 4. Vérifier avec `list_posts` que les 2 posts sont bien « scheduled ».
 
 ## 6. Garder la trace
