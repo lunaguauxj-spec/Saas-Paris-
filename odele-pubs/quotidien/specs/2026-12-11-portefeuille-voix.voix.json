@@ -2,13 +2,13 @@
  "jaune": ["voler", "tout", "libres", "deux", "offerte", "bio"],
  "segments": [
   {"dit": "Les filles, attention !", "plans": [{"type": "carte", "fond": "#E3262F", "texte": "ATTENTION ⚠️", "taille": 150}]},
-  {"dit": "Ta copine va te le voler.", "plans": [{"type": "produit", "img": "wallet-rose", "pal": "rose", "anim": "zoom", "w": 760}, {"type": "produit", "img": "wallet-noir", "pal": "noir", "anim": "gauche", "w": 760}]},
-  {"dit": "Regarde : téléphone, cartes, monnaie… tout rentre.", "plans": [{"type": "produit", "img": "wallet-bordeaux", "pal": "bordeaux", "anim": "tilt", "w": 760}, {"type": "produit", "img": "wallet-rose", "pal": "rose", "anim": "gros", "w": 760}, {"type": "produit", "img": "wallet-bleu", "pal": "bleu", "anim": "monte", "w": 760}]},
+  {"dit": "Ta copine va te le voler.", "plans": [{"type": "produit", "img": "wallet-bordeaux", "pal": "bordeaux", "anim": "zoom", "w": 760}, {"type": "produit", "img": "wallet-noir", "pal": "noir", "anim": "gauche", "w": 760}]},
+  {"dit": "Regarde : téléphone, cartes, monnaie… tout rentre.", "plans": [{"type": "produit", "img": "wallet-bordeaux", "pal": "bordeaux", "anim": "tilt", "w": 760}, {"type": "produit", "img": "wallet-noir", "pal": "noir", "anim": "gros", "w": 760}, {"type": "produit", "img": "wallet-bleu", "pal": "bleu", "anim": "monte", "w": 760}]},
   {"dit": "La dragonne au poignet, les mains libres.", "plans": [{"type": "produit", "img": "wallet-jaune", "pal": "jaune", "anim": "droite", "w": 760}, {"type": "produit", "img": "wallet-noir", "pal": "noir", "anim": "tourne", "w": 760}]},
-  {"dit": "Rose, noir, bleu, jaune, bordeaux.", "plans": [{"type": "produit", "img": "wallet-rose", "pal": "rose", "anim": "zoom", "w": 760}, {"type": "produit", "img": "wallet-noir", "pal": "noir", "anim": "zoom", "w": 760}, {"type": "produit", "img": "wallet-bleu", "pal": "bleu", "anim": "zoom", "w": 760}, {"type": "produit", "img": "wallet-jaune", "pal": "jaune", "anim": "zoom", "w": 760}, {"type": "produit", "img": "wallet-bordeaux", "pal": "bordeaux", "anim": "zoom", "w": 760}]},
-  {"dit": "Simple : un pour toi, un pour elle.", "plans": [{"type": "duo", "imgs": ["wallet-rose", "wallet-noir"], "pal": "rose", "w": 760}]},
+  {"dit": "Noir, bleu, jaune, bordeaux.", "plans": [{"type": "produit", "img": "wallet-noir", "pal": "noir", "anim": "zoom", "w": 760}, {"type": "produit", "img": "wallet-bleu", "pal": "bleu", "anim": "zoom", "w": 760}, {"type": "produit", "img": "wallet-jaune", "pal": "jaune", "anim": "zoom", "w": 760}, {"type": "produit", "img": "wallet-bordeaux", "pal": "bordeaux", "anim": "zoom", "w": 760}]},
+  {"dit": "Simple : un pour toi, un pour elle.", "plans": [{"type": "duo", "imgs": ["wallet-bordeaux", "wallet-noir"], "pal": "bordeaux", "w": 760}]},
   {"dit": "Et à deux, tu économises.", "ecrit": "Et à deux, tu économises.", "plans": [{"type": "carte", "fond": "#1E8A4C", "texte": "−5 % DÈS<br>2 ARTICLES 🛍️", "taille": 130}]},
   {"dit": "Livraison offerte.", "plans": [{"type": "carte", "fond": "#FFFFFF", "ink": "#111111", "texte": "LIVRAISON<br>OFFERTE 🎁", "taille": 140}]},
   {"dit": "Le portefeuille long clouté, trente-six euros quatre-vingt-quinze. Lien en bio !", "ecrit": "Le portefeuille long clouté, 36,95 €. Lien en bio !",
-   "plans": [{"type": "fin", "imgs": ["wallet-rose"], "pal": "rose", "w": 760, "nom": "Le portefeuille long clouté", "prix": "36,95 €", "chips": ["5 coloris", "Livraison offerte"]}]}
+   "plans": [{"type": "fin", "imgs": ["wallet-bordeaux"], "pal": "bordeaux", "w": 760, "nom": "Le portefeuille long clouté", "prix": "36,95 €", "chips": ["4 coloris", "Livraison offerte"]}]}
  ]}

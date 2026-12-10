@@ -23,7 +23,7 @@
       "nom": ["Le portefeuille", "long clouté"],
       "nom_court": "le portefeuille long clouté",
       "w": 720,
-      "coloris": [["Noir", "wallet-noir", "noir"], ["Bleu", "wallet-bleu", "bleu"], ["Rose", "wallet-rose", "rose"], ["Jaune", "wallet-jaune", "jaune"], ["Bordeaux", "wallet-bordeaux", "bordeaux"]],
+      "coloris": [["Noir", "wallet-noir", "noir"], ["Bleu", "wallet-bleu", "bleu"], ["Jaune", "wallet-jaune", "jaune"], ["Bordeaux", "wallet-bordeaux", "bordeaux"]],
       "faits": ["Matelassé et clouté", "Dragonne au poignet", "Téléphone, cartes et monnaie dedans", "Se porte comme une pochette", "5 coloris"],
       "cible": "Celle qui veut sortir le soir sans sac."
     },
