@@ -59,14 +59,14 @@
   {
    "date": "2026-12-10",
    "creneau": "soir",
-   "produit": "portefeuille-long",
+   "produit": "coque",
    "format": "versus",
    "angle": "pov-copine",
-   "accroche": "POV : ta copine veut le même.",
-   "prix_affiche": "36,95 €",
+   "accroche": "POV : ta copine veut la même.",
+   "prix_affiche": "28,98 €",
    "buffer_id": "6b19fd7459e95c301960fb54",
    "statut": "programmé (notification, son à ajouter)",
-   "note": "Vidéo refaite le 10/12 à 13h50 : Bordeaux vs Noir (rose plus fourni par EPROLO, variante supprimée). Asset Buffer 6b1a9febf40c0ce2ea77f69a."
+   "note": "Remplacée le 10/12 à 13h57 : portefeuille long plus fourni par EPROLO (toutes couleurs), produit en brouillon. Coque Rose vs Noir, asset 6b1aa19b28772946f0f8da0b."
   }
  ]
 }

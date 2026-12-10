@@ -1,1 +1,2 @@
-{"format": "versus", "question": ["POV : ta copine", "veut le même."], "a": {"label": "Bordeaux", "img": "wallet-bordeaux", "pal": "bordeaux"}, "b": {"label": "Noir", "img": "wallet-noir", "pal": "noir"}, "w": 720, "name": "Le portefeuille long clouté", "price": "36,95 €", "chips": ["Téléphone, cartes, monnaie", "Livraison offerte"], "ask": "Elle prend lequel ? 1 ou 2"}
+{"format":"versus","question":["POV : ta copine","veut la même."],"a":{"label":"Rose","img":"coque-rose","pal":"rose"},"b":{"label":"Noir","img":"coque-noir","pal":"noir"},"w":390,
+ "name":"La coque bandoulière","price":"28,98 €","chips":["Téléphone + cartes","Livraison offerte"],"ask":"Elle prend laquelle ? 1 ou 2"}
