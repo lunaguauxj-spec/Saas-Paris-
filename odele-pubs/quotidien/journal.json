@@ -1,9 +1,71 @@
 {
-  "_lisez_moi": "Une entrée par vidéo publiée ou prévue. Les entrées du 6 et 7 décembre sont les posts déjà faits avant l'automatisation (prix de l'époque).",
-  "posts": [
-    {"date": "2026-12-06", "creneau": "midi", "produit": "lot-croco", "format": "video-lifestyle", "angle": "paris", "accroche": "Un après-midi à Paris avec le sac effet croco rouge", "prix_affiche": "83,30 €", "buffer_id": "6b1539b41c202fc1dc7864b3", "statut": "publié"},
-    {"date": "2026-12-06", "creneau": "soir", "produit": "lot-croco", "format": "video-lifestyle", "angle": "cadeau-elle", "accroche": "Un soir au marché de Noël avec le sac effet croco noir", "prix_affiche": null, "buffer_id": "6b1539ca8f3fff7d72e18258", "statut": "publié"},
-    {"date": "2026-12-06", "creneau": "soir", "produit": "tous", "format": "carrousel", "angle": "cadeau-elle", "accroche": "6 idées cadeaux pour elle", "prix_affiche": "18,90 € à 83,30 €", "buffer_id": "6b155dd21835e1e9e94fbf70", "statut": "publié"},
-    {"date": "2026-12-07", "creneau": "soir", "produit": "lot-croco", "format": "versus", "angle": "sondage-coloris", "accroche": "Rouge ou noir ?", "prix_affiche": "141,61 € les deux lots", "buffer_id": "6b1539ce1c202fc1dc78713a", "statut": "publié"}
-  ]
+ "_lisez_moi": "Une entrée par vidéo publiée ou prévue. Les entrées du 6 et 7 décembre sont les posts déjà faits avant l'automatisation (prix de l'époque).",
+ "posts": [
+  {
+   "date": "2026-12-06",
+   "creneau": "midi",
+   "produit": "lot-croco",
+   "format": "video-lifestyle",
+   "angle": "paris",
+   "accroche": "Un après-midi à Paris avec le sac effet croco rouge",
+   "prix_affiche": "83,30 €",
+   "buffer_id": "6b1539b41c202fc1dc7864b3",
+   "statut": "publié"
+  },
+  {
+   "date": "2026-12-06",
+   "creneau": "soir",
+   "produit": "lot-croco",
+   "format": "video-lifestyle",
+   "angle": "cadeau-elle",
+   "accroche": "Un soir au marché de Noël avec le sac effet croco noir",
+   "prix_affiche": null,
+   "buffer_id": "6b1539ca8f3fff7d72e18258",
+   "statut": "publié"
+  },
+  {
+   "date": "2026-12-06",
+   "creneau": "soir",
+   "produit": "tous",
+   "format": "carrousel",
+   "angle": "cadeau-elle",
+   "accroche": "6 idées cadeaux pour elle",
+   "prix_affiche": "18,90 € à 83,30 €",
+   "buffer_id": "6b155dd21835e1e9e94fbf70",
+   "statut": "publié"
+  },
+  {
+   "date": "2026-12-07",
+   "creneau": "soir",
+   "produit": "lot-croco",
+   "format": "versus",
+   "angle": "sondage-coloris",
+   "accroche": "Rouge ou noir ?",
+   "prix_affiche": "141,61 € les deux lots",
+   "buffer_id": "6b1539ce1c202fc1dc78713a",
+   "statut": "publié"
+  },
+  {
+   "date": "2026-12-10",
+   "creneau": "midi",
+   "produit": "porte-cartes",
+   "format": "raisons",
+   "angle": "humour-pire",
+   "accroche": "Moi à la caisse pendant 3 minutes :",
+   "prix_affiche": "23,94 €",
+   "buffer_id": "6b19fd5fcd9f69c76fc28d2d",
+   "statut": "programmé (automatique, musique originale)"
+  },
+  {
+   "date": "2026-12-10",
+   "creneau": "soir",
+   "produit": "portefeuille-long",
+   "format": "versus",
+   "angle": "pov-copine",
+   "accroche": "POV : ta copine veut le même.",
+   "prix_affiche": "36,95 €",
+   "buffer_id": "6b19fd7459e95c301960fb54",
+   "statut": "programmé (notification, son à ajouter)"
+  }
+ ]
 }
