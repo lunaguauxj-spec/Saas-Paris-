@@ -21,7 +21,7 @@ async function open(browser, ad, guides, spec) {
 
 async function sheet(browser, ad, times, guides, spec, name) {
   const page = await open(browser, ad, guides, spec);
-  const tmp = path.join(DIR, 'sheet-tmp');
+  const tmp = path.join(DIR, `sheet-tmp-${name || ad}`);
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(tmp);
   for (const [n, t] of times.entries()) {

@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Vidéo « voix off » ODELE : voix IA (Piper, voix française locale) + plans rapides + sous-titres mot par mot.
+
+Usage : python3 -I voixoff.py quotidien/specs/<nom>.voix.json
+  -> out/<nom>.mp4 (vidéo finale avec voix + musique originale discrète) + sheet-<nom>.jpg
+
+Le fichier .voix.json décrit le script :
+{ "voix": "fr_FR-siwis-medium", "vitesse": 0.9, "jaune": ["mot", ...],
+  "segments": [ { "dit": "texte prononcé", "ecrit": "texte affiché (facultatif)", "plans": [ {plan}, ... ] }, ... ] }
+Un plan : {"type":"carte","fond":"#E3262F","texte":"ATTENTION ⚠️"} | {"type":"produit","img":"wallet-rose","pal":"rose","anim":"zoom"}
+          | {"type":"duo"|"grille","imgs":[...],"pal":"rose"} | {"type":"fin","imgs":["wallet-rose"],"pal":"rose","nom":"...","prix":"36,95 €","chips":[...]}
+Les plans d'un segment se partagent sa durée à parts égales. Les voix (.onnx) se téléchargent dans voix/ (voir README).
+"""
+import json, os, re, subprocess, sys, wave, zlib
+import numpy as np
+
+DIR = os.path.dirname(os.path.abspath(__file__))
+SR_GAP = 0.10  # silence entre deux segments (s)
+
+def tts(texte, voix, vitesse, out):
+    subprocess.run([sys.executable, '-m', 'piper', '-m', os.path.join(DIR, 'voix', voix + '.onnx'), '-f', out,
+                    '--length-scale', str(vitesse), '--noise-scale', '0.6', '--noise-w-scale', '0.75'],
+                   input=texte.encode(), check=True, capture_output=True)
+    with wave.open(out) as w:
+        sr = w.getframerate(); a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32)
+    env = np.abs(a) > 400
+    i0 = max(0, np.argmax(env) - int(.02 * sr)); i1 = min(len(a), len(a) - np.argmax(env[::-1]) + int(.05 * sr))
+    return a[i0:i1], sr
+
+def poids(mot):
+    return max(1, len(re.findall(r'[aeiouyàâäéèêëîïôöûùü]+', mot.lower()))) + (0.6 if re.search(r'[,.:;!?…]$', mot) else 0)
+
+def main():
+    src = sys.argv[1]
+    S = json.load(open(src))
+    nom = os.path.basename(src).replace('.voix.json', '')
+    tmp = os.path.join(DIR, 'voix', 'out', nom); os.makedirs(tmp, exist_ok=True)
+    jaune = {j.lower() for j in S.get('jaune', [])}
+    t, audio, sr, plans, mots = 0.25, [], 22050, [], []
+    for n, seg in enumerate(S['segments']):
+        a, sr = tts(seg['dit'], S.get('voix', 'fr_FR-siwis-medium'), S.get('vitesse', 0.9), os.path.join(tmp, f'{n:02d}.wav'))
+        d = len(a) / sr
+        audio.append((t, a))
+        ps = seg['plans']
+        for i, p in enumerate(ps):
+            q = dict(p); q['t0'] = round(t + d * i / len(ps), 3); q['t1'] = round(t + d * (i + 1) / len(ps), 3)
+            plans.append(q)
+        ws = (seg.get('ecrit') or seg['dit']).split()
+        tot = sum(poids(w) for w in ws); acc = 0
+        for w in ws:
+            p0 = acc / tot; acc += poids(w)
+            clean = re.sub(r'[,.:;…]+$', '', w)
+            mots.append({'t0': round(t + d * p0, 3), 't1': round(t + d * acc / tot, 3), 'txt': clean,
+                         'jaune': re.sub(r'[^\wàâäéèêëîïôöûùüç%€-]', '', clean.lower()) in jaune})
+        t += d + SR_GAP
+    # Dernier plan (carte de fin) prolongé
+    fin = S.get('tenue_fin', 1.6)
+    plans[-1]['t1'] = round(t + fin, 3)
+    dur = round(t + fin, 2)
+    # Voix complète
+    voix = np.zeros(int(dur * sr) + sr, dtype=np.float32)
+    for t0, a in audio:
+        i = int(t0 * sr); voix[i:i + len(a)] += a
+    voix = np.clip(voix / max(1, np.abs(voix).max()) * 0.95 * 32767, -32767, 32767).astype(np.int16)
+    vw = os.path.join(tmp, 'voix.wav')
+    with wave.open(vw, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(voix.tobytes())
+    spec = {'format': 'voixoff', 'dur': dur, 'plans': plans, 'mots': mots}
+    sp = os.path.join(tmp, nom + '.json'); json.dump(spec, open(sp, 'w'), ensure_ascii=False)
+    mid = [round(x, 2) for x in (0.4, dur * .2, dur * .4, dur * .6, dur * .8, dur - .4)]
+    subprocess.run(['node', os.path.join(DIR, 'render.cjs'), 'spec', sp, ','.join(map(str, mid))], check=True)
+    # Musique originale discrète sous la voix
+    mus = os.path.join(tmp, 'musique.wav')
+    subprocess.run([sys.executable, '-I', os.path.join(DIR, 'musique.py'), str(dur + 1), mus, str(zlib.crc32(nom.encode()) % 10**9)], check=True, capture_output=True)
+    muet = os.path.join(DIR, 'out', nom + '.mp4'); final = os.path.join(DIR, 'out', nom + '-final.mp4')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', muet, '-i', vw, '-i', mus, '-filter_complex',
+                    '[1:a]highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,volume=1.6,asplit=2[v1][v2];'
+                    '[2:a]volume=0.13[m];[m][v1]sidechaincompress=threshold=0.05:ratio=6:attack=20:release=300[md];'
+                    '[v2][md]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]',
+                    '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-crf', '23', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-shortest', final], check=True)
+    print(final)
+
+if __name__ == '__main__':
+    main()

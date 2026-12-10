@@ -1,4 +1,7 @@
 out/
 frames*/
-sheet-tmp/
+sheet-tmp*/
 sheet-*.jpg
+voix/*.onnx
+voix/*.onnx.json
+voix/out/
