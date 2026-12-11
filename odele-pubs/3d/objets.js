@@ -1,6 +1,6 @@
 // Objets 3D des histoires : les articles ODELE modélisés d'après les vraies photos (img/photos/…),
 // et les accessoires génériques (sans marque). Unité : mètre.
-import { THREE, RoundedBoxGeometry, V, mix, clamp, TAU, canvasTex, grainTex, crocoTex, taperTube, mesh, capsule, sphere, srnd } from './moteur.js';
+import { THREE, RoundedBoxGeometry, V, mix, clamp, TAU, logoTex, canvasTex, grainTex, crocoTex, taperTube, mesh, capsule, sphere, srnd } from './moteur.js';
 
 export const OR = () => new THREE.MeshStandardMaterial({ color: '#d8ad5a', metalness: 1, roughness: .22 });
 
@@ -9,7 +9,9 @@ const _cache = {};
 export function croco(base, { seed = 4, rows = 9, gloss = .35, rough = .42, clear = .35, rep = [1, 1], bump = .8 } = {}) {
   const k = [base, seed, rows, gloss, rep.join()].join('|');
   if (!_cache[k]) {
-    const T = crocoTex(base, { seed, rows, gloss });
+    // sur les teintes claires, sillons brun léger (sinon ça fait « mur de pierres »)
+    const L = new THREE.Color(base).getHSL({}, THREE.SRGBColorSpace).l, clair = L > .5;
+    const T = crocoTex(base, { seed, rows: clair ? Math.round(rows * 1.5) : rows, gloss, dark: clair ? .25 : .55, doux: clair ? .5 : 1, groove: clair ? 'rgba(105,75,40,.32)' : 'rgba(0,0,0,.55)' });
     T.map.repeat.set(...rep); T.bump.repeat.set(...rep);
     _cache[k] = new THREE.MeshPhysicalMaterial({ map: T.map, bumpMap: T.bump, bumpScale: bump, roughness: rough, clearcoat: clear, clearcoatRoughness: .35, sheen: .3, sheenColor: '#ffffff', sheenRoughness: .5 });
   }
@@ -57,13 +59,13 @@ export const chainette = (A, B, sag = .12, out = V(0, 0, 0)) => {
 };
 
 /* ---------------------------------------------------------------- sac boîte effet croco (noir / beige) */
-export const SAC_BOITE = { noir: { c: '#1d1b19', lin: '#b9a283', gloss: .45, rough: .3, clear: .85 }, beige: { c: '#cfb995', lin: '#bba585', gloss: .28, rough: .42, clear: .45 } };
+export const SAC_BOITE = { noir: { c: '#1d1b19', lin: '#b9a283', gloss: .45, rough: .3, clear: .85, bump: .8 }, beige: { c: '#cfb995', lin: '#bba585', gloss: .2, rough: .45, clear: .4, bump: .35 } };
 export function makeSacBoite(coloris = 'noir', { chaine = true } = {}) {
   const C = SAC_BOITE[coloris];
   const Wd = .2, Hd = .125, Dd = .072;
   const g = new THREE.Group(); g.name = 'sac-boite-' + coloris;
-  const cr = croco(C.c, { seed: coloris === 'noir' ? 11 : 12, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, rep: [1, .7] });
-  const crS = croco(C.c, { seed: coloris === 'noir' ? 13 : 14, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, rep: [.36, .7] });
+  const cr = croco(C.c, { seed: coloris === 'noir' ? 11 : 12, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, bump: C.bump, rep: [1, .7] });
+  const crS = croco(C.c, { seed: coloris === 'noir' ? 13 : 14, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, bump: C.bump, rep: [.36, .7] });
   const edge = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(C.c).multiplyScalar(.72), roughness: .5, clearcoat: .3 });
   const hidden = new THREE.MeshBasicMaterial({ visible: false });
   // corps (ouvert en haut) : faces px, nx, py, ny, pz, nz
@@ -81,12 +83,12 @@ export function makeSacBoite(coloris = 'noir', { chaine = true } = {}) {
   const fT = mesh(new RoundedBoxGeometry(Wd + .006, .005, Dd + .004, 3, .002), cr); fT.position.set(0, 0, Dd / 2 + .002); flap.add(fT);
   const fh = new THREE.Group(); fh.position.set(0, 0, Dd + .004); flap.add(fh);
   const fFh = Hd * .78;
-  const fF = mesh(new RoundedBoxGeometry(Wd + .006, fFh, .005, 3, .0022), croco(C.c, { seed: coloris === 'noir' ? 15 : 16, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, rep: [1, .55] })); fF.position.set(0, -fFh / 2, 0); fh.add(fF);
+  const fF = mesh(new RoundedBoxGeometry(Wd + .006, fFh, .005, 3, .0022), croco(C.c, { seed: coloris === 'noir' ? 15 : 16, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, bump: C.bump, rep: [1, .55] })); fF.position.set(0, -fFh / 2, 0); fh.add(fF);
   // pli marqué du rabat
   const pli = mesh(new THREE.CylinderGeometry(.0034, .0034, Wd + .006, 12), cr); pli.rotation.z = Math.PI / 2; fh.add(pli);
   // anse : arc plat fixé en haut des côtés
   const hc = new THREE.CatmullRomCurve3([V(-Wd / 2 + .006, Hd - .01, 0), V(-Wd / 2 + .002, Hd + .055, 0), V(-Wd * .3, Hd + .115, 0), V(0, Hd + .13, 0), V(Wd * .3, Hd + .115, 0), V(Wd / 2 - .002, Hd + .055, 0), V(Wd / 2 - .006, Hd - .01, 0)]);
-  const handle = mesh(taperTube(hc, .002, .002, 80, 12, 5.2), croco(C.c, { seed: 17, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, rep: [2.2, .12] })); g.add(handle);
+  const handle = mesh(taperTube(hc, .002, .002, 80, 12, 5.2), croco(C.c, { seed: 17, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, bump: C.bump, rep: [2.2, .12] })); g.add(handle);
   // pattes latérales qui tiennent l'anse
   [-1, 1].forEach(s => { const p = mesh(new RoundedBoxGeometry(.006, .034, .026, 2, .002), cr); p.position.set(s * (Wd / 2 + .001), Hd - .01, 0); g.add(p); });
   // anneaux dorés + mousquetons en bas des côtés
@@ -332,12 +334,12 @@ export function makeSacCroco(coloris = 'rouge') {
   const c = LOT[coloris];
   const g = new THREE.Group(); g.name = 'sac-croco-' + coloris;
   const Wb = .3, Wt = .25, Hd = .22, Dd = .12, T = .004;
-  const m = vernis(c, [1.4, 1]), mS = vernis(c, [.55, 1], 52);
+  const m = vernis(c, [1.4, 1]), mS = vernis(c, [1.1, 2], 52);
   const doublure = new THREE.MeshStandardMaterial({ color: new THREE.Color(c).lerp(new THREE.Color('#3a2a22'), .4), roughness: .95, side: THREE.DoubleSide });
   const tr = s => { const sh = new THREE.Shape(); sh.moveTo(-Wb / 2 + .012, 0); sh.lineTo(Wb / 2 - .012, 0); sh.quadraticCurveTo(Wb / 2, 0, Wb / 2 - .001, .012); sh.lineTo(Wt / 2, Hd); sh.lineTo(-Wt / 2, Hd); sh.lineTo(-Wb / 2 + .001, .012); sh.quadraticCurveTo(-Wb / 2, 0, -Wb / 2 + .012, 0); return sh; };
   const panel = (z) => { const geo = new THREE.ExtrudeGeometry(tr(), { depth: T, bevelEnabled: true, bevelThickness: .0015, bevelSize: .0015, bevelSegments: 2, curveSegments: 6 }); geo.translate(0, 0, -T / 2); const me = mesh(geo, [m, m]); me.position.z = z; return me; };
   // UV des faces extrudées = (x, y) en mètres : on remet à l'échelle
-  m.map.repeat.set(4.5, 4.5); m.bumpMap.repeat.set(4.5, 4.5);
+  m.map.repeat.set(9, 9); m.bumpMap.repeat.set(9, 9);
   g.add(panel(Dd / 2), panel(-Dd / 2));
   // côtés (soufflets) inclinés + fond
   const sideL = Math.hypot((Wb - Wt) / 2, Hd), ang = Math.atan2((Wb - Wt) / 2, Hd);
@@ -365,7 +367,7 @@ export function makeSacCroco(coloris = 'rouge') {
 export function makePortefeuilleZip(coloris = 'rouge') {
   const c = LOT[coloris];
   const g = new THREE.Group();
-  const m = vernis(c, [.7, .5], 55);
+  const m = vernis(c, [1.6, 1.1], 55);
   const body = mesh(new RoundedBoxGeometry(.19, .1, .024, 6, .011), m); g.add(body);
   const zipM = new THREE.MeshStandardMaterial({ color: '#c9cbd0', metalness: .85, roughness: .25 });
   const zp = new THREE.CatmullRomCurve3([V(-.085, -.05, 0), V(-.095, -.03, 0), V(-.095, .04, 0), V(-.08, .05, 0), V(.08, .05, 0), V(.095, .04, 0), V(.095, -.03, 0), V(.085, -.05, 0)]);
@@ -373,4 +375,21 @@ export function makePortefeuilleZip(coloris = 'rouge') {
   const pull = new THREE.Group(); pull.position.set(.098, -.043, 0); g.add(pull);
   const pt = mesh(new RoundedBoxGeometry(.008, .026, .003, 2, .0015), zipM); pt.position.y = -.012; pt.rotation.z = .5; pull.add(pt);
   return { g };
+}
+
+/* ---------------------------------------------------------------- sac shopping ODELE (papier épais, poignées cordelette) */
+export function makeSacShopping(fond = '#efe6d6', encre = '#2a1c12') {
+  const g = new THREE.Group();
+  const pap = new THREE.MeshStandardMaterial({ color: fond, roughness: .85 });
+  const face = new THREE.MeshStandardMaterial({ roughness: .85, map: canvasTex(880, 1000, (x, w, h) => {
+    x.fillStyle = fond; x.fillRect(0, 0, w, h); x.fillStyle = encre; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = "500 190px 'Bodoni Moda', Didot, Georgia, serif"; if ('letterSpacing' in x) x.letterSpacing = '22px'; x.fillText('ODELE', w / 2 + 11, h * .46);
+    x.font = "600 34px Inter, Helvetica, sans-serif"; if ('letterSpacing' in x) x.letterSpacing = '16px'; x.fillText('MAROQUINERIE', w / 2 + 8, h * .6);
+  }) });
+  const W2 = .3, H2 = .34, D2 = .12;
+  const b = mesh(new THREE.BoxGeometry(W2, H2, D2), [pap, pap, pap, pap, face, face]); b.position.y = H2 / 2; g.add(b);
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(W2 - .004, D2 - .004), new THREE.MeshStandardMaterial({ color: new THREE.Color(fond).multiplyScalar(.55), roughness: 1 })); top.rotation.x = -Math.PI / 2; top.position.y = H2 - .002; g.add(top);
+  const corde = new THREE.MeshStandardMaterial({ color: encre, roughness: .7 });
+  [D2 / 2 - .01, -D2 / 2 + .01].forEach(z => { const c = new THREE.CatmullRomCurve3([V(-.06, H2 - .01, z), V(-.055, H2 + .08, z), V(0, H2 + .11, z), V(.055, H2 + .08, z), V(.06, H2 - .01, z)]); g.add(mesh(new THREE.TubeGeometry(c, 30, .004, 8), corde)); });
+  return g;
 }

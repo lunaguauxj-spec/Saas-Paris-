@@ -10,7 +10,8 @@
   "main",
   "épaule",
   "beige",
-  "bio"
+  "bio",
+  "odele"
  ],
  "segments": [
   {
@@ -46,15 +47,17 @@
    ]
   },
   {
-   "dit": "Alors, elle prend son sac boîte.",
+   "dit": "Alors, elle prend son sac boîte Odèle.",
    "plans": [
     {
      "type": "3d",
      "histoire": "sac-boite",
      "plan": "revele",
-     "legende": "haut"
+     "legende": "haut",
+     "marque": true
     }
-   ]
+   ],
+   "ecrit": "Alors, elle prend son sac boîte ODELE."
   },
   {
    "dit": "Téléphone, clés, rouge à lèvres : l'essentiel tient dedans.",
@@ -112,7 +115,7 @@
    ]
   },
   {
-   "dit": "Le sac boîte, lien en bio.",
+   "dit": "Le sac boîte Odèle, lien en bio.",
    "plans": [
     {
      "type": "fin",
@@ -130,7 +133,8 @@
       "−5 % dès 2 articles"
      ]
     }
-   ]
+   ],
+   "ecrit": "Le sac boîte ODELE, lien en bio."
   }
  ]
 }

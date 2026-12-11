@@ -1,18 +1,20 @@
 // Histoire « sac effet croco verni + portefeuille assorti » : du bureau au dîner sans changer de sac.
 // Avatar fictif ; produit d'après img/photos/lot-croco (sac structuré, anses roulées, sangle à fermoir, portefeuille zippé).
-import { THREE, V, P, E, mix, clamp, lerp3, path, creerRendu } from '../moteur.js';
+import { THREE, V, P, E, mix, clamp, lerp3, path, creerRendu, polices } from '../moteur.js';
 import { makePerso, repos, setFace, lookAt, blinkAt, marche, solveArm, handQuat, poseHand } from '../perso.js';
-import { makeSacCroco, makePortefeuilleZip, makeTel, makeRougeALevres, makeCles } from '../objets.js';
+import { makeSacCroco, makePortefeuilleZip, makeTel, makeRougeALevres, makeCles, makeSacShopping } from '../objets.js';
 import { makeBureau, makeRue, makeStudio } from '../decors.js';
 
 const SARAH = { sexe: 'f', peau: 'foncee', cheveux: '#120c0a', meche: '#3a2418', yeux: ['#4a2a14', '#2e180a', '#140a04'], manteau: '#3a3f4a', manteau2: '#2c303a', col: '#efe6d8', bas: '#1c1a20', chaussures: '#121010', ongles: '#9a1f28', levres: '#8a3a40' };
 
 export async function init(canvas) {
+  await polices();
   const R = creerRendu(canvas);
   const B = makeBureau(R), Ru = makeRue(R), St = makeStudio(R, '#eadfd2'); St.socle2.visible = false;
   const Lb = makePerso(SARAH), Lr = makePerso(SARAH); B.scene.add(Lb.root); Ru.scene.add(Lr.root);
   const sacB = makeSacCroco('rouge'), sacR = makeSacCroco('rouge'); B.scene.add(sacB.g); Ru.scene.add(sacR.g);
   const pf = makePortefeuilleZip('rouge'); B.scene.add(pf.g);
+  const shop = makeSacShopping(); shop.position.set(.68, B.plateauY, -.68); shop.rotation.y = -.6; shop.scale.setScalar(.8); B.scene.add(shop);
   const tel = makeTel(), rouge = makeRougeALevres(), cles = makeCles(); B.scene.add(tel, rouge, cles);
   const trio = ['noir', 'marron', 'rouge'].map(k => ({ s: makeSacCroco(k), p: makePortefeuilleZip(k) })); trio.forEach(o => St.scene.add(o.s.g, o.p.g));
   const Y = B.plateauY;
@@ -54,7 +56,7 @@ export async function init(canvas) {
       const kk = E.out5(P(lt, 0, d * .5));
       pf.g.position.set(mix(.6, .34, kk), Y + .012, -.5); pf.g.rotation.set(-Math.PI / 2, 0, mix(1.2, .35, kk));
       const k = E.inOut(clamp(lt / d)), a = mix(.2, .9, k);
-      R.camera(V(.25 + Math.sin(a) * .75, Y + .28, -.55 + Math.cos(a) * .75), V(.22, Y + .08, -.56), 30, t, { shake: .3, aperture: .016, maxblur: .02 });
+      R.camera(V(.25 + Math.sin(a) * 1.05, Y + .34, -.55 + Math.cos(a) * 1.05), V(.24, Y + .07, -.54), 30, t, { shake: .3, aperture: .016, maxblur: .02 });
       R.draw(B.scene, { bloom: .3, vig: .35, warm: .5 });
     },
     soir(lt, d, t) {
@@ -71,7 +73,7 @@ export async function init(canvas) {
       sacR.g.rotation.set(sw * .04, -.15, 0); sacR.g.updateMatrixWorld(true); sacR.g.position.copy(hang).sub(sacR.prise.clone().applyQuaternion(sacR.g.quaternion)).add(V(-.02, .01, 0));
       setFace(Lr, 'sourire', blinkAt(lt, d * .5)); lookAt(Lr, mix(.2, -.1, k), 0); Lr.neckG.rotation.y = mix(.2, -.1, k);
       const lz = Lr.root.position.z;
-      R.camera(V(-.65, 1.05, lz + 1.6), V(-.05, 1.0, lz), 30, t, { shake: .9, aperture: .012 });
+      R.camera(V(-.75, 1.25, lz + 2.3), V(-.05, 1.18, lz), 30, t, { shake: .9, aperture: .012 });
       R.draw(Ru.scene, { bloom: .7, vig: .4 });
     },
     porte(lt, d, t) {
@@ -91,16 +93,16 @@ export async function init(canvas) {
         solveArm(Lr.armR, V(-.2, 1.3, .1).applyMatrix4(w), V(-.6, .9, -.4).applyMatrix4(w), handQuat(V(.3, 1, .2).transformDirection(w), V(1, 0, .3).transformDirection(w))); poseHand(Lr.armR.hand, .7, .5);
       }
       setFace(Lr, part ? 'rire' : 'malice', blinkAt(l2, .4)); lookAt(Lr, 0, 0);
-      const tgt = V(0, part ? 1.25 : 1.0, 0).applyMatrix4(w);
-      R.camera(tgt.clone().add(V(part ? .55 : -.6, part ? .1 : -.05, part ? 1.9 : 1.6)), tgt, 30, t, { shake: .7, aperture: .01 });
+      const tgt = V(0, part ? 1.3 : .98, 0).applyMatrix4(w);
+      R.camera(tgt.clone().add(V(part ? .6 : -.85, part ? .1 : .05, part ? 2.2 : 2.5)), tgt, 30, t, { shake: .7, aperture: .01 });
       R.draw(Ru.scene, { bloom: .7, vig: .4 });
     },
     trio(lt, d, t) {
       const k = E.inOut(clamp(lt / d));
       St.socle.scale.set(1.5, 1, 1); St.socle.position.set(0, .06, 0);
-      trio.forEach((o, i) => { o.s.g.position.set((i - 1) * .34, .12, -Math.abs(i - 1) * .1); o.s.g.rotation.set(0, (i - 1) * -.35 + mix(-.12, .12, k), 0); o.p.g.position.set((i - 1) * .34 + .12, .12 + .05, .12); o.p.g.rotation.set(-.2, (i - 1) * -.35, .0); o.p.g.rotateX(0); });
+      trio.forEach((o, i) => { o.s.g.position.set((i - 1) * .31, .12, -Math.abs(i - 1) * .1); o.s.g.rotation.set(0, (i - 1) * -.35 + mix(-.12, .12, k), 0); o.p.g.position.set((i - 1) * .31 + .1, .12 + .05, .12); o.p.g.rotation.set(-.2, (i - 1) * -.35, .0); o.p.g.rotateX(0); });
       trio.forEach(o => { o.p.g.rotation.set(0, (o.s.g.rotation.y), 0); o.p.g.position.y = .12 + .05; o.p.g.rotation.x = -.15; });
-      R.camera(V(mix(-.15, .15, k), .55, mix(1.9, 1.75, k)), V(0, .22, -.05), 30, t, { shake: .3, aperture: .006 });
+      R.camera(V(mix(-.15, .15, k), .62, mix(2.5, 2.35, k)), V(0, .24, -.05), 38, t, { shake: .3, aperture: .006 });
       R.draw(St.scene, { bloom: .2, vig: .25, warm: .6 });
     },
   };

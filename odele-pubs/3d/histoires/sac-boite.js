@@ -1,13 +1,14 @@
 // Histoire « sac boîte » : elle part dîner, perd ses clés au fond de son cabas, passe au sac boîte effet croco.
 // Avatar fictif (animation 3D), produit modélisé d'après les photos réelles (img/photos/sac-boite).
-import { THREE, V, P, E, mix, clamp, lerp3, path, srnd, creerRendu } from '../moteur.js';
+import { THREE, V, P, E, mix, clamp, lerp3, path, srnd, creerRendu, polices } from '../moteur.js';
 import { makePerso, repos, setFace, lookAt, blinkAt, marche, solveArm, handQuat, poseHand } from '../perso.js';
-import { makeSacBoite, makeCles, makeRougeALevres, makeTel, makeEcran, makeCabas, chainette } from '../objets.js';
+import { makeSacBoite, makeCles, makeRougeALevres, makeTel, makeEcran, makeCabas, chainette, makeSacShopping } from '../objets.js';
 import { makeEntree, makeRue, makeStudio } from '../decors.js';
 
 const LEA = { sexe: 'f', peau: 'doree', cheveux: '#2e1a10', meche: '#7a4a2a', manteau: '#7d5a44', manteau2: '#5e4232', col: '#c9b79c', bas: '#1d1a1c', chaussures: '#1a1412', ongles: '#9c2834' };
 
 export async function init(canvas) {
+  await polices();
   const R = creerRendu(canvas);
   const D = { entree: makeEntree(R), rue: makeRue(R), studio: makeStudio(R) };
   // personnage : un par décor (les objets three ne peuvent avoir qu'un parent)
@@ -18,6 +19,7 @@ export async function init(canvas) {
   const sacR = makeSacBoite('noir'); D.rue.scene.add(sacR.g);
   const sacN = makeSacBoite('noir'), sacB = makeSacBoite('beige'); D.studio.scene.add(sacN.g, sacB.g);
   const cabas = makeCabas('#b8a487'); D.entree.scene.add(cabas);
+  const shop = makeSacShopping(); shop.position.set(-.34, D.entree.plateauY, -1.09); shop.rotation.y = -.25; shop.scale.setScalar(.8); D.entree.scene.add(shop);
   const tel = makeTel(); D.entree.scene.add(tel);
   tel.screen.material = new THREE.MeshBasicMaterial({ map: makeEcran(['19:52'], 'Dîner · 20h00'), toneMapped: false });
   const cles = makeCles(), rouge = makeRougeALevres(), tel2 = makeTel('#3a2e2a'); D.entree.scene.add(cles, rouge, tel2);

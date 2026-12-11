@@ -8,18 +8,21 @@
   "même",
   "épaule",
   "rouge",
-  "bio"
+  "bio",
+  "odele"
  ],
  "segments": [
   {
-   "dit": "La journée, elle travaille avec son sac effet croco.",
+   "dit": "La journée, elle travaille avec son sac Odèle effet croco.",
    "plans": [
     {
      "type": "3d",
      "histoire": "lot-croco",
-     "plan": "bureau"
+     "plan": "bureau",
+     "marque": true
     }
-   ]
+   ],
+   "ecrit": "La journée, elle travaille avec son sac ODELE effet croco."
   },
   {
    "dit": "Trois compartiments : chaque chose a sa place.",
@@ -77,7 +80,7 @@
    ]
   },
   {
-   "dit": "Le sac et son portefeuille, lien en bio.",
+   "dit": "Le sac et son portefeuille Odèle, lien en bio.",
    "plans": [
     {
      "type": "fin",
@@ -95,7 +98,8 @@
       "−5 % dès 2 articles"
      ]
     }
-   ]
+   ],
+   "ecrit": "Le sac et son portefeuille ODELE, lien en bio."
   }
  ]
 }

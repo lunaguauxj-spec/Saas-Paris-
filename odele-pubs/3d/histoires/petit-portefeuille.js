@@ -1,13 +1,14 @@
 // Histoire « petit portefeuille » : sa pochette de soirée ne ferme pas à cause d'un gros portefeuille ;
 // le petit trois volets à fermoir tourniquet y entre, la pochette se ferme. Avatar fictif ; produit d'après img/photos/petit-portefeuille.
-import { THREE, V, P, E, mix, clamp, lerp3, path, creerRendu } from '../moteur.js';
+import { THREE, V, P, E, mix, clamp, lerp3, path, creerRendu, polices } from '../moteur.js';
 import { makePerso, repos, setFace, lookAt, blinkAt, solveArm, handQuat, poseHand } from '../perso.js';
-import { makePetitPortefeuille, makePochette, makeGrosPortefeuille, PETIT } from '../objets.js';
+import { makePetitPortefeuille, makePochette, makeGrosPortefeuille, PETIT, makeSacShopping } from '../objets.js';
 import { makeEntree, makeStudio } from '../decors.js';
 
 const CHLOE = { sexe: 'f', peau: 'claire', cheveux: '#7a4c28', meche: '#c99560', yeux: ['#4f6a7a', '#2f4656', '#14202a'], manteau: '#1e1e24', manteau2: '#2c2c34', col: '#e6d6bf', bas: '#1a1a1e', chaussures: '#141210', ongles: '#c43a4a', levres: '#c24a58' };
 
 export async function init(canvas) {
+  await polices();
   const R = creerRendu(canvas);
   const D = makeEntree(R, { mur: '#2d4046', moulure: '#38515a', porte: '#cfc2ae', flacons: true });
   const St = makeStudio(R, '#e7dccd'); St.socle.visible = false; St.socle2.visible = false;
@@ -15,6 +16,7 @@ export async function init(canvas) {
   const PP = makePetitPortefeuille('orange'); D.scene.add(PP.g);
   const poch = makePochette(); D.scene.add(poch);
   const gros = makeGrosPortefeuille(); D.scene.add(gros);
+  const shop = makeSacShopping('#1d2a26', '#e6c98e'); shop.position.set(.15, D.plateauY, -1.07); shop.rotation.y = -.45; shop.scale.setScalar(.75); D.scene.add(shop);
   const quatre = ['gris', 'blanc', 'orange', 'noir'].map(k => makePetitPortefeuille(k)); quatre.forEach(q => St.scene.add(q.g));
   const Y = D.plateauY, CX = -.35, CZ = -.98; // centre de la console
   const posePerso = () => {

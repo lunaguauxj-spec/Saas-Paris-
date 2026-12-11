@@ -51,6 +51,12 @@ Lire `journal.json`. Règles :
   Test rapide : `H=<nom> node shot3d.cjs` (scratchpad) ou `test3d.html?h=<nom>`. Rendu ≈ 1,7 s/image (ne rien lancer
   d'autre pendant le rendu). **Chaque vidéo est envoyée à la propriétaire AVANT publication** ; on ne programme dans
   Buffer qu'après sa validation.
+- **Mettre en valeur la marque ODELE (consigne du 11/12)** dans chaque vidéo : la voix dit « Odèle » au moins 2 fois
+  (le produit présenté, puis la phrase de fin « Le … Odèle, lien en bio »), écrit « ODELE » dans les sous-titres
+  (champ `"ecrit"` du segment) ; le plan de révélation du produit porte `"marque": true` (grande signature ODELE) ;
+  les autres plans 3D gardent le petit logo ODELE en haut ; la carte de fin affiche ODELE. Dans les décors 3D :
+  enseigne et bannière ODELE dans la rue, logo au mur du studio, sac shopping ODELE posé dans le décor.
+  Jamais de faux logo sur les produits eux-mêmes.
 - **Interdit** : les images détourées `pochette-croco-*` (la découpe se voit). Portefeuille croco : 3D ou
   `img/photos/lot-croco/05-07`.
 - **Animation 3D** (demande du 11/12, style pub IA « cinéma ») : un avatar de dessin animé en 3D (homme fictif)
@@ -61,7 +67,7 @@ Lire `journal.json`. Règles :
   (≈ 18 min pour 25 s). Le porte-cartes 3D reprend la forme et les vrais coloris des photos ; la carte de fin
   montre toujours la vraie photo. Publié avec `isAiGenerated: true`. Aucun autre produit n'a encore de modèle 3D.
 - Changer les angles de vue : alterner produit entier, gros plan (`anim: "gros"`), duo de coloris,
-  grille, et **le portefeuille du lot croco montré seul** (images `pochette-croco-*`, voir `catalogue.json`).
+  grille, et **le portefeuille du lot croco montré seul** (en 3D ou photos `lot-croco/05-07`, jamais `pochette-croco-*`).
 - Toutes les vidéos commencent par une accroche forte (situation, question, humour, mème, pov), jamais
   par le produit ou une offre. Prix et offre seulement à la fin.
 - Lundi : tout angle dont les vidéos sont regardées moins de 2 s en moyenne sur 2 essais est mis de côté 2 semaines.

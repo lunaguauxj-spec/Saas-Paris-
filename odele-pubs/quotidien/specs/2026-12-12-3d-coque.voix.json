@@ -8,7 +8,8 @@
   "zippée",
   "portefeuille",
   "coloris",
-  "bio"
+  "bio",
+  "odele"
  ],
  "segments": [
   {
@@ -22,15 +23,17 @@
    ]
   },
   {
-   "dit": "Juste son téléphone, porté en bandoulière.",
+   "dit": "Juste son téléphone, dans sa coque Odèle, en bandoulière.",
    "plans": [
     {
      "type": "3d",
      "histoire": "coque",
      "plan": "bandouliere",
-     "legende": "haut"
+     "legende": "haut",
+     "marque": true
     }
-   ]
+   ],
+   "ecrit": "Juste son téléphone, dans sa coque ODELE, en bandoulière."
   },
   {
    "dit": "Un chocolat chaud dans une main, des marrons dans l'autre.",
@@ -77,7 +80,7 @@
    ]
   },
   {
-   "dit": "La coque portefeuille, lien en bio.",
+   "dit": "La coque portefeuille Odèle, lien en bio.",
    "plans": [
     {
      "type": "fin",
@@ -95,7 +98,8 @@
       "−5 % dès 2 articles"
      ]
     }
-   ]
+   ],
+   "ecrit": "La coque portefeuille ODELE, lien en bio."
   }
  ]
 }

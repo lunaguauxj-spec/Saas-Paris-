@@ -1,6 +1,6 @@
 // Décors des histoires : entrée d'appartement (soir), rue pavée de nuit avec guirlandes, studio produit.
 // Chaque décor renvoie { scene, ... } et des repères utiles (console, porte, rue…).
-import { THREE, RoundedBoxGeometry, V, mix, TAU, canvasTex, grainTex, woodTex, bokehTex, mesh, capsule, sphere, srnd, roundRect } from './moteur.js';
+import { THREE, RoundedBoxGeometry, V, mix, TAU, canvasTex, grainTex, woodTex, bokehTex, mesh, capsule, sphere, srnd, roundRect, logoTex } from './moteur.js';
 
 const std = (c, r = .8, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
 
@@ -137,6 +137,22 @@ export function makeRue(R) {
     const vit = new THREE.Mesh(new THREE.PlaneGeometry(4, 1.9), new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffb46a' : '#f6d6a0' })); vit.rotation.y = -s * Math.PI / 2; vit.position.set(s * 3.48, 1.15, 2 - i * 6); scene.add(vit);
     const store = mesh(new THREE.BoxGeometry(.9, .06, 4.2), std(i % 3 ? '#5a1f22' : '#1f3a2c', .8)); store.position.set(s * 3.1, 2.4, 2 - i * 6); store.rotation.z = s * .35; scene.add(store);
   }
+  // boutique ODELE : lettrage sur la vitrine (côté droit) + enseignes drapeaux le long de la rue
+  const lettrage = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .86), new THREE.MeshBasicMaterial({ map: logoTex('#2a1c12', { sous: 'MAROQUINERIE' }), transparent: true, toneMapped: false }));
+  lettrage.rotation.y = -Math.PI / 2; lettrage.position.set(3.45, 1.45, -1.2); scene.add(lettrage);
+  const fondE = '#17261f';
+  [[2.75, -3.6], [-2.75, -8.5], [2.75, -13]].forEach(([x, z]) => {
+    const g = new THREE.Group(); g.position.set(x, 3.0, z); scene.add(g);
+    const bras = mesh(new THREE.BoxGeometry(.8, .03, .03), std('#141414', .4, { metalness: .7 })); bras.position.set(Math.sign(x) * .25, .24, 0); g.add(bras);
+    const pl = mesh(new RoundedBoxGeometry(.95, .4, .04, 2, .01), std(fondE, .5)); g.add(pl);
+    [1, -1].forEach(sz => { const f = new THREE.Mesh(new THREE.PlaneGeometry(.88, .34), new THREE.MeshBasicMaterial({ map: logoTex('#e8c27a', { fond: fondE, w: 1024, h: 400, glow: 18 }), toneMapped: false })); f.position.z = sz * .021; if (sz < 0) f.rotation.y = Math.PI; g.add(f); });
+    const spot = new THREE.PointLight('#ffd9a0', 1.2, 2.2, 2); spot.position.set(0, .5, .4); g.add(spot);
+  });
+  // banderole ODELE suspendue au-dessus de la rue
+  { const g = new THREE.Group(); g.position.set(0, 2.75, -7.5); scene.add(g);
+    const tissu = mesh(new THREE.PlaneGeometry(1.7, .62), new THREE.MeshStandardMaterial({ map: logoTex('#e8c27a', { fond: fondE }), side: THREE.DoubleSide, roughness: .8, emissive: '#ffffff', emissiveIntensity: .25, emissiveMap: logoTex('#e8c27a', { fond: '#000000' }) })); g.add(tissu);
+    [-1, 1].forEach(sx => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, 1.6, 6), std('#111', .8)); c.position.set(sx * 1.6, .55, 0); c.rotation.z = sx * -1.05; g.add(c); });
+    const l = new THREE.SpotLight('#ffd9a0', 6, 5, .6, .8, 2); l.position.set(0, -1.2, 1.6); l.target = tissu; g.add(l); }
   // guirlandes d'ampoules en travers de la rue
   const bulbM = new THREE.MeshStandardMaterial({ color: '#fff2d0', emissive: '#ffbe6a', emissiveIntensity: 6 });
   const filM = std('#111', .8); const bulbs = [];
@@ -174,6 +190,8 @@ export function makeStudio(R, fond = '#e9dcc8') {
   const murF = mesh(new THREE.PlaneGeometry(20, 10), std(fond, .95)); murF.position.set(0, 5, -3); scene.add(murF);
   const socle = mesh(new THREE.CylinderGeometry(.34, .34, .12, 96), std('#f6efe4', .5)); socle.position.y = .06; scene.add(socle);
   const socle2 = mesh(new THREE.CylinderGeometry(.24, .24, .2, 96), std('#efe5d6', .5)); socle2.position.set(.5, .1, -.3); scene.add(socle2);
+  const fc = new THREE.Color(fond).multiplyScalar(.82).getStyle();
+  const mur = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .58), new THREE.MeshStandardMaterial({ map: logoTex(fc, { sous: 'MAROQUINERIE' }), transparent: true, roughness: .9 })); mur.position.set(0, .72, -2.98); scene.add(mur);
   scene.add(new THREE.HemisphereLight('#fff6ea', '#c8b49a', .35));
   const cle = new THREE.SpotLight('#fff3e2', 5, 8, .45, .7, 2); cle.position.set(1.2, 1.9, 1.6); cle.target.position.set(0, .15, 0); cle.castShadow = true; cle.shadow.mapSize.set(2048, 2048); cle.shadow.bias = -.0003; cle.shadow.normalBias = .005; scene.add(cle, cle.target);
   const contre = new THREE.SpotLight('#ffffff', 6, 8, .5, .8, 2); contre.position.set(-1.2, 1.4, -1.4); contre.target.position.set(0, .15, 0); scene.add(contre, contre.target);

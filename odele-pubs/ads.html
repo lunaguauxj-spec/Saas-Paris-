@@ -706,6 +706,10 @@ function adVoixoff(cfg) {
     .vprice{font-family:'Inter';font-weight:800;font-size:150px;letter-spacing:-.02em;}
     .vdecor{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;transform-origin:50% 50%;}
     .vombre{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));filter:blur(6px);}
+    .vlogo{position:absolute;left:0;top:0;width:1080px;text-align:center;font-family:'Bodoni Moda',serif;font-weight:500;font-size:62px;letter-spacing:.32em;text-indent:.32em;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.55);z-index:55;}
+    .vmarque{position:absolute;left:0;top:0;width:1080px;text-align:center;color:#fff;z-index:54;text-shadow:0 6px 40px rgba(0,0,0,.55);}
+    .vmarque b{display:block;font-family:'Bodoni Moda',serif;font-weight:500;font-size:190px;letter-spacing:.12em;text-indent:.12em;line-height:1;}
+    .vmarque i{display:block;font-family:'Inter';font-style:normal;font-weight:600;font-size:30px;letter-spacing:.6em;text-indent:.6em;margin-top:18px;}
     .vfondu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 60%,rgba(0,0,0,.35));pointer-events:none;}`;
   document.head.appendChild(css);
   // Grain « filmé » : 4 textures de bruit
@@ -748,12 +752,16 @@ function adVoixoff(cfg) {
     const imgs = (p.type === 'produit' ? [p.img] : p.imgs).map(n => cut(n, p.w || 700, box));
     let fin = null;
     if (p.type === 'fin') {
-      fin = { nm: el('a vname', p.nom, box), pr: el('a vprice', p.prix, box), chips: (p.chips || []).map(s => el('a chip w', s, box)), cta: pill('Lien en bio', box) };
-      fin.nm.style.color = fin.pr.style.color = C[1]; fin.cta.style.background = C[1];
+      fin = { mk: el('a serif', 'ODELE', box), nm: el('a vname', p.nom, box), pr: el('a vprice', p.prix, box), chips: (p.chips || []).map(s => el('a chip w', s, box)), cta: pill('Lien en bio', box) };
+      fin.nm.style.color = fin.pr.style.color = fin.mk.style.color = C[1]; fin.cta.style.background = C[1];
+      fin.mk.style.fontSize = '120px'; fin.mk.style.letterSpacing = '.14em'; fin.mk.style.textIndent = '.14em';
     }
     return { p, box, imgs, fin };
   });
   const cap = el('vcap', '');
+  // Marque : petit logo ODELE en haut des plans filmés + grande signature sur les plans « marque »
+  const logo = el('vlogo', 'ODELE');
+  const marque = el('vmarque', '<b>ODELE</b><i>MAROQUINERIE</i>');
   let shown = null;
   window.renderAt = t => {
     grain.style.backgroundImage = `url(${grains[Math.floor(t * 24) % 4]})`;
@@ -807,11 +815,17 @@ function adVoixoff(cfg) {
       });
     } else if (p.type === 'fin') {
       set(P0.imgs[0], { x: 540 + shx * .5, y: 850 + shy * .5 + Math.sin(t * 2.2) * 8, r: Math.sin(t * 1.5) * 2, s: .72 * punch, z: 3 });
-      let r = rise(lt, .05); set(P0.fin.nm, { y: 300 + r.dy, o: r.k, z: 5 });
-      r = rise(lt, .15); set(P0.fin.pr, { y: 450 + r.dy, o: r.k, z: 5 });
+      let r = rise(lt, 0); set(P0.fin.mk, { y: 215 + r.dy, o: r.k, z: 5 });
+      r = rise(lt, .08); set(P0.fin.nm, { y: 340 + r.dy, o: r.k, z: 5 });
+      r = rise(lt, .16); set(P0.fin.pr, { y: 480 + r.dy, o: r.k, z: 5 });
       P0.fin.chips.forEach((c, i) => { const kk = E.out(P(lt, .4 + i * .12, .8 + i * .12)); set(c, { x: 540 + (1 - kk) * 240, y: 1180 + i * 80, o: kk, z: 5 }); });
       const kc = E.back(P(lt, .7, 1.1)); set(P0.fin.cta, { y: 1400, s: mix(.6, 1, kc) * (1 + .03 * Math.sin(Math.max(0, lt - 1.1) * 5)), o: P(lt, .7, .85), z: 6 });
     }
+    // Logo discret en haut (sous la barre TikTok) sur les plans filmés ; grande signature sur les plans « marque »
+    const filme = p.type === '3d' || p.type === 'scene';
+    set(logo, { y: 215, o: filme && !p.marque ? .92 : 0, z: 55 });
+    if (p.marque) { const km = E.out(P(lt, d * .25, d * .25 + .5)), kz = P(lt, d - .25, d); set(marque, { y: 1330 + (1 - km) * 40, s: mix(.9, 1, km), o: km * (1 - kz), z: 54 }); }
+    else set(marque, { o: 0, z: 54 });
     // Sous-titre mot par mot
     const m = cfg.mots.find(w => t >= w.t0 && t < w.t1);
     if (m && p.type !== 'carte' && p.type !== 'fin') {

@@ -8,7 +8,8 @@
   "tourniquet",
   "enfin",
   "noir",
-  "bio"
+  "bio",
+  "odele"
  ],
  "segments": [
   {
@@ -33,15 +34,17 @@
    ]
   },
   {
-   "dit": "Alors, elle passe au petit portefeuille.",
+   "dit": "Alors, elle passe au petit portefeuille Odèle.",
    "plans": [
     {
      "type": "3d",
      "histoire": "petit-portefeuille",
      "plan": "revele",
-     "legende": "haut"
+     "legende": "haut",
+     "marque": true
     }
-   ]
+   ],
+   "ecrit": "Alors, elle passe au petit portefeuille ODELE."
   },
   {
    "dit": "Trois volets : cartes, billets et monnaie, en tout petit.",
@@ -98,7 +101,7 @@
    ]
   },
   {
-   "dit": "Le petit portefeuille, lien en bio.",
+   "dit": "Le petit portefeuille Odèle, lien en bio.",
    "plans": [
     {
      "type": "fin",
@@ -116,7 +119,8 @@
       "−5 % dès 2 articles"
      ]
     }
-   ]
+   ],
+   "ecrit": "Le petit portefeuille ODELE, lien en bio."
   }
  ]
 }

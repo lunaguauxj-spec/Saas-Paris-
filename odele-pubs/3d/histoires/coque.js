@@ -1,6 +1,6 @@
 // Histoire « coque portefeuille à bandoulière » : marché de Noël, elle sort sans sac ; téléphone en bandoulière,
 // carte dans la poche zippée au dos, elle paie au chalet. Avatar fictif, produit d'après img/photos/coque.
-import { THREE, V, P, E, mix, clamp, lerp3, path, creerRendu } from '../moteur.js';
+import { THREE, V, P, E, mix, clamp, lerp3, path, creerRendu, polices } from '../moteur.js';
 import { makePerso, repos, setFace, lookAt, blinkAt, marche, solveArm, handQuat, poseHand } from '../perso.js';
 import { makeCoque, makeCarte, makeTerminal, makeGobelet, makeCornet, COQUE } from '../objets.js';
 import { makeMarche, makeStudio } from '../decors.js';
@@ -8,6 +8,7 @@ import { makeMarche, makeStudio } from '../decors.js';
 const INES = { sexe: 'f', peau: 'mate', cheveux: '#1a110c', meche: '#4a2a18', yeux: ['#5a3a1a', '#3a2210', '#1a0e06'], manteau: '#2f4a3c', manteau2: '#233a2e', col: '#8e2a2c', bas: '#24212a', chaussures: '#2a1a12', ongles: '#8a1a22', levres: '#a8464e' };
 
 export async function init(canvas) {
+  await polices();
   const R = creerRendu(canvas);
   const M = makeMarche(R), St = makeStudio(R, '#efe2d4');
   const L = makePerso(INES); M.scene.add(L.root);

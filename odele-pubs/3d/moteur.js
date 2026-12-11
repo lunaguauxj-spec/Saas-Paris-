@@ -54,7 +54,7 @@ export function roundRect(c, x, y, w, h, r) {
 export const shapeOf = (fn, ...a) => { const s = new THREE.Shape(); fn(s, ...a); return s; };
 // Motif « effet croco » : écailles rectangulaires en quinconce, sillons sombres, reflet sur chaque écaille.
 // Renvoie { map, bump } (bump : sillons en creux), textures répétables.
-export function crocoTex(base, { seed = 1, w = 1024, h = 1024, rows = 9, gloss = .35, dark = .55, groove = 'rgba(0,0,0,.55)' } = {}) {
+export function crocoTex(base, { seed = 1, w = 1024, h = 1024, rows = 9, gloss = .35, dark = .55, groove = 'rgba(0,0,0,.55)', doux = 1 } = {}) {
   const r = srnd(seed), cells = [];
   // rangées d'écailles du « ventre » : longs sillons horizontaux, écailles larges et bombées, sillons fins
   let y = 0;
@@ -79,7 +79,7 @@ export function crocoTex(base, { seed = 1, w = 1024, h = 1024, rows = 9, gloss =
     c.closePath();
   };
   const draw = bump => c => {
-    c.fillStyle = bump ? '#202020' : base; c.fillRect(0, 0, w, h);
+    c.fillStyle = bump ? (doux < 1 ? '#686868' : '#202020') : base; c.fillRect(0, 0, w, h);
     if (!bump) { c.fillStyle = groove; c.fillRect(0, 0, w, h); }
     for (const [x, y0, cw, rh, g, J, v] of cells) {
       for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {
@@ -89,9 +89,9 @@ export function crocoTex(base, { seed = 1, w = 1024, h = 1024, rows = 9, gloss =
         if (bump) { c.save(); c.translate(X + CW / 2, Y + RH / 2); c.scale(CW / RH, 1); const gr = c.createRadialGradient(0, -RH * .08, 1, 0, 0, RH * .62); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.55, '#f0f0f0'); gr.addColorStop(.85, '#c4c4c4'); gr.addColorStop(1, '#8a8a8a'); c.fillStyle = gr; c.fill(); c.restore(); }
         else {
           c.fillStyle = base; c.fill();
-          c.fillStyle = v < .5 ? `rgba(0,0,0,${(.5 - v) * .12})` : `rgba(255,255,255,${(v - .5) * .08})`; c.fill();
+          c.fillStyle = v < .5 ? `rgba(0,0,0,${(.5 - v) * .12 * doux})` : `rgba(255,255,255,${(v - .5) * .08 * doux})`; c.fill();
           const gr = c.createLinearGradient(X, Y, X + CW * .3, Y + RH);
-          gr.addColorStop(0, `rgba(255,255,255,${gloss * .14})`); gr.addColorStop(.45, 'rgba(255,255,255,0)'); gr.addColorStop(1, `rgba(0,0,0,${dark * .14})`);
+          gr.addColorStop(0, `rgba(255,255,255,${gloss * .14 * doux})`); gr.addColorStop(.45, 'rgba(255,255,255,0)'); gr.addColorStop(1, `rgba(0,0,0,${dark * .14 * doux})`);
           c.fillStyle = gr; c.fill();
         }
       }
@@ -189,4 +189,18 @@ export function creerRendu(canvas) {
     },
   };
   return R;
+}
+
+/* ---------------------------------------------------------------- marque ODELE (enseignes, sacs, murs) */
+export async function polices() { try { await document.fonts.load("500 120px 'Bodoni Moda'"); await document.fonts.load("600 40px 'Inter'"); } catch (e) { /* police de secours */ } }
+export function logoTex(color = '#ffffff', { fond = null, sous = 'MAROQUINERIE', w = 1024, h = 400, glow = 0 } = {}) {
+  return canvasTex(w, h, (x) => {
+    if (fond) { x.fillStyle = fond; x.fillRect(0, 0, w, h); }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = color;
+    if (glow) { x.shadowColor = color; x.shadowBlur = glow; }
+    x.font = `500 ${h * .5}px 'Bodoni Moda', Didot, Georgia, serif`;
+    if ('letterSpacing' in x) x.letterSpacing = `${h * .06}px`;
+    x.fillText('ODELE', w / 2 + h * .03, sous ? h * .42 : h * .52);
+    if (sous) { x.font = `600 ${h * .085}px Inter, Helvetica, sans-serif`; if ('letterSpacing' in x) x.letterSpacing = `${h * .05}px`; x.fillText(sous, w / 2 + h * .025, h * .78); }
+  });
 }
