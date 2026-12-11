@@ -2,7 +2,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head><body style="margin:0;background:#000"><canvas id="c" style="width:1080px;height:1920px;display:block"></canvas>
 <script type="module">
-import { init } from './troisd.js';
+const h = new URLSearchParams(location.search).get('h'); const { init } = await import(h ? './3d/histoires/' + h + '.js' : './troisd.js');
 window.onerror = e => { window.ERR = String(e); };
 try { const T = await init(document.getElementById('c')); window.T = T; window.shot = (p, lt, d, t) => { const t0 = performance.now(); T.render(p, lt, d, t ?? lt); T.S.renderer.getContext().finish(); return performance.now() - t0; }; window.OK = true; }
 catch (e) { window.ERR = e.stack || String(e); }

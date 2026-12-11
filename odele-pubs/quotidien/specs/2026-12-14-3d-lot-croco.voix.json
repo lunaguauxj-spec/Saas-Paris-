@@ -1,0 +1,101 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "jaune": [
+  "compartiments",
+  "assorti",
+  "même",
+  "épaule",
+  "rouge",
+  "bio"
+ ],
+ "segments": [
+  {
+   "dit": "La journée, elle travaille avec son sac effet croco.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco",
+     "plan": "bureau"
+    }
+   ]
+  },
+  {
+   "dit": "Trois compartiments : chaque chose a sa place.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco",
+     "plan": "compartiments",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Et son portefeuille assorti est inclus.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco",
+     "plan": "portefeuille",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Le soir, elle file dîner. Même sac.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco",
+     "plan": "soir",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "À la main, ou à l'épaule.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco",
+     "plan": "porte",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Noir, marron ou rouge.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco",
+     "plan": "trio",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Le sac et son portefeuille, lien en bio.",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "resto-soir",
+     "imgs": [
+      "croco-rouge",
+      "croco-noir"
+     ],
+     "pal": "rouge",
+     "w": 480,
+     "nom": "Sac effet croco + portefeuille assorti",
+     "prix": "135,97 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ]
+  }
+ ]
+}

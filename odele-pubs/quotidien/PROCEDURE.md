@@ -42,6 +42,17 @@ Lire `journal.json`. Règles :
   parc, coiffeuse, vitrine — liste et réglages dans `img/decors/reglages.json`). Jamais le même décor deux
   vidéos de suite. Mélanger dans une même vidéo plans `scene`, gros plans et cartes. Les autres vidéos
   restent sur fond uni (formats d'aujourd'hui) : on alterne.
+- **Histoires 3D v2 (consigne du 11/12 au soir, PRIORITAIRE)** : moteur `3d/moteur.js` (bloom, profondeur de champ,
+  étalonnage), avatars `3d/perso.js` (femme/homme fictifs, expressions, IK), produits fidèles aux vraies photos
+  `3d/objets.js` (sac boîte, coque, petit portefeuille, sac croco + portefeuille zippé, d'après `img/photos/`),
+  décors `3d/decors.js` (entrée d'appartement, rue de nuit, marché de Noël, bureau, studio). Une histoire = un fichier
+  `3d/histoires/<nom>.js` ; dans la spec, chaque plan `{"type":"3d","histoire":"<nom>","plan":"…"}`. Varier les angles
+  (plongée, vue subjective, macro, travelling, par-dessus l'épaule) : jamais deux fois le même enchaînement.
+  Test rapide : `H=<nom> node shot3d.cjs` (scratchpad) ou `test3d.html?h=<nom>`. Rendu ≈ 1,7 s/image (ne rien lancer
+  d'autre pendant le rendu). **Chaque vidéo est envoyée à la propriétaire AVANT publication** ; on ne programme dans
+  Buffer qu'après sa validation.
+- **Interdit** : les images détourées `pochette-croco-*` (la découpe se voit). Portefeuille croco : 3D ou
+  `img/photos/lot-croco/05-07`.
 - **Animation 3D** (demande du 11/12, style pub IA « cinéma ») : un avatar de dessin animé en 3D (homme fictif)
   dans un bar, qui utilise vraiment le porte-cartes (fixé au dos du téléphone, il sort sa carte, il paye).
   Modèle : `specs/2026-12-11-3d-portecartes.voix.json`, plans `{"type":"3d","plan":"<nom>"}` (liste en bas de

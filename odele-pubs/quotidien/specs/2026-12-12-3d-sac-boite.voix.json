@@ -1,0 +1,136 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "jaune": [
+  "retard",
+  "clés",
+  "essentiel",
+  "forme",
+  "main",
+  "épaule",
+  "beige",
+  "bio"
+ ],
+ "segments": [
+  {
+   "dit": "Ce soir, elle a un dîner. Et elle est déjà en retard.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite",
+     "plan": "retard"
+    }
+   ]
+  },
+  {
+   "dit": "Ses clés ? Quelque part au fond de son cabas.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite",
+     "plan": "fouille",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Pour un dîner, pas besoin d'emporter tout ça.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite",
+     "plan": "bazar",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Alors, elle prend son sac boîte.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite",
+     "plan": "revele",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Téléphone, clés, rouge à lèvres : l'essentiel tient dedans.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite",
+     "plan": "essentiel",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Et il garde sa forme, même rempli.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite",
+     "plan": "forme",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "À la main par son anse,",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite",
+     "plan": "main",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "ou à l'épaule, avec sa bandoulière amovible.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite",
+     "plan": "epaule",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Effet croco, noir ou beige.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite",
+     "plan": "duo",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Le sac boîte, lien en bio.",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "resto-soir",
+     "imgs": [
+      "box-noir",
+      "box-beige"
+     ],
+     "pal": "noir",
+     "w": 520,
+     "nom": "Le sac boîte effet croco",
+     "prix": "54,97 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ]
+  }
+ ]
+}

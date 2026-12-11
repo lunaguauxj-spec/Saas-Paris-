@@ -716,7 +716,8 @@ function adVoixoff(cfg) {
   let T3 = null, c3 = null;
   if (cfg.plans.some(p => p.type === '3d')) {
     c3 = document.createElement('canvas'); c3.width = 1080; c3.height = 1920; c3.style.cssText = 'position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 50%;';
-    window.WAIT3D = import('./troisd.js').then(m => m.init(c3)).then(T => { T3 = T; });
+    const h3 = (cfg.plans.find(p => p.type === '3d' && p.histoire) || {}).histoire;
+    window.WAIT3D = import(h3 ? './3d/histoires/' + h3 + '.js' : './troisd.js').then(m => m.init(c3)).then(T => { T3 = T; });
   }
   // Plans
   const plans = cfg.plans.map(p => {

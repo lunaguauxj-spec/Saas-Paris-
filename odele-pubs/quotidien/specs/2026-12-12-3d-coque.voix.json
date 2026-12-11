@@ -1,0 +1,101 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "jaune": [
+  "sans",
+  "bandoulière",
+  "zippée",
+  "portefeuille",
+  "coloris",
+  "bio"
+ ],
+ "segments": [
+  {
+   "dit": "Ce soir, marché de Noël. Et elle part sans sac.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque",
+     "plan": "arrivee"
+    }
+   ]
+  },
+  {
+   "dit": "Juste son téléphone, porté en bandoulière.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque",
+     "plan": "bandouliere",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Un chocolat chaud dans une main, des marrons dans l'autre.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque",
+     "plan": "mainspleines",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Pour payer ? Sa carte est rangée dans la poche zippée, au dos.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque",
+     "plan": "zip",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Elle paie, sans sortir de portefeuille.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque",
+     "plan": "paye",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Pour de nombreux modèles de téléphone, en cinq coloris.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque",
+     "plan": "cinq",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "La coque portefeuille, lien en bio.",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "resto-soir",
+     "imgs": [
+      "coque-bordeaux",
+      "coque-rose"
+     ],
+     "pal": "bordeaux",
+     "w": 440,
+     "nom": "La coque portefeuille à bandoulière",
+     "prix": "28,98 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ]
+  }
+ ]
+}

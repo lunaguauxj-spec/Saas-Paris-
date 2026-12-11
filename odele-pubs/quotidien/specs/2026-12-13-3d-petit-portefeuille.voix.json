@@ -1,0 +1,122 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "jaune": [
+  "impossible",
+  "petit",
+  "tourniquet",
+  "enfin",
+  "noir",
+  "bio"
+ ],
+ "segments": [
+  {
+   "dit": "Ce soir, elle a choisi sa plus petite pochette.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille",
+     "plan": "pochette"
+    }
+   ]
+  },
+  {
+   "dit": "Mais avec son gros portefeuille, impossible de la fermer.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille",
+     "plan": "ferme",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Alors, elle passe au petit portefeuille.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille",
+     "plan": "revele",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Trois volets : cartes, billets et monnaie, en tout petit.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille",
+     "plan": "ouvre",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Son fermoir tourniquet le garde bien fermé.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille",
+     "plan": "fermoir",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Et la pochette se ferme enfin.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille",
+     "plan": "glisse",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Prête pour la soirée.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille",
+     "plan": "sourire"
+    }
+   ]
+  },
+  {
+   "dit": "Gris éléphant, blanc, orange ou noir.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille",
+     "plan": "quatre",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille, lien en bio.",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "resto-soir",
+     "imgs": [
+      "small-orange",
+      "small-noir"
+     ],
+     "pal": "camel",
+     "w": 460,
+     "nom": "Le petit portefeuille",
+     "prix": "32,90 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ]
+  }
+ ]
+}
