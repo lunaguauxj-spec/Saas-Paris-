@@ -75,9 +75,9 @@
       "format": "produit",
       "angle": "petit-sac",
       "accroche": "Petit sac, gros problème ?",
-      "prix": "32,90 €",
-      "buffer_post": "6b1bbea1c1057e0cdfec814b",
-      "statut": "programmé 12h30 (automatique, musique originale)"
+      "statut": "programmé 12h30 (automatique, musique originale)",
+      "prix_affiche": "32,90 €",
+      "buffer_id": "6b1bbea1c1057e0cdfec814b"
     },
     {
       "date": "2026-12-11",
@@ -86,10 +86,10 @@
       "format": "versus",
       "angle": "question-debat",
       "accroche": "Elle a dit noir. Moi, beige.",
-      "prix": "54,97 €",
-      "buffer_post": "6b1bc0fffed779e34349c6ec",
       "statut": "programmé 19h30 (notification)",
-      "note": "Risque : la notification a échoué le 10/12 faute d’appli Buffer reliée au téléphone."
+      "note": "Risque : la notification a échoué le 10/12 faute d’appli Buffer reliée au téléphone.",
+      "prix_affiche": "54,97 €",
+      "buffer_id": "6b1bc0fffed779e34349c6ec"
     }
   ]
 }
