@@ -1,0 +1,132 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "jaune": [
+  "marre",
+  "poche",
+  "aimant",
+  "seconde",
+  "main",
+  "bio"
+ ],
+ "segments": [
+  {
+   "dit": "Lui, il en a marre de son portefeuille.",
+   "plans": [
+    {
+     "type": "3d",
+     "plan": "marre"
+    }
+   ]
+  },
+  {
+   "dit": "Trop épais, il lui déforme la poche.",
+   "plans": [
+    {
+     "type": "3d",
+     "plan": "poche",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Et ça déborde de partout.",
+   "plans": [
+    {
+     "type": "3d",
+     "plan": "deborde"
+    }
+   ]
+  },
+  {
+   "dit": "Alors, pour son anniversaire, on lui a offert ça.",
+   "plans": [
+    {
+     "type": "3d",
+     "plan": "cadeau"
+    }
+   ]
+  },
+  {
+   "dit": "Un porte-cartes qui se fixe par aimant au dos du téléphone.",
+   "plans": [
+    {
+     "type": "3d",
+     "plan": "aimant",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Au bar, il sort sa carte,",
+   "plans": [
+    {
+     "type": "3d",
+     "plan": "sortie",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "et il paye en une seconde.",
+   "plans": [
+    {
+     "type": "3d",
+     "plan": "paye",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Sa poche respire enfin.",
+   "plans": [
+    {
+     "type": "3d",
+     "plan": "plate",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Tout tient dans sa main.",
+   "plans": [
+    {
+     "type": "3d",
+     "plan": "sourire"
+    }
+   ]
+  },
+  {
+   "dit": "Noir, camel ou jaune.",
+   "plans": [
+    {
+     "type": "3d",
+     "plan": "trio",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Vingt-trois euros quatre-vingt-quatorze, livraison offerte. Lien en bio !",
+   "ecrit": "23,94 €, livraison offerte. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "resto-soir",
+     "imgs": [
+      "card-camel"
+     ],
+     "pal": "camel",
+     "w": 560,
+     "nom": "Le porte-cartes magnétique",
+     "prix": "23,94 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ]
+  }
+ ],
+ "tenue_fin": 1.3
+}

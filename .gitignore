@@ -12,3 +12,4 @@ coverage/
 
 # Copies des vidéos rendues envoyées à la propriétaire (régénérables depuis les specs)
 livrables/
+__pycache__/

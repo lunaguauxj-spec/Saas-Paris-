@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pubs ODELE</title>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <style>
 @font-face{font-family:'Bodoni Moda';font-style:italic;font-weight:400;src:url(fonts/BodoniModa-italic-400.woff2) format('woff2');}
 @font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400 500;src:url(fonts/BodoniModa-normal-400.woff2) format('woff2');}
@@ -711,9 +712,16 @@ function adVoixoff(cfg) {
   const grains = [0, 1, 2, 3].map(() => { const c = document.createElement('canvas'); c.width = 270; c.height = 480; const x = c.getContext('2d'), d = x.createImageData(270, 480);
     for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); return c.toDataURL(); });
   const grain = el('vgrain', null); el('vvig', null);
+  // Plans 3D (troisd.js) : un seul canvas WebGL, déplacé dans le plan affiché
+  let T3 = null, c3 = null;
+  if (cfg.plans.some(p => p.type === '3d')) {
+    c3 = document.createElement('canvas'); c3.width = 1080; c3.height = 1920; c3.style.cssText = 'position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 50%;';
+    window.WAIT3D = import('./troisd.js').then(m => m.init(c3)).then(T => { T3 = T; });
+  }
   // Plans
   const plans = cfg.plans.map(p => {
     const box = el('vplan', null);
+    if (p.type === '3d') return { p, box };
     const C = PAL[p.pal] || PAL.hero;
     if (p.type === 'carte') {
       box.style.background = p.fond; const c = el('vcard', p.texte, box); c.style.color = p.ink || '#fff'; c.style.fontSize = (p.taille || 130) + 'px';
@@ -754,7 +762,11 @@ function adVoixoff(cfg) {
     // Caméra à la main : petit tremblement + coup de zoom à chaque changement de plan
     const shx = Math.sin(t * 7.1) * 5 + Math.sin(t * 13.3) * 3, shy = Math.cos(t * 6.3) * 5 + Math.sin(t * 11.7) * 3;
     const punch = 1 + .07 * (1 - E.out(P(lt, 0, .18)));
-    if (p.type === 'carte') {
+    if (p.type === '3d') {
+      if (c3.parentNode !== P0.box) P0.box.appendChild(c3);
+      c3.style.transform = `scale(${punch})`;
+      T3.render(p.plan, lt, d, t);
+    } else if (p.type === 'carte') {
       P0.c.style.transform = `translate(${shx * .6}px,${shy * .6}px) scale(${punch * (1 + .03 * k)})`;
     } else if (p.type === 'scene') {
       // Caméra : « approche » (on avance vers la table), « pan » (travelling latéral, parallaxe), « pose » (le produit est posé)
@@ -802,7 +814,7 @@ function adVoixoff(cfg) {
     // Sous-titre mot par mot
     const m = cfg.mots.find(w => t >= w.t0 && t < w.t1);
     if (m && p.type !== 'carte' && p.type !== 'fin') {
-      if (p.type === 'scene' && p.legende === 'haut') { if (cap.dataset.w !== m.txt + m.t0) { cap.textContent = m.txt; cap.dataset.w = m.txt + m.t0; cap.style.color = m.jaune ? '#FFD400' : '#fff'; } set(cap, { y: 420, s: mix(.75, 1, E.back(P(t, m.t0, m.t0 + .12))), o: 1, z: 50 }); } else {
+      if ((p.type === 'scene' || p.type === '3d') && p.legende === 'haut') { if (cap.dataset.w !== m.txt + m.t0) { cap.textContent = m.txt; cap.dataset.w = m.txt + m.t0; cap.style.color = m.jaune ? '#FFD400' : '#fff'; } set(cap, { y: 420, s: mix(.75, 1, E.back(P(t, m.t0, m.t0 + .12))), o: 1, z: 50 }); } else {
       if (cap.dataset.w !== m.txt + m.t0) { cap.textContent = m.txt; cap.dataset.w = m.txt + m.t0; cap.style.color = m.jaune ? '#FFD400' : '#fff'; }
       const kp = E.back(P(t, m.t0, m.t0 + .12));
       set(cap, { y: p.type === 'fin' ? 1580 : 1260, s: mix(.75, 1, kp), o: 1, z: 50 }); }
@@ -821,6 +833,7 @@ if (window.SPEC) {
   await Promise.all(['400 100px "Bodoni Moda"', 'italic 400 100px "Bodoni Moda"', '600 40px Inter', '700 40px Inter'].map(f => document.fonts.load(f)));
   await document.fonts.ready;
   await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+  if (window.WAIT3D) await window.WAIT3D;
   window.renderAt(+qs.get('t') || 0);
   window.READY = true;
 })();

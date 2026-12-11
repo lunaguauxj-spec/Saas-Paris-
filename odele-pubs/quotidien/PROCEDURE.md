@@ -42,6 +42,13 @@ Lire `journal.json`. Règles :
   parc, coiffeuse, vitrine — liste et réglages dans `img/decors/reglages.json`). Jamais le même décor deux
   vidéos de suite. Mélanger dans une même vidéo plans `scene`, gros plans et cartes. Les autres vidéos
   restent sur fond uni (formats d'aujourd'hui) : on alterne.
+- **Animation 3D** (demande du 11/12, style pub IA « cinéma ») : un avatar de dessin animé en 3D (homme fictif)
+  dans un bar, qui utilise vraiment le porte-cartes (fixé au dos du téléphone, il sort sa carte, il paye).
+  Modèle : `specs/2026-12-11-3d-portecartes.voix.json`, plans `{"type":"3d","plan":"<nom>"}` (liste en bas de
+  `troisd.js` : marre, poche, deborde, cadeau, aimant, sortie, paye, plate, sourire, trio). Au moins 1 vidéo 3D
+  tous les 2 jours, en changeant le texte, l'ordre des plans et le coloris mis en avant. Rendu ≈ 1,5 s par image
+  (≈ 18 min pour 25 s). Le porte-cartes 3D reprend la forme et les vrais coloris des photos ; la carte de fin
+  montre toujours la vraie photo. Publié avec `isAiGenerated: true`. Aucun autre produit n'a encore de modèle 3D.
 - Changer les angles de vue : alterner produit entier, gros plan (`anim: "gros"`), duo de coloris,
   grille, et **le portefeuille du lot croco montré seul** (images `pochette-croco-*`, voir `catalogue.json`).
 - Toutes les vidéos commencent par une accroche forte (situation, question, humour, mème, pov), jamais
