@@ -433,7 +433,7 @@ function adProd(cfg) {
   const side = [cut(cfg.colors[1 % n][1], cfg.w * .62), cut(cfg.colors[(2 % n)][1], cfg.w * .62)];
   // Coloris
   const cnt = el('a kick', ''); cnt.style.fontSize = '24px';
-  const words = cfg.colors.map(c => { const w = el('a serif it', c[0]); w.style.fontSize = Math.min(500, 2100 / c[0].length) + 'px'; w.style.letterSpacing = '-.035em'; return w; });
+  const words = cfg.colors.map(c => { const lab = c[3] || c[0]; const w = el('a serif it', lab); w.style.fontSize = Math.min(500, 2100 / lab.length) + 'px'; w.style.letterSpacing = '-.035em'; return w; });
   const imgs = cfg.colors.map(c => cut(c[1], cfg.w));
   const chip = el('a chip', '');
   const nm = el('a', cfg.end.join(' ')); nm.style.cssText += 'font-weight:600;font-size:44px;';
