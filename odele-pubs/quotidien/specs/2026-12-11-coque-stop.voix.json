@@ -1,0 +1,12 @@
+{"voix": "fr_FR-siwis-medium", "vitesse": 0.86,
+ "jaune": ["stop", "où", "fond", "poche", "siège", "même", "libres", "tien", "offerte", "bio"],
+ "segments": [
+  {"dit": "Stop ! Ton téléphone, il est où, là ?", "plans": [{"type": "carte", "fond": "#E3262F", "texte": "STOP ✋", "taille": 220}, {"type": "carte", "fond": "#111111", "texte": "TON TÉLÉPHONE,<br>IL EST OÙ ? 📱", "taille": 120}]},
+  {"dit": "Au fond du sac. Dans la poche. Sous le siège.", "plans": [{"type": "carte", "fond": "#FFFFFF", "ink": "#111111", "texte": "AU FOND<br>DU SAC 🙄", "taille": 140}, {"type": "carte", "fond": "#F6E7B0", "ink": "#111111", "texte": "DANS LA<br>POCHE 🧥", "taille": 140}, {"type": "carte", "fond": "#E3262F", "texte": "SOUS LE<br>SIÈGE 🚗", "taille": 140}]},
+  {"dit": "Et ta carte bleue ? Pareil.", "plans": [{"type": "carte", "fond": "#1F3A66", "texte": "ET TA CARTE ?<br>PAREIL 💳", "taille": 120}]},
+  {"dit": "Avec la coque bandoulière, téléphone et cartes, au même endroit.", "ecrit": "La coque bandoulière : téléphone + cartes, au même endroit.", "plans": [{"type": "produit", "img": "coque-noir", "pal": "noir", "anim": "zoom", "w": 560}, {"type": "produit", "img": "coque-bordeaux", "pal": "bordeaux", "anim": "gauche", "w": 560}, {"type": "produit", "img": "coque-rose", "pal": "rose", "anim": "tilt", "w": 560}]},
+  {"dit": "Portée sur toi. Les mains libres.", "plans": [{"type": "produit", "img": "coque-vert", "pal": "vert", "anim": "monte", "w": 560}, {"type": "produit", "img": "coque-violet", "pal": "violet", "anim": "droite", "w": 560}]},
+  {"dit": "Cinq coloris. Lequel est le tien ?", "ecrit": "5 coloris. Lequel est le tien ?", "plans": [{"type": "grille", "imgs": ["coque-noir", "coque-bordeaux", "coque-rose", "coque-violet", "coque-vert"], "pal": "rose", "w": 360}]},
+  {"dit": "Vingt-huit euros quatre-vingt-dix-huit, livraison offerte. Lien en bio !", "ecrit": "28,98 €, livraison offerte. Lien en bio !",
+   "plans": [{"type": "fin", "imgs": ["coque-bordeaux"], "pal": "bordeaux", "w": 520, "nom": "La coque bandoulière", "prix": "28,98 €", "chips": ["Livraison offerte", "−5 % dès 2 articles"]}]}
+ ]}
