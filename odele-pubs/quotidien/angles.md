@@ -14,8 +14,8 @@ Ton : direct, complice, tutoiement, phrases courtes. Jamais de promesse qu'on ne
 - **Les 2 premières secondes ne montrent jamais une offre ni un nom de produit** (bilan du 9/12 : les vidéos
   qui commencent par le produit et une offre sont regardées 1,3 à 2 s ; l'humour et les mèmes, 4 à 5,3 s).
   Commencer par une situation, une question, une réaction ou une blague. Prix et offre arrivent seulement à la fin.
-- Au moins 1 vidéo sur 2 utilise un angle « accroche forte » (humour, mème, pov, question). Le soir (19 h 30,
-  son tendance ajouté par la propriétaire), toujours un de ces angles.
+- Toutes les vidéos utilisent une accroche forte (humour, mème, pov, question, interpellation).
+- Plus de coque offerte depuis le 11/12/2026 : ne jamais l'annoncer.
 - Les délais de livraison ne permettent plus d'arriver avant Noël : à partir du 10/12, ne plus présenter
   un produit comme cadeau « pour Noël » ou « sous le sapin ». Dire « à offrir début janvier » ou parler d'autre chose.
 
@@ -32,7 +32,13 @@ Ton : direct, complice, tutoiement, phrases courtes. Jamais de promesse qu'on ne
 | petit-sac | Le portefeuille qui rentre dans les petits sacs | « Il rentre / dans les petits sacs. » | produit, raisons |
 | assorti | Le sac et son portefeuille assortis | « Le sac / et son portefeuille. » | produit, versus |
 | offre-lot | −5 % dès 2, −10 % dès 3 : composer son lot | « 2 articles ? / −5 %. 3 ? −10 %. » | raisons, avatar |
-| coque-offerte | Une coque offerte avec chaque sac | « 1 sac acheté, / 1 coque offerte. » | produit, avatar |
+| detache | Le portefeuille du lot croco montré seul, puis on révèle qu'il va avec un sac | « Attends… / regarde ce portefeuille. » | voixoff, produit |
+| stop-scroll | Interpellation directe + problème du quotidien | « STOP ✋ / Ton téléphone, il est où ? » | voixoff |
+| devine-prix | Faire deviner le prix en commentaire, réponse à la fin (prix réel du jour) | « Devine / le prix 👇 » | voixoff, produit |
+| erreur | L'erreur que tout le monde fait (gros portefeuille dans un petit sac, carte au fond du sac) | « L'erreur que / tout le monde fait. » | voixoff, raisons |
+| 3-facons | Trois façons de le porter (main, épaule, bandoulière) : seulement si c'est dans les faits | « 1 sac, / 3 façons. » | raisons, voixoff |
+| gros-plan | Gros plan matière / détail (effet croco, matelassage, fermoir) | « Regarde / ce détail. » | produit (anim gros), voixoff |
+| tenue | Quel coloris avec quelle tenue | « Avec une tenue noire, / tu prends quoi ? » | versus |
 | soiree | Le sac du soir / des fêtes | « Le sac du soir / qui garde sa forme. » | produit, versus |
 | couleur-humeur | Une couleur par humeur / par tenue | « Ta couleur / dit quoi de toi ? » | produit, versus |
 | pov | Situation vécue (POV : tu sors, tu as juste ton téléphone) | « POV : tu sors / avec juste ça. » | produit, avatar |

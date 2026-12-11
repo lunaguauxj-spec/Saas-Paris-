@@ -1,95 +1,129 @@
 {
-  "_lisez_moi": "Une entrée par vidéo publiée ou prévue. Les entrées du 6 et 7 décembre sont les posts déjà faits avant l'automatisation (prix de l'époque).",
-  "posts": [
-    {
-      "date": "2026-12-06",
-      "creneau": "midi",
-      "produit": "lot-croco",
-      "format": "video-lifestyle",
-      "angle": "paris",
-      "accroche": "Un après-midi à Paris avec le sac effet croco rouge",
-      "prix_affiche": "83,30 €",
-      "buffer_id": "6b1539b41c202fc1dc7864b3",
-      "statut": "publié"
-    },
-    {
-      "date": "2026-12-06",
-      "creneau": "soir",
-      "produit": "lot-croco",
-      "format": "video-lifestyle",
-      "angle": "cadeau-elle",
-      "accroche": "Un soir au marché de Noël avec le sac effet croco noir",
-      "prix_affiche": null,
-      "buffer_id": "6b1539ca8f3fff7d72e18258",
-      "statut": "publié"
-    },
-    {
-      "date": "2026-12-06",
-      "creneau": "soir",
-      "produit": "tous",
-      "format": "carrousel",
-      "angle": "cadeau-elle",
-      "accroche": "6 idées cadeaux pour elle",
-      "prix_affiche": "18,90 € à 83,30 €",
-      "buffer_id": "6b155dd21835e1e9e94fbf70",
-      "statut": "publié"
-    },
-    {
-      "date": "2026-12-07",
-      "creneau": "soir",
-      "produit": "lot-croco",
-      "format": "versus",
-      "angle": "sondage-coloris",
-      "accroche": "Rouge ou noir ?",
-      "prix_affiche": "141,61 € les deux lots",
-      "buffer_id": "6b1539ce1c202fc1dc78713a",
-      "statut": "publié"
-    },
-    {
-      "date": "2026-12-10",
-      "creneau": "midi",
-      "produit": "porte-cartes",
-      "format": "raisons",
-      "angle": "humour-pire",
-      "accroche": "Moi à la caisse pendant 3 minutes :",
-      "prix_affiche": "23,94 €",
-      "buffer_id": "6b19fd5fcd9f69c76fc28d2d",
-      "statut": "programmé (automatique, musique originale)"
-    },
-    {
-      "date": "2026-12-10",
-      "creneau": "soir",
-      "produit": "coque",
-      "format": "versus",
-      "angle": "pov-copine",
-      "accroche": "POV : ta copine veut la même.",
-      "prix_affiche": "28,98 €",
-      "buffer_id": "6b19fd7459e95c301960fb54",
-      "statut": "publié à 21h11 (au lieu de 19h30)",
-      "note": "Remplacée le 10/12 à 13h57 : portefeuille long plus fourni par EPROLO (toutes couleurs), produit en brouillon. Coque Rose vs Noir, asset 6b1aa19b28772946f0f8da0b. | 19h30 en échec : rappel Buffer impossible (pas d’appli Buffer reliée au téléphone). Publié en automatique à 21h11, sans son tendance : https://tiktok.com/@odele.maroquinerie/video/7717770135708241191"
-    },
-    {
-      "date": "2026-12-11",
-      "creneau": "midi",
-      "produit": "petit-portefeuille",
-      "format": "produit",
-      "angle": "petit-sac",
-      "accroche": "Petit sac, gros problème ?",
-      "statut": "programmé 12h30 (automatique, musique originale)",
-      "prix_affiche": "32,90 €",
-      "buffer_id": "6b1bbea1c1057e0cdfec814b"
-    },
-    {
-      "date": "2026-12-11",
-      "creneau": "soir",
-      "produit": "sac-boite",
-      "format": "versus",
-      "angle": "question-debat",
-      "accroche": "Elle a dit noir. Moi, beige.",
-      "statut": "programmé 19h30 (notification)",
-      "note": "Risque : la notification a échoué le 10/12 faute d’appli Buffer reliée au téléphone.",
-      "prix_affiche": "54,97 €",
-      "buffer_id": "6b1bc0fffed779e34349c6ec"
-    }
-  ]
+ "_lisez_moi": "Une entrée par vidéo publiée ou prévue. Les entrées du 6 et 7 décembre sont les posts déjà faits avant l'automatisation (prix de l'époque).",
+ "posts": [
+  {
+   "date": "2026-12-06",
+   "creneau": "midi",
+   "produit": "lot-croco",
+   "format": "video-lifestyle",
+   "angle": "paris",
+   "accroche": "Un après-midi à Paris avec le sac effet croco rouge",
+   "prix_affiche": "83,30 €",
+   "buffer_id": "6b1539b41c202fc1dc7864b3",
+   "statut": "publié"
+  },
+  {
+   "date": "2026-12-06",
+   "creneau": "soir",
+   "produit": "lot-croco",
+   "format": "video-lifestyle",
+   "angle": "cadeau-elle",
+   "accroche": "Un soir au marché de Noël avec le sac effet croco noir",
+   "prix_affiche": null,
+   "buffer_id": "6b1539ca8f3fff7d72e18258",
+   "statut": "publié"
+  },
+  {
+   "date": "2026-12-06",
+   "creneau": "soir",
+   "produit": "tous",
+   "format": "carrousel",
+   "angle": "cadeau-elle",
+   "accroche": "6 idées cadeaux pour elle",
+   "prix_affiche": "18,90 € à 83,30 €",
+   "buffer_id": "6b155dd21835e1e9e94fbf70",
+   "statut": "publié"
+  },
+  {
+   "date": "2026-12-07",
+   "creneau": "soir",
+   "produit": "lot-croco",
+   "format": "versus",
+   "angle": "sondage-coloris",
+   "accroche": "Rouge ou noir ?",
+   "prix_affiche": "141,61 € les deux lots",
+   "buffer_id": "6b1539ce1c202fc1dc78713a",
+   "statut": "publié"
+  },
+  {
+   "date": "2026-12-10",
+   "creneau": "midi",
+   "produit": "porte-cartes",
+   "format": "raisons",
+   "angle": "humour-pire",
+   "accroche": "Moi à la caisse pendant 3 minutes :",
+   "prix_affiche": "23,94 €",
+   "buffer_id": "6b19fd5fcd9f69c76fc28d2d",
+   "statut": "programmé (automatique, musique originale)"
+  },
+  {
+   "date": "2026-12-10",
+   "creneau": "soir",
+   "produit": "coque",
+   "format": "versus",
+   "angle": "pov-copine",
+   "accroche": "POV : ta copine veut la même.",
+   "prix_affiche": "28,98 €",
+   "buffer_id": "6b19fd7459e95c301960fb54",
+   "statut": "publié à 21h11 (au lieu de 19h30)",
+   "note": "Remplacée le 10/12 à 13h57 : portefeuille long plus fourni par EPROLO (toutes couleurs), produit en brouillon. Coque Rose vs Noir, asset 6b1aa19b28772946f0f8da0b. | 19h30 en échec : rappel Buffer impossible (pas d’appli Buffer reliée au téléphone). Publié en automatique à 21h11, sans son tendance : https://tiktok.com/@odele.maroquinerie/video/7717770135708241191"
+  },
+  {
+   "date": "2026-12-11",
+   "creneau": "midi",
+   "produit": "petit-portefeuille",
+   "format": "produit",
+   "angle": "petit-sac",
+   "accroche": "Petit sac, gros problème ?",
+   "statut": "programmé 12h30 (automatique, musique originale)",
+   "prix_affiche": "32,90 €",
+   "buffer_id": "6b1bbea1c1057e0cdfec814b"
+  },
+  {
+   "date": "2026-12-11",
+   "creneau": "soir",
+   "produit": "sac-boite",
+   "format": "versus",
+   "angle": "question-debat",
+   "accroche": "Elle a dit noir. Moi, beige.",
+   "statut": "programmé 19h30 (automatique, musique originale)",
+   "note": "Passé en automatique + musique le 11/12. Vidéo et légende refaites sans « coque offerte » (offre arrêtée le 11/12).",
+   "prix_affiche": "54,97 €",
+   "buffer_id": "6b1bc0fffed779e34349c6ec"
+  },
+  {
+   "date": "2026-12-11",
+   "creneau": "16h00",
+   "produit": "coque",
+   "format": "voixoff",
+   "angle": "stop-scroll",
+   "accroche": "STOP ✋ Ton téléphone, il est où ?",
+   "statut": "programmé 16h00 (automatique, voix off + musique, contenu IA)",
+   "prix_affiche": "28,98 €",
+   "buffer_id": "6b1bf9ad7b8c73c0b975f21e"
+  },
+  {
+   "date": "2026-12-11",
+   "creneau": "18h30",
+   "produit": "porte-cartes",
+   "format": "raisons",
+   "angle": "sans-sac",
+   "accroche": "Sortir ce soir sans sac ?",
+   "statut": "programmé 18h30 (automatique, musique originale)",
+   "prix_affiche": "23,94 €",
+   "buffer_id": "6b1bf9b4c8ba57817f874438"
+  },
+  {
+   "date": "2026-12-11",
+   "creneau": "21h30",
+   "produit": "lot-croco",
+   "format": "voixoff",
+   "angle": "detache",
+   "accroche": "Attends… regarde ce portefeuille.",
+   "statut": "programmé 21h30 (automatique, voix off + musique, contenu IA)",
+   "note": "Refait sans « coque offerte » (offre arrêtée le 11/12).",
+   "prix_affiche": "135,97 €",
+   "buffer_id": "6b1bf9b57b8c73c0b975f76f"
+  }
+ ]
 }

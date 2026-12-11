@@ -5,7 +5,7 @@ Neuf pubs verticales 1080×1920, 30 images/s, dans la DA du site (couleurs au d�
 | Pub | Durée | Idée |
 |---|---|---|
 | 1 | 15,5 s | « La maroquinerie qui change de couleur » : la page prend la teinte de chaque coloris (Noir, Marron, Bordeaux, Rose), puis les offres |
-| 2 | 13 s | « 1 sac acheté = 1 coque offerte » : ticket de caisse qui s'imprime, puis « C'est dans le sac. » |
+| 2 | 13 s | « 1 sac acheté = 1 coque offerte » (offre arrêtée le 11/12/2026, ne plus utiliser) : ticket de caisse qui s'imprime, puis « C'est dans le sac. » |
 | 3 | 11,2 s | ODELE en 3D, produits qui tombent dans les lettres, puis les 3 offres en cartes |
 | 4 | 12,3 s | Coque portefeuille : « Votre téléphone, en bandoulière. », 5 coloris, iPhone 11 à 14 Pro Max, offerte avec chaque sac |
 | 5 | 12,3 s | Portefeuille long clouté : « Plus besoin d'un sac ce soir. », 5 coloris |

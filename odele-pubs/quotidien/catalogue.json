@@ -1,10 +1,9 @@
 {
   "_lisez_moi": "Faits produits pour les vidéos TikTok quotidiennes. Le prix n'est PAS ici : il est lu chaque jour sur Shopify (handle). Les arguments ('faits') sont les seuls autorisés à l'écran et dans les textes. 'img' = fichier dans img/ (sans .webp), 'pal' = palette de ads.html, 'w' = largeur d'affichage du produit détouré.",
   "offres": {
-    "_note": "Vérifier chaque jour sur Shopify (remises actives, tag offre-coque) avant de les afficher.",
+    "_note": "Vérifier chaque jour sur Shopify (remises actives) avant de les afficher. Plus de coque offerte depuis le 11/12/2026 (décision de la propriétaire : trop de pertes) : ne jamais l'annoncer.",
     "livraison": "Livraison offerte",
     "lot": "−5 % dès 2 articles, −10 % dès 3",
-    "coque": "Une coque offerte avec chaque sac",
     "retours": "Retours sous 14 jours",
     "noel26": "−15 % avec le code de Noël reçu à l'inscription sur le site, une fois par personne, jusqu'au 31/12/2026"
   },
@@ -48,8 +47,7 @@
         "Se porte en bandoulière",
         "Rangement cartes intégré",
         "De l'iPhone 11 à l'iPhone 17 Pro Max (vérifier la liste des modèles sur Shopify)",
-        "5 coloris",
-        "Offerte avec chaque sac acheté"
+        "5 coloris"
       ],
       "cible": "Celle qui sort sans sac : téléphone, cartes, c'est tout."
     },
@@ -91,7 +89,8 @@
         "5 coloris"
       ],
       "cible": "Celle qui veut sortir le soir sans sac.",
-      "en_pause": "Depuis le 10/12/2026 : plus fourni par EPROLO (toutes couleurs), produit en brouillon sur Shopify. Ne pas l'utiliser dans les vidéos tant que ce champ existe."
+      "en_pause": "Depuis le 10/12/2026 : plus fourni par EPROLO (toutes couleurs), produit en brouillon sur Shopify. Ne pas l'utiliser dans les vidéos tant que ce champ existe.",
+      "statut": "En rupture depuis le 11/12/2026 : visible sur le site mais « Épuisé ». Ne pas le montrer en vidéo."
     },
     "petit-portefeuille": {
       "handle": "womens-wallet-instagram-womens-small-wallet-womens-premium",
@@ -190,7 +189,6 @@
         "Effet croco (similicuir : ne jamais écrire « cuir »)",
         "Garde sa forme",
         "À la main ou à l'épaule",
-        "Une coque offerte avec ce sac",
         "2 coloris"
       ],
       "cible": "Le sac des soirées et des fêtes."
@@ -222,12 +220,29 @@
       ],
       "faits": [
         "Sac effet croco livré avec son portefeuille assorti",
+        "Portefeuille effet croco à fermeture zippée (montrable seul avec les images « pochettes »)",
         "Trois compartiments",
-        "Une coque offerte avec ce sac",
         "3 coloris",
         "Similicuir : ne jamais écrire « cuir »"
       ],
-      "cible": "Le cadeau qui fait effet : deux pièces assorties."
+      "cible": "Le cadeau qui fait effet : deux pièces assorties.",
+      "pochettes": [
+        [
+          "Noir",
+          "pochette-croco-noir",
+          "noir"
+        ],
+        [
+          "Marron",
+          "pochette-croco-marron",
+          "marron"
+        ],
+        [
+          "Rouge",
+          "pochette-croco-rouge",
+          "rouge"
+        ]
+      ]
     }
   }
 }

@@ -1,0 +1,12 @@
+{"voix": "fr_FR-siwis-medium", "vitesse": 0.88,
+ "jaune": ["attends", "regarde", "avec", "assortis", "compartiments", "bio"],
+ "segments": [
+  {"dit": "Attends… regarde ce portefeuille.", "plans": [{"type": "carte", "fond": "#111111", "texte": "ATTENDS… 👀", "taille": 170}, {"type": "produit", "img": "pochette-croco-rouge", "pal": "rouge", "anim": "zoom", "w": 820}]},
+  {"dit": "Effet croco, fermeture zippée.", "plans": [{"type": "produit", "img": "pochette-croco-noir", "pal": "noir", "anim": "tilt", "w": 820}, {"type": "produit", "img": "pochette-croco-marron", "pal": "marron", "anim": "gauche", "w": 820}]},
+  {"dit": "Il est livré avec son sac.", "plans": [{"type": "produit", "img": "croco-rouge", "pal": "rouge", "anim": "monte", "w": 700}]},
+  {"dit": "Le sac et le portefeuille, assortis.", "plans": [{"type": "duo", "imgs": ["croco-noir", "croco-marron"], "pal": "noir", "w": 560}]},
+  {"dit": "Trois compartiments à l'intérieur.", "plans": [{"type": "produit", "img": "croco-marron", "pal": "marron", "anim": "droite", "w": 700}]},
+  {"dit": "Noir, marron ou rouge.", "plans": [{"type": "produit", "img": "croco-noir", "pal": "noir", "anim": "zoom", "w": 700}, {"type": "produit", "img": "croco-marron", "pal": "marron", "anim": "zoom", "w": 700}, {"type": "produit", "img": "croco-rouge", "pal": "rouge", "anim": "zoom", "w": 700}]},
+  {"dit": "Le sac et son portefeuille, cent trente-cinq euros quatre-vingt-dix-sept, livraison offerte. Lien en bio !", "ecrit": "Le sac et son portefeuille, 135,97 €, livraison offerte. Lien en bio !",
+   "plans": [{"type": "fin", "imgs": ["croco-rouge"], "pal": "rouge", "w": 620, "nom": "Le sac croco + portefeuille", "prix": "135,97 €", "chips": ["Livraison offerte", "−5 % dès 2 articles"]}]}
+ ]}

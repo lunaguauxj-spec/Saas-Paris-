@@ -1,15 +1,19 @@
-# TikTok ODELE : 2 vidéos par jour (12 h 30 et 19 h 30, heure de Paris)
+# TikTok ODELE : 6 vidéos par jour (heure de Paris)
 
-Procédure suivie chaque matin par la tâche programmée. Publication directe sur le compte
+Procédure suivie chaque matin par la tâche programmée (9 h 47). Publication directe sur le compte
 TikTok **odele.maroquinerie** via Buffer (organisation « My organization », canal TikTok
-`6b15392e5ead0a865d305438`). Validé par la propriétaire le 9/12/2026 : publication sans
-validation préalable, 2 vidéos par jour, avatars IA autorisés comme présentatrice.
+`6b15392e5ead0a865d305438`). Validé par la propriétaire : publication sans validation préalable,
+avatars IA autorisés comme présentatrice (toujours signalés comme contenu IA).
 
-Mise à jour du 9/12/2026 (choix de la propriétaire) :
-- **12 h 30 : publication automatique**, avec une musique originale composée par `musique.py` (libre de droits).
-- **19 h 30 : notification** (Buffer envoie un rappel sur son téléphone). Vidéo **sans musique** : elle choisit
-  un son tendance dans la bibliothèque TikTok et publie. La légende (description + hashtags) est entièrement
-  rédigée par toi : elle n'a rien à écrire.
+Mise à jour du 11/12/2026 (demande de la propriétaire : « spamme TikTok », 5 à 10 vidéos par jour,
+tous les angles changés, avec musique) :
+- **6 créneaux : 11 h 00, 12 h 30, 16 h 00, 18 h 30, 20 h 00, 21 h 30.** Tous en **publication automatique**,
+  tous **avec une musique originale** (`musique.py`) ou une voix off (`voixoff.py`, qui ajoute déjà la musique).
+  Plus aucun créneau en notification (le rappel sur téléphone ne marche pas : pas d'appareil relié à Buffer).
+- Pourquoi 6 et pas 10 : Buffer gratuit = 10 posts programmés maximum, et TikTok pousse moins un compte
+  qui publie des vidéos qui se ressemblent. 6 vidéos vraiment différentes valent mieux que 10 quasi identiques.
+- **Plus de coque offerte** (décision du 11/12/2026 : trop de pertes). Ne jamais l'annoncer, ni à l'écran,
+  ni à l'oral, ni dans la légende.
 - Ne jamais récupérer ni intégrer une musique venant de TikTok ou d'un artiste (droits d'auteur).
 
 ## 1. Lire l'état réel de la boutique (Shopify)
@@ -19,34 +23,39 @@ Mise à jour du 9/12/2026 (choix de la propriétaire) :
 - Remises actives : n'afficher une offre que si elle existe aujourd'hui.
   - « Livraison offerte » : remise « Livraison offerte sur toutes les commandes » active.
   - « −5 % dès 2 articles, −10 % dès 3 » : les deux remises « Offre par lot » actives.
-  - « Une coque offerte avec chaque sac » : seulement sur les produits qui ont le tag `offre-coque`.
+  - Coque offerte : **offre arrêtée le 11/12/2026**, ne plus jamais l'afficher.
   - Code de Noël NOEL26 (−15 % via l'inscription sur le site) : seulement jusqu'au 31/12/2026, et le dire ainsi.
     Ne jamais écrire le code lui-même dans la vidéo (il est donné à l'inscription).
-- Produit en rupture ou archivé : ne pas le montrer.
+- Produit en rupture (« Épuisé », ex. portefeuille long depuis le 11/12), brouillon ou archivé : ne pas le montrer.
 
-## 2. Choisir les 2 vidéos du jour
+## 2. Choisir les 6 vidéos du jour
 
 Lire `journal.json`. Règles :
 
-- Jamais le même produit aux deux créneaux du même jour.
-- Un même couple produit + angle : pas avant 10 jours.
-- Varier les formats sur la semaine : `produit` (tous les coloris), `versus` (1 ou 2 ?), `raisons` (3 raisons),
-  `avatar` (vidéo de la présentatrice IA, voir 4). Pas deux fois le même format d'affilée.
-- 12 h 30 : plutôt un angle « découverte / utilité », mais avec une accroche situation ou question (pas le produit d'abord).
-  19 h 30 : toujours un angle « accroche forte » (humour, mème, pov, question), voir les règles de `angles.md`.
+- 6 vidéos, 6 angles différents, au moins 4 produits différents. Un produit au plus 2 fois par jour,
+  et alors avec 2 angles **et** 2 formats différents, pas à deux créneaux qui se suivent.
+- Un même couple produit + angle : pas avant 7 jours.
+- Formats : `produit`, `versus`, `raisons`, `voixoff` (voix off + sous-titres mot à mot), `avatar` (voir 4).
+  Jamais deux fois le même format d'affilée. Chaque jour : au moins 2 voix off et au moins 1 versus.
+- Changer les angles de vue : alterner produit entier, gros plan (`anim: "gros"`), duo de coloris,
+  grille, et **le portefeuille du lot croco montré seul** (images `pochette-croco-*`, voir `catalogue.json`).
+- Toutes les vidéos commencent par une accroche forte (situation, question, humour, mème, pov), jamais
+  par le produit ou une offre. Prix et offre seulement à la fin.
 - Lundi : tout angle dont les vidéos sont regardées moins de 2 s en moyenne sur 2 essais est mis de côté 2 semaines.
 - Angles disponibles : `angles.md`. En adapter un ou en créer un nouveau, dans les règles de `angles.md`.
 
 ## 3. Fabriquer la vidéo
 
-1. Écrire `quotidien/specs/AAAA-MM-JJ-midi.json` ou `-soir.json` (formats ci-dessous).
+1. Écrire `quotidien/specs/AAAA-MM-JJ-HHMM.json` (ou `.voix.json` pour une voix off ; formats ci-dessous).
 2. `cd odele-pubs && node render.cjs spec quotidien/specs/<fichier>.json 0.5,2,4,6,8,<fin-0.5>`
    → `out/<nom>.mp4` + planche `sheet-<nom>.jpg`.
 3. **Regarder la planche** : textes lisibles, rien de coupé, prix et offres justes, rien dans les zones
    rouges (interface TikTok). Corriger et refaire sinon.
-4. **Vidéo de 12 h 30 seulement** : ajouter la musique
+4. **Toutes les vidéos** ont du son : formats `produit` / `versus` / `raisons` →
    `python3 -I musique.py mux out/<nom>.mp4 out/<nom>-son.mp4` et publier `out/<nom>-son.mp4`.
-   La vidéo de 19 h 30 reste muette (le son est ajouté dans TikTok).
+   Voix off → `python3 -I voixoff.py quotidien/specs/<nom>.voix.json` donne `out/<nom>-final.mp4`
+   (voix + musique + sous-titres) : publier celui-là, avec `isAiGenerated: true` (voix de synthèse).
+   Modèle de voix off : `specs/2026-12-11-2130.voix.json` (types de plans : carte, produit, duo, grille, fin).
 
 Formats de spec (`img`, `pal`, `w` et coloris : prendre ceux de `catalogue.json`) :
 
@@ -77,9 +86,9 @@ et `price` = « Dès 23,94 € », le plus bas des deux).
 
 1. `upload_asset` (fichier sur disque : nom + taille exacte, puis `curl --fail-with-body -X PUT --data-binary @fichier "<url>"`).
 2. `create_post` : `channelId` TikTok, `mode: "customScheduled"`,
-   `schedulingType: "automatic"` pour 12 h 30, `schedulingType: "notification"` pour 19 h 30 (rappel demandé par la propriétaire),
-   `dueAt` = aujourd'hui 12:30:00 ou 19:30:00 avec le décalage de Paris (+01:00 en hiver, +02:00 en été),
-   `metadata.tiktok`: `{ "title": "…", "isBrandOrganic": true, "isAiGenerated": <true si avatar> }`.
+   `schedulingType: "automatic"` pour tous les créneaux,
+   `dueAt` = aujourd'hui à l'heure du créneau avec le décalage de Paris (+01:00 en hiver, +02:00 en été),
+   `metadata.tiktok`: `{ "title": "…", "isBrandOrganic": true, "isAiGenerated": <true si avatar ou voix off> }`.
    Si l'heure est déjà passée, ne pas publier ce créneau (le noter dans le journal).
 3. Texte du post (légende) :
    - 1re ligne = accroche ou question qui donne envie de commenter.
@@ -88,12 +97,12 @@ et `price` = « Dès 23,94 € », le plus bas des deux).
    - 4 à 6 hashtags : 2 larges (#maroquinerie #sacamain…), 2 de niche (#portefeuillefemme…), 1 de saison
      (#ideecadeau, sans « Noël » à partir du 10/12, #saintvalentin à partir de mi-janvier), #odele.
    - Pas de prix barré, pas de « stock limité » ni de compte à rebours inventés, pas de « livré avant Noël ».
-   - Pour 19 h 30, la légende doit être complète et prête à coller : la propriétaire ne fait que choisir le son.
-4. Vérifier avec `list_posts` que les 2 posts sont bien « scheduled ».
+4. Vérifier avec `list_posts` que les 6 posts sont bien « scheduled » (si Buffer refuse pour la limite
+   de 10 posts programmés, publier ce qui passe et le noter).
 
 ## 6. Garder la trace
 
-- Ajouter les 2 entrées à `journal.json` (date, créneau, produit, format, angle, accroche, prix affiché,
+- Ajouter les 6 entrées à `journal.json` (date, créneau, produit, format, angle, accroche, prix affiché,
   id du post Buffer, statut).
 - Une fois par semaine (le lundi) : `list_posts` avec `includeMetrics: true` sur les 7 derniers jours,
   noter vues / likes / commentaires par post dans `journal.json`, et écrire 3 lignes dans
