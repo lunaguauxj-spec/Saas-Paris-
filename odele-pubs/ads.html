@@ -825,7 +825,7 @@ function adVoixoff(cfg) {
     }
     // Logo discret en haut (sous la barre TikTok) sur les plans filmés ; grande signature sur les plans « marque »
     const filme = p.type === '3d' || p.type === 'scene';
-    set(logo, { y: 215, o: filme && !p.marque ? .92 : 0, z: 55 });
+    set(logo, { y: 215, o: filme && !p.marque && p.logo !== false ? .92 : 0, z: 55 });
     if (p.marque) { const km = E.out(P(lt, d * .25, d * .25 + .5)), kz = P(lt, d - .25, d); set(marque, { y: 1330 + (1 - km) * 40, s: mix(.9, 1, km), o: km * (1 - kz), z: 54 }); }
     else set(marque, { o: 0, z: 54 });
     // Sous-titre mot par mot

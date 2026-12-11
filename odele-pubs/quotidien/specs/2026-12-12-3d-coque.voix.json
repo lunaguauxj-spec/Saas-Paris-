@@ -18,7 +18,8 @@
     {
      "type": "3d",
      "histoire": "coque",
-     "plan": "arrivee"
+     "plan": "arrivee",
+     "logo": false
     }
    ]
   },

@@ -127,7 +127,7 @@ export async function init(canvas) {
         const a = (i - 2) * .25; c.g.position.set((i - 2) * .088, .3 + Math.sin(t * 1.4 + i) * .01 + (i % 2) * .03, -Math.abs(i - 2) * .07);
         c.g.rotation.set(-.05, Math.PI - a * .6 + Math.sin(t + i) * .12 + mix(-.3, .3, E.inOut(k)), (i - 2) * .05); c.sangle(null);
       });
-      R.camera(V(mix(-.1, .1, E.inOut(k)), .36, mix(1.5, 1.35, E.inOut(k))), V(0, .3, -.06), 30, t, { shake: .3, aperture: .006 });
+      R.camera(V(mix(-.06, .06, E.inOut(k)), .37, mix(1.95, 1.8, E.inOut(k))), V(0, .31, -.06), 30, t, { shake: .3, aperture: .004 });
       R.draw(St.scene, { bloom: .2, vig: .25, warm: .6 });
     },
   };
