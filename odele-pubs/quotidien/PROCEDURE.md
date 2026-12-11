@@ -37,6 +37,11 @@ Lire `journal.json`. Règles :
 - Un même couple produit + angle : pas avant 7 jours.
 - Formats : `produit`, `versus`, `raisons`, `voixoff` (voix off + sous-titres mot à mot), `avatar` (voir 4).
   Jamais deux fois le même format d'affilée. Chaque jour : au moins 2 voix off et au moins 1 versus.
+- **Décors réalistes** (demande du 11/12) : chaque jour, au moins 3 vidéos sur 6 avec des plans `scene`
+  (le vrai produit détouré posé dans un lieu réel : terrasse, restaurant le soir, bar, bureau, lit, banc de
+  parc, coiffeuse, vitrine — liste et réglages dans `img/decors/reglages.json`). Jamais le même décor deux
+  vidéos de suite. Mélanger dans une même vidéo plans `scene`, gros plans et cartes. Les autres vidéos
+  restent sur fond uni (formats d'aujourd'hui) : on alterne.
 - Changer les angles de vue : alterner produit entier, gros plan (`anim: "gros"`), duo de coloris,
   grille, et **le portefeuille du lot croco montré seul** (images `pochette-croco-*`, voir `catalogue.json`).
 - Toutes les vidéos commencent par une accroche forte (situation, question, humour, mème, pov), jamais
@@ -56,6 +61,16 @@ Lire `journal.json`. Règles :
    Voix off → `python3 -I voixoff.py quotidien/specs/<nom>.voix.json` donne `out/<nom>-final.mp4`
    (voix + musique + sous-titres) : publier celui-là, avec `isAiGenerated: true` (voix de synthèse).
    Modèle de voix off : `specs/2026-12-11-2130.voix.json` (types de plans : carte, produit, duo, grille, fin).
+   Modèle avec décors réalistes : `specs/2026-12-11-1830-scene.voix.json`. Plan
+   `{"type":"scene","decor":"resto-soir","img":"card-noir","anim":"approche|pan|pose|recul","legende":"haut"}`
+   (position, taille et lumière reprises de `img/decors/reglages.json` ; `imgs` + `pos` pour 2 produits).
+   `"decor"` marche aussi sur la carte `fin` (décor flouté derrière le prix). Sur la planche, vérifier que le
+   produit est posé sur la surface (pas en l'air, pas sur un objet du décor) et sous y = 1600.
+   Les décors sont des photos générées par IA (le produit, lui, est toujours la vraie photo) : toute vidéo
+   avec un plan `scene` est publiée avec `isAiGenerated: true`.
+   Nouveaux décors (facultatif) : `decors.py` (modèle d'image libre, sur processeur, ~1 min 45 par décor ;
+   il faut d'abord installer torch + diffusers et télécharger le modèle, voir l'en-tête du fichier).
+   Ne jamais faire dessiner un produit ODELE par le modèle.
 
 Formats de spec (`img`, `pal`, `w` et coloris : prendre ceux de `catalogue.json`) :
 
@@ -80,7 +95,8 @@ et `price` = « Dès 23,94 € », le plus bas des deux).
 - La présentatrice parle au nom de la marque (« chez ODELE… »). Jamais de faux avis, jamais « je l'ai acheté »,
   jamais de faux témoignage client.
 - Toujours publier avec `isAiGenerated: true`.
-- S'il n'y a pas de vidéo avatar valable, prendre un autre format.
+- S'il n'y a pas de vidéo avatar valable, prendre un autre format. Au 11/12/2026 : le quota IA de Canva est épuisé
+  jusqu'au 1er janvier 2027, donc pas de nouvel avatar avant ; la propriétaire en veut dès que c'est possible.
 
 ## 5. Publier (Buffer)
 

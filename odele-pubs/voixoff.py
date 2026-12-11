@@ -30,6 +30,9 @@ def tts(texte, voix, vitesse, out):
 def poids(mot):
     return max(1, len(re.findall(r'[aeiouyàâäéèêëîïôöûùü]+', mot.lower()))) + (0.6 if re.search(r'[,.:;!?…]$', mot) else 0)
 
+REGLAGES = json.load(open(os.path.join(DIR, 'img', 'decors', 'reglages.json'))) if os.path.exists(os.path.join(DIR, 'img', 'decors', 'reglages.json')) else {}
+
+
 def main():
     src = sys.argv[1]
     S = json.load(open(src))
@@ -43,6 +46,8 @@ def main():
         audio.append((t, a))
         ps = seg['plans']
         for i, p in enumerate(ps):
+            if p.get('type') == 'scene':  # réglages par défaut du décor (img/decors/reglages.json)
+                p = {**REGLAGES.get(p['decor'], {}), **p}
             q = dict(p); q['t0'] = round(t + d * i / len(ps), 3); q['t1'] = round(t + d * (i + 1) / len(ps), 3)
             plans.append(q)
         ws = (seg.get('ecrit') or seg['dit']).split()

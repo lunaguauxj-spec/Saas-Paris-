@@ -1,0 +1,117 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "jaune": [
+  "sac",
+  "aimant",
+  "main",
+  "bio"
+ ],
+ "segments": [
+  {
+   "dit": "Ce soir, tu sors sans sac ?",
+   "plans": [
+    {
+     "type": "scene",
+     "decor": "soiree-bokeh",
+     "img": "card-noir",
+     "anim": "approche",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Juste ton téléphone et tes cartes.",
+   "plans": [
+    {
+     "type": "scene",
+     "decor": "resto-soir",
+     "imgs": [
+      "card-camel",
+      "card-noir"
+     ],
+     "pos": [
+      [
+       750,
+       1590
+      ],
+      [
+       890,
+       1615
+      ]
+     ],
+     "anim": "pan",
+     "legende": "haut",
+     "w": 240
+    }
+   ]
+  },
+  {
+   "dit": "Le porte-cartes se fixe par aimant au dos du téléphone.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "card-noir",
+     "pal": "noir",
+     "anim": "gros",
+     "w": 720
+    },
+    {
+     "type": "scene",
+     "decor": "bureau",
+     "img": "card-jaune",
+     "anim": "pose",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Tes cartes restent toujours sous la main.",
+   "plans": [
+    {
+     "type": "scene",
+     "decor": "terrasse-paris",
+     "img": "card-camel",
+     "anim": "recul",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Noir, camel ou jaune.",
+   "plans": [
+    {
+     "type": "grille",
+     "imgs": [
+      "card-noir",
+      "card-camel",
+      "card-jaune"
+     ],
+     "pal": "camel",
+     "w": 560
+    }
+   ]
+  },
+  {
+   "dit": "Vingt-trois euros quatre-vingt-quatorze, livraison offerte. Lien en bio !",
+   "ecrit": "23,94 €, livraison offerte. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "resto-soir",
+     "imgs": [
+      "card-noir"
+     ],
+     "pal": "noir",
+     "w": 560,
+     "nom": "Le porte-cartes magnétique",
+     "prix": "23,94 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ]
+  }
+ ]
+}

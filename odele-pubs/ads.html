@@ -412,9 +412,8 @@ const PRODUCTS = {
     chips: ['Cartes, billets et monnaie', 'Fermoir doré, bien fermé', 'Livraison express offerte'],
   },
   7: {
-    // Attention : le fichier card-camel est jaune et card-jaune est camel (vérifié sur les photos des variantes Shopify)
     hook: ['Votre carte,', 'toujours sous la main.'], end: ['Le porte-cartes', 'magnétique'], price: '18,90 €', w: 520,
-    colors: [['Noir', 'card-noir', 'noir'], ['Jaune', 'card-camel', 'jaune'], ['Camel', 'card-jaune', 'camel']],
+    colors: [['Noir', 'card-noir', 'noir'], ['Jaune', 'card-jaune', 'jaune'], ['Camel', 'card-camel', 'camel']],
     chips: ['Se fixe par aimant au dos', 'Type MagSafe, conçu pour iPhone 12', 'Livraison express offerte'],
   },
   8: {
@@ -749,7 +748,7 @@ function adVoixoff(cfg) {
   let shown = null;
   window.renderAt = t => {
     grain.style.backgroundImage = `url(${grains[Math.floor(t * 24) % 4]})`;
-    const P0 = plans.find(o => t >= o.p.t0 && t < o.p.t1) || plans[plans.length - 1];
+    const P0 = plans.find(o => t >= o.p.t0 && t < o.p.t1) || [...plans].reverse().find(o => t >= o.p.t0) || plans[0];  // pause entre 2 phrases : on garde le plan en cours
     if (shown !== P0) { if (shown) shown.box.style.display = 'none'; P0.box.style.display = 'block'; shown = P0; }
     const p = P0.p, lt = t - p.t0, d = p.t1 - p.t0, k = clamp(lt / d);
     // Caméra à la main : petit tremblement + coup de zoom à chaque changement de plan
@@ -765,7 +764,8 @@ function adVoixoff(cfg) {
       if (a === 'pan') { cx = mix(70, -70, E.inOut(k)); cs *= 1.08; }
       if (a === 'pose') { cs *= mix(1.04, 1.1, k); drop = (1 - E.out(P(lt, 0, .45))) * -260; }
       if (a === 'recul') cs *= mix(1.18, 1.0, E.out(k));
-      P0.d.style.transform = `translate(${cx * .45 + shx * .5}px,${cy + shy * .5}px) scale(${cs * 1.06})`;
+      const dy = p.dy || 0, cov = 1 + 2 * Math.abs(dy) / 1920;
+      P0.d.style.transform = `translate(${cx * .45 + shx * .5}px,${cy + dy * cs + shy * .5}px) scale(${cs * 1.06 * cov})`;
       P0.items.forEach((it, i) => {
         const ax = 540 + (it.x - 540) * cs + cx + shx * .5, ay = 960 + (it.y - 960) * cs + shy * .5;
         const s2 = (p.echelle || 1) * cs, hgt = it.e.naturalHeight / it.e.naturalWidth * (p.w || 520) * s2;

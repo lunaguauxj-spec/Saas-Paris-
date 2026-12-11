@@ -1,0 +1,50 @@
+{
+ "_lisez_moi": "Où poser le produit dans chaque décor (coordonnées écran 1080x1920). y = point de contact (bas du produit), à garder sous 1600 (au-delà, l'interface TikTok le cache). Repris automatiquement par voixoff.py pour les plans « scene » qui ne les précisent pas. « fond_seulement » : décor utilisable seulement flouté derrière la carte de fin. « filtre » : léger accord de lumière (jamais assez fort pour changer la couleur du produit).",
+ "banc-parc": {
+  "x": 560,
+  "y": 1250,
+  "w": 520,
+  "filtre": "brightness(.96) sepia(.1)"
+ },
+ "bureau": {
+  "x": 780,
+  "y": 1590,
+  "w": 440
+ },
+ "coiffeuse": {
+  "x": 400,
+  "y": 1620,
+  "w": 400
+ },
+ "lit-matin": {
+  "x": 560,
+  "y": 1520,
+  "w": 520
+ },
+ "resto-soir": {
+  "x": 860,
+  "y": 1600,
+  "w": 340,
+  "filtre": "brightness(.86) sepia(.14) contrast(1.05)"
+ },
+ "rue-paris": {
+  "fond_seulement": true
+ },
+ "soiree-bokeh": {
+  "x": 540,
+  "y": 1600,
+  "w": 520,
+  "filtre": "brightness(.86) sepia(.14) contrast(1.05)"
+ },
+ "terrasse-paris": {
+  "x": 530,
+  "y": 1420,
+  "w": 440,
+  "filtre": "brightness(.98) sepia(.08)"
+ },
+ "vitrine": {
+  "x": 560,
+  "y": 1140,
+  "w": 300
+ }
+}

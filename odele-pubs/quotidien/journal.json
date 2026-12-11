@@ -106,12 +106,13 @@
    "date": "2026-12-11",
    "creneau": "18h30",
    "produit": "porte-cartes",
-   "format": "raisons",
+   "format": "voixoff",
    "angle": "sans-sac",
-   "accroche": "Sortir ce soir sans sac ?",
-   "statut": "programmé 18h30 (automatique, musique originale)",
+   "accroche": "Ce soir, tu sors sans sac ?",
+   "statut": "programmé 18h30 (automatique, voix off + musique, contenu IA)",
    "prix_affiche": "23,94 €",
-   "buffer_id": "6b1bf9b4c8ba57817f874438"
+   "buffer_id": "6b1bf9b4c8ba57817f874438",
+   "note": "Remplacée à 16h par la 1re vidéo en décors réalistes (bar, restaurant, bureau, terrasse)."
   },
   {
    "date": "2026-12-11",

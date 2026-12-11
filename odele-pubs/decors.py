@@ -6,6 +6,14 @@ MIT + LCM-LoRA openrail++), sur processeur. Sortie : img/decors/<nom>.jpg en 108
 
   MODELES=<dossier> python decors.py [nom ...]      (sans nom : tous les décors manquants de DECORS)
 
+Installation (une fois par machine, ~6 Go) :
+  python3 -m venv sd && . sd/bin/activate && pip install torch diffusers transformers accelerate safetensors peft pillow
+  puis télécharger depuis huggingface.co dans <MODELES>/rv : SG161222/Realistic_Vision_V5.1_noVAE (model_index.json,
+  scheduler/, text_encoder/, tokenizer/, unet/), dans <MODELES>/rv/vae : stabilityai/sd-vae-ft-mse (config.json +
+  diffusion_pytorch_model.safetensors), dans <MODELES>/lcm : latent-consistency/lcm-lora-sdv1-5.
+Après génération : regarder chaque décor, jeter ceux avec des personnes ou des objets bizarres, puis noter dans
+img/decors/reglages.json où poser le produit (x, y du point de contact, w, filtre).
+
 Les vidéos qui utilisent un décor généré sont publiées avec isAiGenerated: true.
 Le modèle n'est jamais utilisé pour dessiner un produit ODELE (ce serait tromper sur la marchandise).
 """
@@ -17,13 +25,14 @@ import numpy as np
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 MOD = os.environ.get('MODELES', '/tmp/modeles')
-STYLE = ('RAW photo, vertical smartphone photo, photorealistic, natural light, shallow depth of field, '
+STYLE = ('close-up, the empty surface fills the bottom half of the photo, seen from slightly above, '
+         'RAW photo, vertical smartphone photo, photorealistic, natural light, shallow depth of field, '
          'film grain, high detail, 35mm')
 NEG = ('people in foreground, person, hands, face, text, letters, logo, watermark, bag, handbag, purse, wallet, '
        'phone, cartoon, illustration, render, 3d, cgi, painting, deformed, blurry foreground, lowres, oversaturated')
 # Chaque décor laisse une surface libre en bas de l'image (à ~60-75 % de la hauteur) pour y poser le produit.
 DECORS = {
-    'terrasse-paris': 'empty round white marble bistro table in the foreground, Paris café terrace on the sidewalk, '
+    'terrasse-paris': 'top of an empty round white marble bistro table in the foreground, single tabletop, Paris café terrace on the sidewalk, '
                       'wicker chairs, haussmann buildings blurred in the background, late afternoon golden sun',
     'resto-soir': 'empty dark wooden restaurant table in the foreground, warm candle light, wine glass in the back, '
                   'cosy restaurant at night, warm bokeh lights in the background',
@@ -41,8 +50,6 @@ DECORS = {
                'plants and soft beige walls blurred in the background',
     'soiree-bokeh': 'empty black lacquered bar counter in the foreground, elegant cocktail bar at night, '
                     'golden fairy lights bokeh in the background',
-    'gare': 'empty metal bench in the foreground, parisian train station hall with large glass roof, '
-            'travellers blurred far in the background, daylight',
 }
 
 
