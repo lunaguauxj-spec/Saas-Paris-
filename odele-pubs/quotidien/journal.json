@@ -125,6 +125,19 @@
    "note": "Refait sans « coque offerte » (offre arrêtée le 11/12).",
    "prix_affiche": "135,97 €",
    "buffer_id": "6b1bf9b57b8c73c0b975f76f"
+  },
+  {
+   "date": "2026-12-11",
+   "creneau": "20:30",
+   "produit": "porte-cartes",
+   "format": "voixoff-3d",
+   "angle": "3d-histoire",
+   "note": "Animation 3D : avatar fictif qui en a marre de son gros portefeuille, on lui offre le porte-cartes, il le fixe au téléphone et paye au bar. 25 s.",
+   "buffer_id": "6b1c3a6ba005c256b605792e",
+   "heure": "20:30",
+   "spec": "specs/2026-12-11-3d-portecartes.voix.json",
+   "asset": "6b1c3a0f6ec9333dc19156b3",
+   "isAiGenerated": true
   }
  ]
 }
