@@ -703,7 +703,10 @@ function adVoixoff(cfg) {
     .vgrain{position:absolute;inset:0;z-index:60;mix-blend-mode:overlay;opacity:.10;pointer-events:none;background-size:540px 960px;}
     .vvig{position:absolute;inset:0;z-index:59;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%);}
     .vname{font-family:'Inter';font-weight:700;font-size:50px;}
-    .vprice{font-family:'Inter';font-weight:800;font-size:150px;letter-spacing:-.02em;}`;
+    .vprice{font-family:'Inter';font-weight:800;font-size:150px;letter-spacing:-.02em;}
+    .vdecor{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;transform-origin:50% 50%;}
+    .vombre{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));filter:blur(6px);}
+    .vfondu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 60%,rgba(0,0,0,.35));pointer-events:none;}`;
   document.head.appendChild(css);
   // Grain « filmé » : 4 textures de bruit
   const grains = [0, 1, 2, 3].map(() => { const c = document.createElement('canvas'); c.width = 270; c.height = 480; const x = c.getContext('2d'), d = x.createImageData(270, 480);
@@ -717,7 +720,22 @@ function adVoixoff(cfg) {
       box.style.background = p.fond; const c = el('vcard', p.texte, box); c.style.color = p.ink || '#fff'; c.style.fontSize = (p.taille || 130) + 'px';
       return { p, box, c };
     }
+    if (p.type === 'scene') {
+      // Décor réaliste (img/decors/<decor>.jpg) + vrai produit détouré posé dedans, avec ombre de contact
+      const d = el('vdecor', null, box, 'img'); d.src = `img/decors/${p.decor}.jpg`;
+      const items = (p.imgs || [p.img]).map((n, i) => {
+        const sh = el('vombre', null, box), e = cut(n, p.w || 520, box);
+        e.style.filter = `drop-shadow(0 18px 22px rgba(0,0,0,.35)) ${p.filtre || 'brightness(.97) contrast(1.03) saturate(.96)'}`;
+        return { e, sh, x: (p.pos && p.pos[i] ? p.pos[i][0] : p.x ?? 540), y: (p.pos && p.pos[i] ? p.pos[i][1] : p.y ?? 1180) };
+      });
+      el('vfondu', null, box);
+      return { p, box, d, items };
+    }
     box.style.background = `linear-gradient(180deg, ${C[0]}, ${mixC(C[0], C[1], .18)})`;
+    if (p.decor) {  // fond = décor flouté + voile clair (carte de fin, plan produit « dans la vraie vie »)
+      const d = el('vdecor', null, box, 'img'); d.src = `img/decors/${p.decor}.jpg`; d.style.filter = 'blur(14px) brightness(1.05)'; d.style.transform = 'scale(1.1)';
+      const v = el('vplan', null, box); v.style.display = 'block'; v.style.background = `linear-gradient(180deg, ${C[0]}cc, ${C[0]}99 45%, ${C[0]}dd)`;
+    }
     el('vglow', null, box);
     const imgs = (p.type === 'produit' ? [p.img] : p.imgs).map(n => cut(n, p.w || 700, box));
     let fin = null;
@@ -739,6 +757,23 @@ function adVoixoff(cfg) {
     const punch = 1 + .07 * (1 - E.out(P(lt, 0, .18)));
     if (p.type === 'carte') {
       P0.c.style.transform = `translate(${shx * .6}px,${shy * .6}px) scale(${punch * (1 + .03 * k)})`;
+    } else if (p.type === 'scene') {
+      // Caméra : « approche » (on avance vers la table), « pan » (travelling latéral, parallaxe), « pose » (le produit est posé)
+      const a = p.anim || 'approche';
+      let cs = punch, cx = 0, cy = 0, drop = 0;
+      if (a === 'approche') cs *= mix(1.0, 1.16, E.inOut(k));
+      if (a === 'pan') { cx = mix(70, -70, E.inOut(k)); cs *= 1.08; }
+      if (a === 'pose') { cs *= mix(1.04, 1.1, k); drop = (1 - E.out(P(lt, 0, .45))) * -260; }
+      if (a === 'recul') cs *= mix(1.18, 1.0, E.out(k));
+      P0.d.style.transform = `translate(${cx * .45 + shx * .5}px,${cy + shy * .5}px) scale(${cs * 1.06})`;
+      P0.items.forEach((it, i) => {
+        const ax = 540 + (it.x - 540) * cs + cx + shx * .5, ay = 960 + (it.y - 960) * cs + shy * .5;
+        const s2 = (p.echelle || 1) * cs, hgt = it.e.naturalHeight / it.e.naturalWidth * (p.w || 520) * s2;
+        set(it.e, { x: ax, y: ay - hgt / 2 + drop, s: s2, o: P(lt, i * .08, i * .08 + .1), z: 3 + i });
+        const kk = drop ? 1 - Math.min(1, -drop / 260) : 1;
+        it.sh.style.width = (p.w || 520) * s2 * .95 + 'px'; it.sh.style.height = (p.w || 520) * s2 * .16 + 'px';
+        set(it.sh, { x: ax, y: ay - 6, s: 1, o: .9 * kk, z: 2 });
+      });
     } else if (p.type === 'produit') {
       const a = p.anim || 'zoom', e0 = P0.imgs[0]; let o = { x: 540 + shx, y: 900 + shy, s: punch };
       if (a === 'zoom') o.s *= mix(.92, 1.12, k);
@@ -767,9 +802,10 @@ function adVoixoff(cfg) {
     // Sous-titre mot par mot
     const m = cfg.mots.find(w => t >= w.t0 && t < w.t1);
     if (m && p.type !== 'carte' && p.type !== 'fin') {
+      if (p.type === 'scene' && p.legende === 'haut') { if (cap.dataset.w !== m.txt + m.t0) { cap.textContent = m.txt; cap.dataset.w = m.txt + m.t0; cap.style.color = m.jaune ? '#FFD400' : '#fff'; } set(cap, { y: 420, s: mix(.75, 1, E.back(P(t, m.t0, m.t0 + .12))), o: 1, z: 50 }); } else {
       if (cap.dataset.w !== m.txt + m.t0) { cap.textContent = m.txt; cap.dataset.w = m.txt + m.t0; cap.style.color = m.jaune ? '#FFD400' : '#fff'; }
       const kp = E.back(P(t, m.t0, m.t0 + .12));
-      set(cap, { y: p.type === 'fin' ? 1580 : 1260, s: mix(.75, 1, kp), o: 1, z: 50 });
+      set(cap, { y: p.type === 'fin' ? 1580 : 1260, s: mix(.75, 1, kp), o: 1, z: 50 }); }
     } else set(cap, { o: 0, z: 50 });
   };
 }
