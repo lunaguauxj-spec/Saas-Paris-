@@ -7,6 +7,9 @@ avatars IA autorisés comme présentatrice (toujours signalés comme contenu IA)
 
 Mise à jour du 11/12/2026 (demande de la propriétaire : « spamme TikTok », 5 à 10 vidéos par jour,
 tous les angles changés, avec musique) :
+- **2 à 3 vidéos avec avatar réaliste par jour (consigne du 12/12 : « 2 ou 3 vidéos avec avatar par jour »)**, parmi les
+  6 : histoires `3d/histoires/*-r.js` (avatar `humain.js`), ex. `sac-boite-r` (entrée/rue), `coque-r` (marché de Noël).
+  Les autres créneaux : formats photos réels. Un même produit pas deux fois à moins de 4 h d'écart.
 - **6 créneaux : 12 h 30, 14 h 00, 16 h 00, 18 h 30, 20 h 00, 21 h 30** (consigne du 12/12 : « poste à partir de midi », plus rien avant 12 h). Tous en **publication automatique**,
   tous **avec une musique originale** (`musique.py`) ou une voix off (`voixoff.py`, qui ajoute déjà la musique).
   Plus aucun créneau en notification (le rappel sur téléphone ne marche pas : pas d'appareil relié à Buffer).

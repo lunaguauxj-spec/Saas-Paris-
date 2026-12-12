@@ -1,0 +1,108 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Les filles au marché de Noël ✖️ les mains pleines 🎄",
+ "jaune": [
+  "sans",
+  "bandoulière",
+  "chocolat",
+  "zippée",
+  "portefeuille",
+  "coloris",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Ce soir, marché de Noël. Et elle sort sans sac.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque-r",
+     "plan": "arrivee",
+     "logo": false
+    }
+   ]
+  },
+  {
+   "dit": "Juste son téléphone, dans sa coque Odèle, en bandoulière.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque-r",
+     "plan": "bandouliere",
+     "legende": "haut",
+     "marque": true
+    }
+   ],
+   "ecrit": "Juste son téléphone, dans sa coque ODELE, en bandoulière."
+  },
+  {
+   "dit": "Un chocolat chaud à la main, et rien d'autre à porter.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque-r",
+     "plan": "chocolat",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Sa carte ? Rangée dans la poche zippée, au dos.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque-r",
+     "plan": "zip",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Elle paie, sans sortir de portefeuille.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque-r",
+     "plan": "paye",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Pour de nombreux modèles de téléphone, en cinq coloris.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque-r",
+     "plan": "cinq",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "La coque portefeuille Odèle, lien en bio.",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "resto-soir",
+     "imgs": [
+      "coque-bordeaux",
+      "coque-rose"
+     ],
+     "pal": "bordeaux",
+     "w": 440,
+     "nom": "La coque portefeuille à bandoulière",
+     "prix": "28,98 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ],
+   "ecrit": "La coque portefeuille ODELE, lien en bio."
+  }
+ ]
+}
