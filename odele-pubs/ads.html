@@ -700,6 +700,8 @@ function adVoixoff(cfg) {
     .vcard{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 90px;font-family:'Inter';font-weight:800;line-height:1.05;letter-spacing:-.01em;text-transform:uppercase;white-space:normal;}
     .vcap{position:absolute;left:0;top:0;width:1080px;text-align:center;font-family:'Inter';font-weight:800;font-size:104px;text-transform:uppercase;color:#fff;
       -webkit-text-stroke:14px #111;paint-order:stroke fill;text-shadow:0 10px 24px rgba(0,0,0,.35);white-space:nowrap;z-index:50;}
+    .vacc{position:absolute;left:0;top:0;width:1080px;padding:0 70px;box-sizing:border-box;text-align:center;font-family:'Inter';font-weight:800;font-size:66px;line-height:1.12;color:#fff;
+      -webkit-text-stroke:10px #111;paint-order:stroke fill;text-shadow:0 6px 20px rgba(0,0,0,.4);white-space:normal;z-index:56;}
     .vgrain{position:absolute;inset:0;z-index:60;mix-blend-mode:overlay;opacity:.10;pointer-events:none;background-size:540px 960px;}
     .vvig{position:absolute;inset:0;z-index:59;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%);}
     .vname{font-family:'Inter';font-weight:700;font-size:50px;}
@@ -759,6 +761,8 @@ function adVoixoff(cfg) {
     return { p, box, imgs, fin };
   });
   const cap = el('vcap', '');
+  // Accroche fixe en haut (format « article caché ») : reste du début jusqu'à la carte de fin
+  const acc = cfg.accroche ? el('vacc', cfg.accroche) : null;
   // Marque : petit logo ODELE en haut des plans filmés + grande signature sur les plans « marque »
   const logo = el('vlogo', 'ODELE');
   const marque = el('vmarque', '<b>ODELE</b><i>MAROQUINERIE</i>');
@@ -825,7 +829,8 @@ function adVoixoff(cfg) {
     }
     // Logo discret en haut (sous la barre TikTok) sur les plans filmés ; grande signature sur les plans « marque »
     const filme = p.type === '3d' || p.type === 'scene';
-    set(logo, { y: 215, o: filme && !p.marque && p.logo !== false ? .92 : 0, z: 55 });
+    set(logo, { y: 215, o: filme && !p.marque && p.logo !== false && !acc ? .92 : 0, z: 55 });
+    if (acc) set(acc, { y: 360, o: p.type === 'fin' ? 1 - P(lt, 0, .3) : 1, z: 56 });
     if (p.marque) { const km = E.out(P(lt, d * .25, d * .25 + .5)), kz = P(lt, d - .25, d); set(marque, { y: 1330 + (1 - km) * 40, s: mix(.9, 1, km), o: km * (1 - kz), z: 54 }); }
     else set(marque, { o: 0, z: 54 });
     // Sous-titre mot par mot

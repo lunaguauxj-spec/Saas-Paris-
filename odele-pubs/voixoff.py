@@ -41,7 +41,10 @@ def main():
     jaune = {j.lower() for j in S.get('jaune', [])}
     t, audio, sr, plans, mots = 0.25, [], 22050, [], []
     for n, seg in enumerate(S['segments']):
-        a, sr = tts(seg['dit'], S.get('voix', 'fr_FR-siwis-medium'), S.get('vitesse', 0.9), os.path.join(tmp, f'{n:02d}.wav'))
+        if 'silence' in seg:  # plan sans voix (musique seule), durée fixe en secondes
+            a = np.zeros(int(seg['silence'] * sr), dtype=np.float32)
+        else:
+            a, sr = tts(seg['dit'], S.get('voix', 'fr_FR-siwis-medium'), S.get('vitesse', 0.9), os.path.join(tmp, f'{n:02d}.wav'))
         d = len(a) / sr
         audio.append((t, a))
         ps = seg['plans']
@@ -50,8 +53,8 @@ def main():
                 p = {**REGLAGES.get(p['decor'], {}), **p}
             q = dict(p); q['t0'] = round(t + d * i / len(ps), 3); q['t1'] = round(t + d * (i + 1) / len(ps), 3)
             plans.append(q)
-        ws = (seg.get('ecrit') or seg['dit']).split()
-        tot = sum(poids(w) for w in ws); acc = 0
+        ws = (seg.get('ecrit') or seg.get('dit', '')).split()
+        tot = sum(poids(w) for w in ws) or 1; acc = 0
         for w in ws:
             p0 = acc / tot; acc += poids(w)
             clean = re.sub(r'[,.:;…]+$', '', w)
@@ -71,6 +74,7 @@ def main():
     with wave.open(vw, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(voix.tobytes())
     spec = {'format': 'voixoff', 'dur': dur, 'plans': plans, 'mots': mots}
+    if S.get('accroche'): spec['accroche'] = S['accroche']
     sp = os.path.join(tmp, nom + '.json'); json.dump(spec, open(sp, 'w'), ensure_ascii=False)
     mid = [round(x, 2) for x in (0.4, dur * .2, dur * .4, dur * .6, dur * .8, dur - .4)]
     subprocess.run(['node', os.path.join(DIR, 'render.cjs'), 'spec', sp, ','.join(map(str, mid))], check=True)
@@ -80,7 +84,8 @@ def main():
     muet = os.path.join(DIR, 'out', nom + '.mp4'); final = os.path.join(DIR, 'out', nom + '-final.mp4')
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', muet, '-i', vw, '-i', mus, '-filter_complex',
                     '[1:a]highpass=f=80,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,volume=1.6,asplit=2[v1][v2];'
-                    '[2:a]volume=0.13[m];[m][v1]sidechaincompress=threshold=0.05:ratio=6:attack=20:release=300[md];'
+                    f'[2:a]volume={S.get("musique", 0.13)}[m];'
+                    '[m][v1]sidechaincompress=threshold=0.05:ratio=6:attack=20:release=300[md];'
                     '[v2][md]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]',
                     '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-crf', '23', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-shortest', final], check=True)
     print(final)

@@ -1,0 +1,13 @@
+{
+ "accroche": "NE MONTRE SURTOUT PAS ÇA à ta mère 😱🤫…",
+ "musique": 0.55,
+ "tenue_fin": 2.6,
+ "segments": [
+  { "silence": 3.0, "plans": [ { "type": "3d", "histoire": "housse-noel", "plan": "intro" } ] },
+  { "silence": 3.2, "plans": [ { "type": "3d", "histoire": "housse-noel", "plan": "ouvre" } ] },
+  { "silence": 2.6, "plans": [ { "type": "3d", "histoire": "housse-noel", "plan": "revele", "marque": true } ] },
+  { "silence": 2.2, "plans": [ { "type": "3d", "histoire": "housse-noel", "plan": "interieur" } ] },
+  { "silence": 2.4, "plans": [ { "type": "3d", "histoire": "housse-noel", "plan": "duo" } ] },
+  { "silence": 0.6, "plans": [ { "type": "fin", "decor": "noel-table", "imgs": ["box-noir", "box-beige"], "pal": "noir", "w": 520, "nom": "Le sac boîte effet croco", "prix": "54,97 €", "chips": ["Livraison offerte", "−5 % dès 2 articles"] } ] }
+ ]
+}
