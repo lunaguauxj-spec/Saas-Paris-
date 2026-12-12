@@ -31,13 +31,26 @@ export async function chargerHumain(nom, { tenue = {}, peau = null } = {}) {
   root.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
+    // cheveux : pas d'ombre portée sur eux-mêmes (sinon gros carrés d'ombre visibles en gros plan)
+    if (/hair|lash|brow/i.test(o.name)) o.receiveShadow = false;
+    // cheveux en « cartes » plates : chaque carte était éclairée différemment (gros pavés visibles).
+    // normales recalculées depuis le centre du crâne → éclairage continu sur toute la chevelure
+    if (/hair/i.test(o.name)) {
+      const g = o.geometry = o.geometry.clone(); g.computeBoundingBox(); const bb = g.boundingBox, c = bb.getCenter(new THREE.Vector3());
+      c.y -= (bb.max.y - bb.min.y) * .25;
+      const pa = g.attributes.position, nr = new Float32Array(pa.count * 3), v = new THREE.Vector3();
+      for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).sub(c).normalize(); nr[i * 3] = v.x; nr[i * 3 + 1] = v.y; nr[i * 3 + 2] = v.z; }
+      g.setAttribute('normal', new THREE.BufferAttribute(nr, 3));
+    }
     const src = Array.isArray(o.material) ? o.material : [o.material];
     const mats = src.map(m => m.clone());
     for (const mt of mats) {
       // le nom du maillage décide (plusieurs maillages partagent souvent le matériau « body »)
       const n = (/hair|lash|brow|body|face|eye|skin|shirt|suit|pant|cloth|heel|sneak|sock|zip|top|jacket|coat|dress/i.test(o.name) ? o.name : mt.name).toLowerCase();
       mt.metalness = 0; mt.metalnessMap = null;
-      if (/hair|lash|brow/.test(n)) { mt.opacity = 1; mt.transparent = false; mt.alphaTest = .35; mt.alphaToCoverage = true; mt.side = THREE.DoubleSide; mt.roughness = .55; mt.roughnessMap = null; }
+      // textures lissées (certains fichiers imposent un filtrage « au plus proche » : carrés visibles en gros plan)
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap', 'alphaMap', 'emissiveMap']) { const t = mt[k]; if (t) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; } }
+      if (/hair|lash|brow/.test(n)) { mt.opacity = 1; mt.transparent = false; mt.alphaTest = .5; mt.alphaToCoverage = false; mt.side = THREE.DoubleSide; mt.roughness = .78; mt.roughnessMap = null; mt.envMapIntensity = .35; mt.normalMap = null; }
       else if (/body|face|skin|eye/.test(n)) { mt.roughnessMap = null; mt.roughness = .52; if (peau) mt.color.set(peau); }
       else { mt.roughnessMap = null; mt.roughness = .92; mt.envMapIntensity = .5; if (mt.normalScale) mt.normalScale.setScalar(.6); }
       for (const [re, c] of Object.entries(tenue)) if (new RegExp(re, 'i').test(o.name)) teinter(mt, c);
@@ -152,6 +165,12 @@ export async function chargerHumain(nom, { tenue = {}, peau = null } = {}) {
   };
   // matrice monde de la main + point de prise au creux de la paume
   H.prise = (S, dec = V(0, .085, .03)) => { const c = B[S + 'Hand']; c.updateMatrixWorld(true); return { m: c.matrixWorld.clone(), p: dec.clone().applyMatrix4(c.matrixWorld), q: wq(c) }; };
+  // repère monde réel de la main après pose : poignet o, direction des doigts f, latéral lat, normale sortant de la paume n
+  H.repere = S => {
+    const h = B[S + 'Hand']; h.updateMatrixWorld(true); const q = wq(h), bs = rest[S].basis;
+    const ax = i => new THREE.Vector3().setFromMatrixColumn(bs, i).applyQuaternion(q).normalize();
+    return { o: wp(h), f: ax(0), lat: ax(1), n: ax(2) };
+  };
   H.point = nm => wp(B[nm]);
   return H;
 }

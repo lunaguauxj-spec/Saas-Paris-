@@ -87,7 +87,7 @@ def main():
                     f'[2:a]volume={S.get("musique", 0.13)}[m];'
                     '[m][v1]sidechaincompress=threshold=0.05:ratio=6:attack=20:release=300[md];'
                     '[v2][md]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]',
-                    '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-crf', '23', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-shortest', final], check=True)
+                    '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-tune', 'film', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-shortest', final], check=True)
     print(final)
 
 if __name__ == '__main__':

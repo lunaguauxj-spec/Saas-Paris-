@@ -69,7 +69,7 @@ export function makeEntree(R, o = {}) {
     [[-.42, .07, .05, '#e8b860'], [-.3, .055, .045, '#d48a9a'], [.12, .06, .06, '#c9c2e0']].forEach(([x, h, w2, cap]) => { const b = mesh(new RoundedBoxGeometry(w2, h * 1.4, w2 * .7, 3, .01), verre); b.position.set(x, .837 + h * .7, -.05); consoleG.add(b); const c = mesh(new THREE.CylinderGeometry(.012, .012, .025, 16), new THREE.MeshStandardMaterial({ color: cap, metalness: .7, roughness: .25 })); c.position.set(x, .837 + h * 1.4 + .012, -.05); consoleG.add(c); });
   }
   // vide-poche + plante
-  const coupe = mesh(new THREE.CylinderGeometry(.08, .05, .03, 32), std('#2a2522', .3)); coupe.position.set(-.3, .855, .02); consoleG.add(coupe);
+  const coupe = mesh(new THREE.CylinderGeometry(.08, .05, .03, 32), std('#2a2522', .3)); coupe.position.set(-.3, .855, .02); coupe.name = 'vide-poche'; consoleG.add(coupe);
   const pot = mesh(new THREE.CylinderGeometry(.12, .09, .3, 32), std('#c9b9a4', .8)); pot.position.set(-1.25, .15, -.85); scene.add(pot);
   const feuilleM = std('#2f5a3a', .6, { side: THREE.DoubleSide }); const rr = srnd(3);
   for (let i = 0; i < 22; i++) { const f = mesh(new THREE.SphereGeometry(.09, 12, 8), feuilleM); f.scale.set(.35, 1, .06); const a = rr() * TAU, h = .45 + rr() * .7; f.position.set(-1.25 + Math.cos(a) * .15 * rr(), h, -.85 + Math.sin(a) * .15 * rr()); f.rotation.set((rr() - .5) * 1.4, a, (rr() - .5) * 1.2); scene.add(f); }
