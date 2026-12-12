@@ -1,0 +1,33 @@
+# Accroches (hooks) à réutiliser
+
+Source : TikTok de référence envoyé le 12/12 (@arty_ecom, « 10 hook à tester pour tes produits »,
+https://vm.tiktok.com/ZN8CtTkXS/). Le principe : une phrase courte en gros texte sur la première seconde,
+qui donne envie de rester. On change d'accroche à chaque vidéo et on note dans `journal.json` laquelle a
+servi, pour voir lesquelles marchent le mieux.
+
+Règles ODELE qui restent valables : jamais « cuir » (similicuir), jamais « cabas », pas de fausse rareté
+ni de faux avis, pas de marque de luxe citée, un avatar ne se fait jamais passer pour une vraie cliente.
+
+## Les 10 modèles (tels que dans la vidéo)
+
+| # | Modèle | Version ODELE (exemples) |
+|---|--------|--------------------------|
+| 1 | NE MONTRE PAS ça à ta copine | « NE MONTRE PAS ça à ta copine… » (idée cadeau : sac boîte, petit portefeuille) |
+| 2 | Arrête d'acheter des trucs inutiles | « Arrête d'acheter des sacs qui ne ferment pas » / « Arrête de fouiller ton sac pendant 10 minutes » |
+| 3 | Envoie ça à ton pote qui… | « Envoie ça à ta pote qui perd TOUJOURS ses clés au fond de son sac » / « … qui a un portefeuille énorme » |
+| 4 | « C'est juste ton PRODUIT » | « C'est juste un portefeuille », qu'ils disaient… |
+| 5 | Le cadeau parfait | « Le cadeau parfait pour elle (et à moins de 35 €) » — seulement avec le vrai prix du jour |
+| 6 | Les NICHE ont BESOIN de ça | « Celles qui ont toujours leur téléphone en main ont BESOIN de ça » (coque porte-cartes) |
+| 7 | Accros de NICHE, je l'ai fait pour vous | « Les accros aux petites pochettes de soirée, je l'ai fait pour vous » |
+| 8 | NICHE X Action | « Les filles qui sortent ce soir X 1 sac pour tout » / « Pochette de soirée X gros portefeuille » |
+| 9 | « Trop dur d'offrir un cadeau aux NICHE » | « Trop dur d'offrir un cadeau à ma mère » → le sac boîte |
+| 10 | POV : tu viens d'acheter ton PRODUIT | « POV : tu viens d'acheter ton petit portefeuille ODELE » (scène fictive, jamais présentée comme une vraie cliente) |
+
+## Comment s'en servir dans les vidéos
+
+- Dans la spec `*.voix.json`, la première phrase (`"dit"`) ou le premier `"ecrit"` reprend l'accroche,
+  et elle s'affiche en gros dès la 1re seconde.
+- Associer l'accroche à l'histoire : n° 3 avec le sac boîte (clés perdues), n° 7 / n° 8 avec le petit
+  portefeuille (pochette qui ne ferme pas), n° 6 avec la coque porte-cartes, n° 1 / n° 5 / n° 9 pour les
+  idées cadeaux (lot croco).
+- Varier : ne pas réutiliser la même accroche deux jours de suite.

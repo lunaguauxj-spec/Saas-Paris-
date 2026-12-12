@@ -62,6 +62,8 @@ Lire `journal.json`. Règles :
   Personnages conseillés : Louise (tailleur), Elizabeth, Megan, Jody, Sophie ; un par histoire, varier.
   Pas d'expressions faciales : privilégier plans moyens, de dos / par-dessus l'épaule, mains et produit.
   Grain croco : textures tirées des vraies photos produit (`prepCrocoPhoto`, `prepSacBoitePhoto` dans objets.js).
+- **Accroches (consigne du 12/12)** : ouvrir chaque vidéo par une accroche tirée de `quotidien/ACCROCHES.md`
+  (10 modèles « hooks » + versions ODELE), une différente à chaque vidéo, notée dans `journal.json`.
 - **Vocabulaire (consigne du 12/12)** : ne jamais dire ni écrire « cabas » (« c'est pas beau ») : dire « sac »
   (« son grand sac », « son sac de tous les jours »).
 - **Mettre en valeur la marque ODELE (consigne du 11/12)** dans chaque vidéo : la voix dit « Odèle » au moins 2 fois
