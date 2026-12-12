@@ -112,8 +112,8 @@ export async function init(canvas) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#140d09'); scene.environment = R.env; scene.environmentIntensity = .25;
   // table en bois (noyer chaud), arrière-plan bokeh
   const bois = woodTex('#5a3a24', 21, 1024, 256, 5); bois.repeat.set(2, 3);
-  const table = mesh(new THREE.PlaneGeometry(4, 2.2), new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: bois, roughness: .42, clearcoat: .35, clearcoatRoughness: .3 }));
-  table.rotation.x = -Math.PI / 2; table.position.z = -.2; scene.add(table);
+  const table = mesh(new THREE.PlaneGeometry(4, 4.4), new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: bois, roughness: .42, clearcoat: .35, clearcoatRoughness: .3 }));
+  table.rotation.x = -Math.PI / 2; table.position.z = .1; scene.add(table);
   const fond = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 7.47), new THREE.MeshBasicMaterial({ map: fondBokeh(), toneMapped: false })); fond.position.set(0, .9, -2.6); scene.add(fond);
   // lumière : lampe chaude à gauche, contre-jour doré (sapin) à droite, ambiance basse
   scene.add(new THREE.HemisphereLight('#ffd9b0', '#2a160c', .35));
@@ -153,6 +153,7 @@ export async function init(canvas) {
       const k = clamp((lt - .15) / (d - .3)) * .82; // on coupe avant que la housse soit tout à fait à plat
       housse.visible = true; housse.poser(k); sac.visible = true; sac2.visible = false;
       const cam = V(.04, mix(.36, .33, E.sine(clamp(lt / d))), mix(1.3, 1.18, E.sine(clamp(lt / d))));
+      sac.visible = k > .22; // le sac n'apparaît qu'une fois le col ouvert (sinon l'anse dépasse)
       sac.position.set(0, 0, 0); sac.photo('noir', mix(.55, 1, E.inOut(P(k, .35, 1)))); sac.face(cam); lum(0, E.inOut(P(k, .3, 1))); scintille(t);
       R.camera(cam, V(0, .14, 0), 30, t, { shake: .45, aperture: .012, maxblur: .016 });
       R.draw(scene, { bloom: .5, vig: .45, warm: 1 });
@@ -185,10 +186,10 @@ export async function init(canvas) {
     duo(lt, d, t) {
       const k = E.inOut(clamp(lt / d));
       housse.visible = false; sac.visible = true; sac2.visible = true; lum(0, 1); scintille(t);
-      sac.position.set(-.15, 0, -.03); sac.photo('noir', 1); sac.face(V(0, 0, 1));
-      sac2.position.set(.15, 0, .03); sac2.photo('beige', 1); sac2.face(V(0, 0, 1));
-      const cam = V(mix(-.05, .05, k), .36, mix(1.6, 1.5, k));
-      R.camera(cam, V(0, .13, 0), 30, t, { shake: .35, aperture: .012, maxblur: .016 });
+      sac.position.set(-.11, 0, -.06); sac.photo('noir', 1); sac.face(V(0, 0, 1));
+      sac2.position.set(.12, 0, .05); sac2.photo('beige', 1); sac2.face(V(0, 0, 1));
+      const cam = V(mix(-.05, .05, k), .4, mix(1.72, 1.62, k));
+      R.camera(cam, V(0, .14, 0), 30, t, { shake: .35, aperture: .012, maxblur: .016 });
       R.draw(scene, { bloom: .45, vig: .45, warm: 1 });
     },
   };
