@@ -31,3 +31,18 @@ ni de faux avis, pas de marque de luxe citée, un avatar ne se fait jamais passe
   portefeuille (pochette qui ne ferme pas), n° 6 avec la coque porte-cartes, n° 1 / n° 5 / n° 9 pour les
   idées cadeaux (lot croco).
 - Varier : ne pas réutiliser la même accroche deux jours de suite.
+
+## Format de référence n° 2 : « POV déballage » (TikTok envoyé le 12/12, https://vm.tiktok.com/ZN8Cto4Sw/)
+
+Vidéo de 10 s, sans visage, vue « à la première personne » (on ne voit que les mains) :
+1. Accroche en gros texte du début à la fin : « NE MONTRE SURTOUT PAS ÇA à une Mère 😱🤫… » (modèle n° 1).
+2. 0–3 s : deux mains tiennent un paquet en papier kraft devant le sapin ; coupe aux ciseaux, papier déchiré.
+3. 3–5 s : le produit sort du paquet (révélation).
+4. 5–8 s : utilisation immédiate en gros plan (on branche, on allume…).
+5. 8–10 s : l'effet « waouh » dans la pièce, plan large, lumière de Noël.
+6. Légende : « Commente « noel » si vous le voulez ! » → appel à commenter (bon pour l'algorithme).
+
+Adaptation ODELE : mains seules (évite le problème des visages sans expression), paquet kraft avec ruban,
+le sac boîte / petit portefeuille / lot croco en 3D fidèle qui sort du papier, ouverture du fermoir, sac porté
+à l'épaule devant un miroir, puis carte de fin. Accroche « NE MONTRE SURTOUT PAS ÇA à ta mère… » ; légende
+« Commente « ODELE » si tu le veux ». Ne pas promettre de livraison avant Noël.
