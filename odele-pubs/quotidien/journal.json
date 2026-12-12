@@ -172,9 +172,10 @@
       "format": "voixoff",
       "angle": "photos-portee-ouverte",
       "accroche": "Celles qui ont TOUJOURS leur téléphone à la main ont BESOIN de ça",
-      "statut": "validé ; envoi vers Buffer refusé par le filtre de sécurité automatique, à programmer 16h00 dès que l'envoi est autorisé",
+      "statut": "programmé 16h00 (validé par la propriétaire : « tu postes toi », rien avant midi)",
       "prix_affiche": "28,98 €",
-      "spec": "specs/2026-12-12-1600-coque-photos.voix.json"
+      "spec": "specs/2026-12-12-1600-coque-photos.voix.json",
+      "buffer_id": "6b1d25b06424bceeb20f83f8"
     },
     {
       "date": "2026-12-12",
