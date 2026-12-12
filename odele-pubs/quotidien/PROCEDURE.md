@@ -169,3 +169,20 @@ et `price` = « Dès 23,94 € », le plus bas des deux).
 - Buffer refuse l'envoi (permissions, canal déconnecté, limite de 10 posts programmés) : ne rien inventer,
   noter l'erreur dans le journal. Le message de fin de la session doit expliquer ce qu'il faut faire.
 - Un prix ou une offre n'a pas pu être vérifié : ne pas l'afficher.
+
+## Qualité des vidéos avatar (leçons du 12/12, après les retours de la propriétaire)
+
+- Net avant tout : vérifier chaque plan en pleine résolution (`crop3d.cjs`), pas seulement la planche réduite.
+- Téléphone tenu : jamais un téléphone qui flotte avec une main amenée dessus en IK. Le poser DANS la paume avec
+  `H.repere('Right')` (voir `porterTel` dans `3d/histoires/sac-boite-r.js`) : dos contre la paume, doigts tendus derrière,
+  pouce sur l'écran. Aucun doigt ne doit traverser l'objet.
+- Clips Mixamo : « Idle » se tord beaucoup → rester dans sa portion calme (`calme(t)`). « Standing_Idle » est en fait
+  une fin de marche, « Standing_Idle_02 » / « Texting_While_Standing » sont cassés sur ce personnage : ne pas les utiliser.
+- Caméra : rester dans le décor (le côté droit de l'entrée n'a pas de mur → image noire). Préférer par-dessus l'épaule,
+  profil, 3/4 face. Pas de plongée sur le dessus de la tête.
+- Les objets ne s'interpénètrent pas (téléphone debout dans le sac boîte, sac posé sur la console et pas sur un objet).
+- Pas d'objets « jouets » (primitives colorées) en gros plan.
+- Sous-titre « haut » (y 420) : cadrer pour que le visage soit sous y ≈ 700.
+- Photos fournisseur pour de nouveaux angles : `img/photos/FOURNISSEUR.md` (seulement les coloris vendus).
+- Buffer : 10 posts programmés au maximum en même temps (offre actuelle).
+- Jamais « cabas » : dire « sac » / « grand sac ».
