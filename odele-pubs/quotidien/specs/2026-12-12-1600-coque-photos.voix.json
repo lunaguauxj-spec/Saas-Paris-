@@ -1,0 +1,138 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "accroche": "Celles qui ont TOUJOURS leur téléphone à la main ont BESOIN de ça 📱",
+ "jaune": [
+  "besoin",
+  "bandoulière",
+  "cartes",
+  "sac",
+  "vert",
+  "offerte",
+  "deux",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Celles qui ont toujours leur téléphone à la main ont besoin de ça.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/coque/fourn-02",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "La coque portefeuille Odèle, à porter en bandoulière.",
+   "ecrit": "La coque portefeuille ODELE, à porter en bandoulière.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/coque/fourn-01",
+     "anim": "recul",
+     "marque": true
+    }
+   ]
+  },
+  {
+   "dit": "Derrière, une pochette pour tes cartes.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/coque/fourn-06",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "Téléphone et cartes au même endroit : plus besoin de sac pour sortir.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/coque/fourn-03",
+     "anim": "gauche"
+    },
+    {
+     "type": "photo",
+     "src": "photos/coque/fourn-02",
+     "anim": "monte"
+    }
+   ]
+  },
+  {
+   "dit": "Cinq coloris :",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/coque/fourn-05",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "violet,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/coque/fourn-04",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "rose,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/coque/fourn-09",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "ou vert.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/coque/fourn-10",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "Livraison offerte, et moins cinq pour cent dès deux articles.",
+   "ecrit": "Livraison offerte, et −5 % dès deux articles.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#1E8A4C",
+     "texte": "−5 % DÈS<br>2 ARTICLES 🛍️",
+     "taille": 130
+    }
+   ]
+  },
+  {
+   "dit": "La coque Odèle, vingt-huit euros quatre-vingt-dix-huit. Lien en bio !",
+   "ecrit": "La coque ODELE, 28,98 €. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "coque-bordeaux",
+      "coque-vert"
+     ],
+     "pal": "vert",
+     "w": 440,
+     "nom": "La coque portefeuille à bandoulière",
+     "prix": "28,98 €",
+     "chips": [
+      "5 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ]
+  }
+ ]
+}

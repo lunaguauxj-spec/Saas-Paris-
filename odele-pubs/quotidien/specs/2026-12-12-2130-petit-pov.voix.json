@@ -1,0 +1,82 @@
+{
+ "accroche": "POV : tu viens d'acheter ton petit portefeuille ODELE 🤍",
+ "musique": 0.55,
+ "tenue_fin": 2.6,
+ "segments": [
+  {
+   "silence": 2.2,
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-04",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "silence": 2.0,
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-01",
+     "anim": "droite"
+    }
+   ]
+  },
+  {
+   "silence": 2.0,
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-02",
+     "anim": "recul"
+    }
+   ]
+  },
+  {
+   "silence": 2.0,
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-07",
+     "anim": "gauche"
+    }
+   ]
+  },
+  {
+   "silence": 1.6,
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-06",
+     "anim": "zoom"
+    },
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-03",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "silence": 3.0,
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "small-blanc",
+      "small-noir"
+     ],
+     "pal": "blanc",
+     "w": 520,
+     "nom": "Le petit portefeuille",
+     "prix": "32,90 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ]
+  }
+ ]
+}

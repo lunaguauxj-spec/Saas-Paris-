@@ -1,0 +1,127 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "accroche": "Le cadeau parfait pour elle 🎁",
+ "jaune": [
+  "parfait",
+  "assorti",
+  "épaule",
+  "tout",
+  "rouge",
+  "offerte",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Le cadeau parfait pour elle.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-02",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "Le sac effet croco Odèle, avec son portefeuille assorti.",
+   "ecrit": "Le sac effet croco ODELE, avec son portefeuille assorti.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-05",
+     "anim": "recul",
+     "marque": true
+    }
+   ]
+  },
+  {
+   "dit": "À la main, ou à l'épaule avec sa bandoulière.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-06",
+     "anim": "monte"
+    },
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-02",
+     "anim": "droite"
+    }
+   ]
+  },
+  {
+   "dit": "Et dedans, il y a de la place pour tout.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-01",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "Noir,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-05",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "marron,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-04",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "ou rouge.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-03",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "Livraison offerte.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#FFFFFF",
+     "ink": "#111111",
+     "texte": "LIVRAISON<br>OFFERTE 🎁",
+     "taille": 140
+    }
+   ]
+  },
+  {
+   "dit": "Le sac et son portefeuille Odèle, cent trente-cinq euros quatre-vingt-dix-sept. Lien en bio !",
+   "ecrit": "Le sac et son portefeuille ODELE, 135,97 €. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "croco-noir",
+      "croco-rouge"
+     ],
+     "pal": "rouge",
+     "w": 460,
+     "nom": "Sac effet croco + portefeuille assorti",
+     "prix": "135,97 €",
+     "chips": [
+      "Livraison offerte",
+      "3 coloris"
+     ]
+    }
+   ]
+  }
+ ]
+}

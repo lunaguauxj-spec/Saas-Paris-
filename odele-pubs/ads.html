@@ -707,6 +707,7 @@ function adVoixoff(cfg) {
     .vname{font-family:'Inter';font-weight:700;font-size:50px;}
     .vprice{font-family:'Inter';font-weight:800;font-size:150px;letter-spacing:-.02em;}
     .vdecor{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover;transform-origin:50% 50%;}
+    .vphoto{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:contain;transform-origin:50% 50%;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35));}
     .vombre{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));filter:blur(6px);}
     .vlogo{position:absolute;left:0;top:0;width:1080px;text-align:center;font-family:'Bodoni Moda',serif;font-weight:500;font-size:62px;letter-spacing:.32em;text-indent:.32em;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.55);z-index:55;}
     .vmarque{position:absolute;left:0;top:0;width:1080px;text-align:center;color:#fff;z-index:54;text-shadow:0 6px 40px rgba(0,0,0,.55);}
@@ -733,6 +734,14 @@ function adVoixoff(cfg) {
     if (p.type === 'carte') {
       box.style.background = p.fond; const c = el('vcard', p.texte, box); c.style.color = p.ink || '#fff'; c.style.fontSize = (p.taille || 130) + 'px';
       return { p, box, c };
+    }
+    if (p.type === 'photo') {
+      // Vraie photo (img/<src>.jpg), plein cadre : « couvre » remplit le 9:16 (point de cadrage fx/fy),
+      // sinon la photo entière sur un fond flou de la même image. Jamais de produit dessiné.
+      const bg = el('vdecor', null, box, 'img'); bg.src = `img/${p.src}.jpg`; bg.style.filter = 'blur(38px) brightness(.8) saturate(1.1)'; bg.style.transform = 'scale(1.25)';
+      const fg = el(p.couvre ? 'vdecor' : 'vphoto', null, box, 'img'); fg.src = `img/${p.src}.jpg`;
+      if (p.couvre) fg.style.objectPosition = `${(p.fx ?? .5) * 100}% ${(p.fy ?? .5) * 100}%`;
+      return { p, box, bg, fg };
     }
     if (p.type === 'scene') {
       // Décor réaliste (img/decors/<decor>.jpg) + vrai produit détouré posé dedans, avec ombre de contact
@@ -781,6 +790,17 @@ function adVoixoff(cfg) {
       T3.render(p.plan, lt, d, t);
     } else if (p.type === 'carte') {
       P0.c.style.transform = `translate(${shx * .6}px,${shy * .6}px) scale(${punch * (1 + .03 * k)})`;
+    } else if (p.type === 'photo') {
+      const a = p.anim || 'zoom'; let cs = punch * (p.echelle || 1), cx = 0, cy = 0;
+      if (a === 'zoom') cs *= mix(1.0, 1.12, E.inOut(k));
+      if (a === 'recul') cs *= mix(1.16, 1.0, E.out(k));
+      if (a === 'gauche') { cx = mix(60, -60, E.inOut(k)); cs *= 1.08; }
+      if (a === 'droite') { cx = mix(-60, 60, E.inOut(k)); cs *= 1.08; }
+      if (a === 'monte') { cy = mix(60, -60, E.inOut(k)); cs *= 1.08; }
+      const ox = (p.ox || 0), oy = (p.oy || 0);
+      P0.fg.style.transformOrigin = `${50 + ox}% ${50 + oy}%`;
+      P0.fg.style.transform = `translate(${cx + shx * .5}px,${cy + shy * .5 + (p.dy || 0)}px) scale(${cs})`;
+      P0.bg.style.transform = `translate(${-cx * .3}px,0) scale(${1.25 * (1 + .05 * k)})`;
     } else if (p.type === 'scene') {
       // Caméra : « approche » (on avance vers la table), « pan » (travelling latéral, parallaxe), « pose » (le produit est posé)
       const a = p.anim || 'approche';
@@ -831,7 +851,7 @@ function adVoixoff(cfg) {
     const filme = p.type === '3d' || p.type === 'scene';
     set(logo, { y: 215, o: filme && !p.marque && p.logo !== false && !acc ? .92 : 0, z: 55 });
     if (acc) set(acc, { y: 360, o: p.type === 'fin' ? 1 - P(lt, 0, .3) : 1, z: 56 });
-    if (p.marque) { const km = E.out(P(lt, d * .25, d * .25 + .5)), kz = P(lt, d - .25, d); set(marque, { y: 1330 + (1 - km) * 40, s: mix(.9, 1, km), o: km * (1 - kz), z: 54 }); }
+    if (p.marque) { const km = E.out(P(lt, d * .25, d * .25 + .5)), kz = P(lt, d - .25, d); set(marque, { y: (p.type === 'photo' ? 1700 : 1330) + (1 - km) * 40, s: mix(.9, 1, km), o: km * (1 - kz), z: 54 }); }
     else set(marque, { o: 0, z: 54 });
     // Sous-titre mot par mot
     const m = cfg.mots.find(w => t >= w.t0 && t < w.t1);

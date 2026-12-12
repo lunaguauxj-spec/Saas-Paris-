@@ -1,0 +1,140 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "accroche": "Envoie ça à ta pote qui a un portefeuille ÉNORME 👛",
+ "jaune": [
+  "énorme",
+  "seule",
+  "essentiel",
+  "doré",
+  "gris",
+  "offerte",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Envoie ça à ta pote qui a un portefeuille énorme.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-02",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille Odèle tient dans une seule main.",
+   "ecrit": "Le petit portefeuille ODELE tient dans une seule main.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-01",
+     "anim": "recul",
+     "marque": true
+    }
+   ]
+  },
+  {
+   "dit": "Cartes, billets, monnaie : l'essentiel, sans le volume.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-04",
+     "anim": "gauche"
+    },
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-07",
+     "anim": "droite"
+    }
+   ]
+  },
+  {
+   "dit": "Et son fermoir doré fait toute la différence.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-05",
+     "anim": "zoom",
+     "echelle": 1.05
+    }
+   ]
+  },
+  {
+   "dit": "Noir,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-05",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "blanc,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-06",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "orange,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-03",
+     "anim": "zoom"
+    }
+   ]
+  },
+  {
+   "dit": "ou gris éléphant.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "small-gris",
+     "pal": "gris",
+     "anim": "zoom",
+     "w": 760
+    }
+   ]
+  },
+  {
+   "dit": "Livraison offerte.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#FFFFFF",
+     "ink": "#111111",
+     "texte": "LIVRAISON<br>OFFERTE 🎁",
+     "taille": 140
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille Odèle, trente-deux euros quatre-vingt-dix. Lien en bio !",
+   "ecrit": "Le petit portefeuille ODELE, 32,90 €. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "small-noir",
+      "small-orange"
+     ],
+     "pal": "orange",
+     "w": 520,
+     "nom": "Le petit portefeuille",
+     "prix": "32,90 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ]
+  }
+ ]
+}

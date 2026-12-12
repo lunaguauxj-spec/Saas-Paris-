@@ -1,0 +1,138 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "accroche": "« C'est juste un porte-cartes », qu'ils disaient… 🙄",
+ "jaune": [
+  "juste",
+  "aimant",
+  "seconde",
+  "camel",
+  "offerte",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "C'est juste un porte-cartes, qu'ils disaient.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/01",
+     "anim": "zoom",
+     "couvre": true,
+     "fx": 0.5,
+     "fy": 0.5
+    }
+   ]
+  },
+  {
+   "dit": "Sauf que celui d'Odèle se fixe par aimant au dos du téléphone.",
+   "ecrit": "Sauf que celui d'ODELE se fixe par aimant au dos du téléphone.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/03",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ]
+  },
+  {
+   "dit": "Tu sors ta carte, et tu payes en une seconde.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "card-noir",
+     "pal": "noir",
+     "anim": "tilt",
+     "w": 620
+    },
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/02",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Fini le portefeuille qui déforme la poche.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "card-camel",
+     "pal": "camel",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Noir,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/01",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "jaune,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/02",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "ou camel.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/03",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Livraison offerte.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#FFFFFF",
+     "ink": "#111111",
+     "texte": "LIVRAISON<br>OFFERTE 🎁",
+     "taille": 140
+    }
+   ]
+  },
+  {
+   "dit": "Le porte-cartes magnétique Odèle, vingt-trois euros quatre-vingt-quatorze. Lien en bio !",
+   "ecrit": "Le porte-cartes magnétique ODELE, 23,94 €. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "card-noir",
+      "card-camel"
+     ],
+     "pal": "camel",
+     "w": 380,
+     "nom": "Le porte-cartes magnétique",
+     "prix": "23,94 €",
+     "chips": [
+      "3 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ]
+  }
+ ]
+}
