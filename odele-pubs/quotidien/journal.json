@@ -212,6 +212,18 @@
       "prix_affiche": "32,90 €",
       "spec": "specs/2026-12-12-2130-petit-pov.voix.json",
       "buffer_id": "6b1d25106424bceeb20f5e83"
+    },
+    {
+      "date": "2026-12-12",
+      "creneau": "22h45",
+      "produit": "coque",
+      "format": "voixoff-3d",
+      "angle": "3d-histoire-avatar-realiste-marche-noel",
+      "accroche": "Les filles au marché de Noël ✖️ les mains pleines 🎄",
+      "statut": "programmé 22h45 (consigne : 2 ou 3 vidéos avatar par jour, publication directe)",
+      "prix_affiche": "28,98 €",
+      "buffer_id": "6b1d3897eb81417f37083982",
+      "spec": "quotidien/specs/2026-12-12-2245-coque-avatar.voix.json"
     }
   ]
 }
