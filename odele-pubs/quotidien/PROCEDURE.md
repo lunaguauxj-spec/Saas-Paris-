@@ -7,7 +7,7 @@ avatars IA autorisés comme présentatrice (toujours signalés comme contenu IA)
 
 Mise à jour du 11/12/2026 (demande de la propriétaire : « spamme TikTok », 5 à 10 vidéos par jour,
 tous les angles changés, avec musique) :
-- **6 créneaux : 11 h 00, 12 h 30, 16 h 00, 18 h 30, 20 h 00, 21 h 30.** Tous en **publication automatique**,
+- **6 créneaux : 12 h 30, 14 h 00, 16 h 00, 18 h 30, 20 h 00, 21 h 30** (consigne du 12/12 : « poste à partir de midi », plus rien avant 12 h). Tous en **publication automatique**,
   tous **avec une musique originale** (`musique.py`) ou une voix off (`voixoff.py`, qui ajoute déjà la musique).
   Plus aucun créneau en notification (le rappel sur téléphone ne marche pas : pas d'appareil relié à Buffer).
 - Pourquoi 6 et pas 10 : Buffer gratuit = 10 posts programmés maximum, et TikTok pousse moins un compte
@@ -49,8 +49,9 @@ Lire `journal.json`. Règles :
   `3d/histoires/<nom>.js` ; dans la spec, chaque plan `{"type":"3d","histoire":"<nom>","plan":"…"}`. Varier les angles
   (plongée, vue subjective, macro, travelling, par-dessus l'épaule) : jamais deux fois le même enchaînement.
   Test rapide : `H=<nom> node shot3d.cjs` (scratchpad) ou `test3d.html?h=<nom>`. Rendu ≈ 1,7 s/image (ne rien lancer
-  d'autre pendant le rendu). **Chaque vidéo est envoyée à la propriétaire AVANT publication** ; on ne programme dans
-  Buffer qu'après sa validation.
+  d'autre pendant le rendu). ~~Chaque vidéo est envoyée à la propriétaire AVANT publication~~ → **remplacé le 12/12** : la propriétaire
+  a dit « tu postes toi » : on programme directement dans Buffer sans attendre de validation (on lui envoie
+  quand même les vidéos pour information).
 - **Avatars réalistes (consigne du 12/12 : « plus réaliste au niveau des avatars et de la 3D »)** : ne plus utiliser
   les avatars dessinés de `3d/perso.js` pour les nouvelles vidéos. Utiliser `3d/humain.js` : personnages Mixamo
   (maillage et textures réalistes) + animations en capture de mouvement. Fichiers non versionnés : lancer d'abord
