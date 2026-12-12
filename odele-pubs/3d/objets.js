@@ -64,8 +64,9 @@ export function makeSacBoite(coloris = 'noir', { chaine = true } = {}) {
   const C = SAC_BOITE[coloris];
   const Wd = .2, Hd = .125, Dd = .072;
   const g = new THREE.Group(); g.name = 'sac-boite-' + coloris;
-  const cr = croco(C.c, { seed: coloris === 'noir' ? 11 : 12, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, bump: C.bump, rep: [1, .7] });
-  const crS = croco(C.c, { seed: coloris === 'noir' ? 13 : 14, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, bump: C.bump, rep: [.36, .7] });
+  const ph = _photos.boite, phO = { rough: coloris === 'noir' ? .32 : C.rough, clear: C.clear, k: coloris === 'noir' ? 1.6 : 1.5, bump: coloris === 'noir' ? 2.2 : .9, env: coloris === 'noir' ? 1.8 : 1.1 };
+  const cr = ph ? crocoPhoto('boite', C.c, [1.35, 4.2], phO) : croco(C.c, { seed: coloris === 'noir' ? 11 : 12, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, bump: C.bump, rep: [1, .7] });
+  const crS = ph ? crocoPhoto('boite', C.c, [.5, 4.2], phO) : croco(C.c, { seed: coloris === 'noir' ? 13 : 14, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, bump: C.bump, rep: [.36, .7] });
   const edge = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(C.c).multiplyScalar(.72), roughness: .5, clearcoat: .3 });
   const hidden = new THREE.MeshBasicMaterial({ visible: false });
   // corps (ouvert en haut) : faces px, nx, py, ny, pz, nz
@@ -83,12 +84,12 @@ export function makeSacBoite(coloris = 'noir', { chaine = true } = {}) {
   const fT = mesh(new RoundedBoxGeometry(Wd + .006, .005, Dd + .004, 3, .002), cr); fT.position.set(0, 0, Dd / 2 + .002); flap.add(fT);
   const fh = new THREE.Group(); fh.position.set(0, 0, Dd + .004); flap.add(fh);
   const fFh = Hd * .78;
-  const fF = mesh(new RoundedBoxGeometry(Wd + .006, fFh, .005, 3, .0022), croco(C.c, { seed: coloris === 'noir' ? 15 : 16, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, bump: C.bump, rep: [1, .55] })); fF.position.set(0, -fFh / 2, 0); fh.add(fF);
+  const fF = mesh(new RoundedBoxGeometry(Wd + .006, fFh, .005, 3, .0022), (ph ? crocoPhoto('boite', C.c, [1.35, 3.0], phO) : croco(C.c, { seed: coloris === 'noir' ? 15 : 16, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, bump: C.bump, rep: [1, .55] }))); fF.position.set(0, -fFh / 2, 0); fh.add(fF);
   // pli marqué du rabat
   const pli = mesh(new THREE.CylinderGeometry(.0034, .0034, Wd + .006, 12), cr); pli.rotation.z = Math.PI / 2; fh.add(pli);
   // anse : arc plat fixé en haut des côtés
   const hc = new THREE.CatmullRomCurve3([V(-Wd / 2 + .006, Hd - .01, 0), V(-Wd / 2 + .002, Hd + .055, 0), V(-Wd * .3, Hd + .115, 0), V(0, Hd + .13, 0), V(Wd * .3, Hd + .115, 0), V(Wd / 2 - .002, Hd + .055, 0), V(Wd / 2 - .006, Hd - .01, 0)]);
-  const handle = mesh(taperTube(hc, .002, .002, 80, 12, 5.2), croco(C.c, { seed: 17, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, bump: C.bump, rep: [2.2, .12] })); g.add(handle);
+  const handle = mesh(taperTube(hc, .002, .002, 80, 12, 5.2), (ph ? crocoPhoto('boite', C.c, [2.4, .4], { ...phO, bump: phO.bump * .35 }) : croco(C.c, { seed: 17, rows: 12, gloss: C.gloss, rough: C.rough, clear: C.clear, bump: C.bump, rep: [2.2, .12] }))); g.add(handle);
   // pattes latérales qui tiennent l'anse
   [-1, 1].forEach(s => { const p = mesh(new RoundedBoxGeometry(.006, .034, .026, 2, .002), cr); p.position.set(s * (Wd / 2 + .001), Hd - .01, 0); g.add(p); });
   // anneaux dorés + mousquetons en bas des côtés
@@ -331,7 +332,44 @@ export function makeGrosPortefeuille() {
 export const LOT = { noir: '#1a1716', marron: '#4a2422', rouge: '#86121c' };
 // Grain croco verni tiré de la vraie photo produit (img/photos/lot-croco/03.png, face avant du sac rouge) :
 // on en garde la luminance (écailles + reflets), en miroir pour un raccord invisible, puis teinté par coloris.
-let _photoCroco = null;
+let _photoCroco = null; const _photos = {};
+// texture de grain tirée d'une vraie photo produit : zone (cx, cy, cw, ch), en miroir, luminance normalisée
+async function grainPhoto(src, cx, cy, cw, ch, contraste = 260, fondu = 0) {
+  const img = new Image(); img.src = src; await img.decode();
+  let c, x, W, H;
+  if (fondu) {
+    // raccord sans miroir : les bords se fondent dans le côté opposé (pas de motif symétrique)
+    const s0 = document.createElement('canvas'); s0.width = cw; s0.height = ch; const x0 = s0.getContext('2d'); x0.drawImage(img, cx, cy, cw, ch, 0, 0, cw, ch);
+    const S = x0.getImageData(0, 0, cw, ch).data, m = fondu; W = cw - m; H = ch - m;
+    c = document.createElement('canvas'); c.width = W; c.height = H; x = c.getContext('2d');
+    const o = x.createImageData(W, H), O = o.data, px = (X, Y, k) => S[(Y * cw + X) * 4 + k];
+    for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) for (let k = 0; k < 3; k++) {
+      const a = X < m ? X / m : 1, b = Y < m ? Y / m : 1;
+      const v00 = px(X, Y, k), v10 = a < 1 ? px(X + W, Y, k) : 0, v01 = b < 1 ? px(X, Y + H, k) : 0, v11 = a < 1 && b < 1 ? px(X + W, Y + H, k) : 0;
+      O[(Y * W + X) * 4 + k] = (v00 * a + v10 * (1 - a)) * b + (b < 1 ? (v01 * a + v11 * (1 - a)) * (1 - b) : 0);
+      O[(Y * W + X) * 4 + 3] = 255;
+    }
+    x.putImageData(o, 0, 0);
+  } else {
+    W = cw * 2; H = ch * 2;
+    c = document.createElement('canvas'); c.width = W; c.height = H; x = c.getContext('2d');
+    for (const [fx, fy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { x.save(); x.translate(fx < 0 ? W : 0, fy < 0 ? H : 0); x.scale(fx, fy); x.drawImage(img, cx, cy, cw, ch, 0, 0, cw, ch); x.restore(); }
+  }
+  const d = x.getImageData(0, 0, W, H), p = d.data; let sum = 0;
+  for (let i = 0; i < p.length; i += 4) { const l = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11; p[i] = l; sum += l; }
+  const mean = sum / (p.length / 4);
+  for (let i = 0; i < p.length; i += 4) { const v = Math.max(0, Math.min(255, 150 + (p[i] / mean - 1) * contraste)); p[i] = p[i + 1] = p[i + 2] = v; p[i + 3] = 255; }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+// sac boîte : panneau avant du vrai sac beige (photo 04, zone sans étiquette)
+export async function prepSacBoitePhoto() { _photos.boite ??= await grainPhoto('img/photos/sac-boite/03.png', 300, 545, 400, 95, 420, 30); }
+const texPhoto = (cv, rep) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 8; return t; };
+const crocoPhoto = (cle, c, rep, { rough = .35, clear = .6, bump = .35, env = 1.2, k = 1.25 } = {}) => {
+  const id = 'ph|' + cle + '|' + c + '|' + rep.join();
+  if (!_cache[id]) _cache[id] = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(c).multiplyScalar(k), map: texPhoto(_photos[cle], rep), bumpMap: texPhoto(_photos[cle], rep), bumpScale: bump, roughness: rough, clearcoat: clear, clearcoatRoughness: .25, envMapIntensity: env });
+  return _cache[id];
+};
 export async function prepCrocoPhoto() {
   if (_photoCroco) return;
   const img = new Image(); img.src = 'img/photos/lot-croco/03.png'; await img.decode();

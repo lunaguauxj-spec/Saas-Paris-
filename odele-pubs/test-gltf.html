@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<style>body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c" width="540" height="960"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search), name = q.get('c') || 'Sophie', anim = q.get('a') || 'Happy_Idle', t = +(q.get('t') || 1), vue = q.get('v') || 'buste';
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true;
+const s = new THREE.Scene(); s.background = new THREE.Color('#2a2622');
+s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .5;
+const key = new THREE.DirectionalLight('#fff1e0', 2.2); key.position.set(1.5, 2.5, 2); s.add(key);
+const rim = new THREE.DirectionalLight('#c8d8ff', 1.2); rim.position.set(-2, 2, -2); s.add(rim);
+const L = new GLTFLoader();
+try {
+  const g = await L.loadAsync('3d/assets/char/' + name + '.glb'); const m = g.scene; s.add(m);
+  const fix = q.get('fix') !== '0';
+  if (fix) m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const mt of mats) { const n = (mt.name + o.name).toLowerCase();
+      if (/hair|lash|brow/.test(n)) { mt.opacity = 1; mt.transparent = false; mt.alphaTest = .35; mt.alphaToCoverage = true; mt.side = THREE.DoubleSide; mt.metalness = 0; mt.roughness = .5; mt.depthWrite = true; }
+      else { mt.metalness = 0; mt.metalnessMap = null; mt.roughnessMap = null; mt.roughness = /body|face|skin/.test(n) ? .5 : .75; }
+      mt.needsUpdate = true; } });
+  const info = []; m.traverse(o => { if (o.isMesh) info.push(o.name + ':' + (Array.isArray(o.material) ? o.material.map(x => x.type).join('/') : o.material.type) + (o.isSkinnedMesh ? ' skin' : '')); });
+  const box = new THREE.Box3().setFromObject(m); window.INFO = { info, size: box.getSize(new THREE.Vector3()).toArray(), min: box.min.toArray(), anims: g.animations.map(a => a.name) };
+  const mx = new THREE.AnimationMixer(m), cache = {};
+  let pre = null; m.traverse(o => { if (!pre && o.isBone) pre = o.name.match(/^mixamorig\d*/)?.[0]; });
+  m.traverse(o => { if (!pre && o.isBone) pre = o.name.match(/^mixamorig\d*/)?.[0]; });
+  window.go = async (an, tt) => { if (!cache[an]) { const A = await L.loadAsync('3d/assets/anim/' + an + '.glb'); const clip = A.animations[0].clone(); clip.tracks.forEach(tr => { tr.name = tr.name.replace(/^mixamorig\d*/, pre); if (tr.name.endsWith('Hips.position')) { const v = tr.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] -= x0; v[i + 2] -= z0; } } }); cache[an] = clip; }
+    mx.stopAllAction(); const ac = mx.clipAction(cache[an]); ac.reset().play(); mx.setTime(0); mx.update(Math.min(tt, cache[an].duration - .01)); r.render(s, cam); return cache[an].duration; };
+  const h = box.getSize(new THREE.Vector3()).y, sc = h > 10 ? .01 : 1;
+  const cam = new THREE.PerspectiveCamera(30, 540 / 960, .01, 100);
+  var H = h * sc; if (vue === 'buste') { cam.position.set(0, H * .88, H * .55); cam.lookAt(0, H * .86, 0); } else { cam.position.set(0, H * .55, H * 2.2); cam.lookAt(0, H * .5, 0); }
+  if (sc !== 1) { cam.position.multiplyScalar(1 / sc); cam.lookAt(0, (vue === 'buste' ? H * .86 : H * .5) / sc, 0); cam.near = 1; cam.far = 10000; cam.updateProjectionMatrix(); }
+  await window.go(anim, t); window.OK = 1;
+} catch (e) { window.ERR = String(e.stack || e); }
+</script></body></html>

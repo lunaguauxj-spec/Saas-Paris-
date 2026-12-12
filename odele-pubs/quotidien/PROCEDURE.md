@@ -51,6 +51,19 @@ Lire `journal.json`. Règles :
   Test rapide : `H=<nom> node shot3d.cjs` (scratchpad) ou `test3d.html?h=<nom>`. Rendu ≈ 1,7 s/image (ne rien lancer
   d'autre pendant le rendu). **Chaque vidéo est envoyée à la propriétaire AVANT publication** ; on ne programme dans
   Buffer qu'après sa validation.
+- **Avatars réalistes (consigne du 12/12 : « plus réaliste au niveau des avatars et de la 3D »)** : ne plus utiliser
+  les avatars dessinés de `3d/perso.js` pour les nouvelles vidéos. Utiliser `3d/humain.js` : personnages Mixamo
+  (maillage et textures réalistes) + animations en capture de mouvement. Fichiers non versionnés : lancer d'abord
+  `sh 3d/assets/telecharger.sh` (listes `liste-char.txt` / `liste-anim.txt`, dataset Hugging Face
+  Leeoo/mixamo-rigs-clips). API : `await chargerHumain('Louise', { tenue: { Suit: '#2b2f3a' } })`,
+  `await H.charger('Walking', 'Idle')`, `H.poser([['Walking', t]])`, puis `H.bras('Right', poignet, coude,
+  { doigts, paume })`, `H.doigts('Right', .8, .6)`, `H.regard(point)`, `H.prise('Right')` (point de prise en main),
+  `H.vitesse('Walking')` (avance réelle, pieds sans glisser). Exemple complet : `3d/histoires/sac-boite-r.js`.
+  Personnages conseillés : Louise (tailleur), Elizabeth, Megan, Jody, Sophie ; un par histoire, varier.
+  Pas d'expressions faciales : privilégier plans moyens, de dos / par-dessus l'épaule, mains et produit.
+  Grain croco : textures tirées des vraies photos produit (`prepCrocoPhoto`, `prepSacBoitePhoto` dans objets.js).
+- **Vocabulaire (consigne du 12/12)** : ne jamais dire ni écrire « cabas » (« c'est pas beau ») : dire « sac »
+  (« son grand sac », « son sac de tous les jours »).
 - **Mettre en valeur la marque ODELE (consigne du 11/12)** dans chaque vidéo : la voix dit « Odèle » au moins 2 fois
   (le produit présenté, puis la phrase de fin « Le … Odèle, lien en bio »), écrit « ODELE » dans les sous-titres
   (champ `"ecrit"` du segment) ; le plan de révélation du produit porte `"marque": true` (grande signature ODELE) ;

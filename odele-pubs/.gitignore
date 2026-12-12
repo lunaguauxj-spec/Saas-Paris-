@@ -5,3 +5,5 @@ sheet-*.jpg
 voix/*.onnx
 voix/*.onnx.json
 voix/out/
+3d/assets/char/
+3d/assets/anim/
