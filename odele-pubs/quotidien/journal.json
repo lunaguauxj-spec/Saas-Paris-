@@ -138,6 +138,75 @@
    "spec": "specs/2026-12-11-3d-portecartes.voix.json",
    "asset": "6b1c3a0f6ec9333dc19156b3",
    "isAiGenerated": true
+  },
+  {
+   "date": "2026-12-12",
+   "creneau": "12h30",
+   "produit": "sac-boite",
+   "format": "voixoff-3d",
+   "angle": "3d-histoire-avatar-realiste",
+   "accroche": "Toujours en retard parce que tes clés sont au fond de ton sac ?",
+   "statut": "programmé 12h30 (validé par la propriétaire, automatique, contenu IA)",
+   "prix_affiche": "54,97 €",
+   "buffer_id": "6b1cbd146424bceeb2f4f6fa",
+   "asset": "6b1cbbd29cca016117123d58",
+   "spec": "specs/2026-12-12-3d-sac-boite-r.voix.json",
+   "isAiGenerated": true
+  },
+  {
+   "date": "2026-12-12",
+   "creneau": "11h00",
+   "produit": "petit-portefeuille",
+   "format": "voixoff",
+   "angle": "photos-en-main",
+   "accroche": "Envoie ça à ta pote qui a un portefeuille ÉNORME",
+   "statut": "envoyé à la propriétaire, en attente de validation",
+   "prix_affiche": "32,90 €",
+   "spec": "specs/2026-12-12-1100-petit-photos.voix.json"
+  },
+  {
+   "date": "2026-12-12",
+   "creneau": "16h00",
+   "produit": "coque",
+   "format": "voixoff",
+   "angle": "photos-portee-ouverte",
+   "accroche": "Celles qui ont TOUJOURS leur téléphone à la main ont BESOIN de ça",
+   "statut": "envoyé à la propriétaire, en attente de validation",
+   "prix_affiche": "28,98 €",
+   "spec": "specs/2026-12-12-1600-coque-photos.voix.json"
+  },
+  {
+   "date": "2026-12-12",
+   "creneau": "18h30",
+   "produit": "lot-croco",
+   "format": "voixoff",
+   "angle": "photos-mise-en-scene-interieur",
+   "accroche": "Le cadeau parfait pour elle",
+   "statut": "envoyé à la propriétaire, en attente de validation",
+   "prix_affiche": "135,97 €",
+   "spec": "specs/2026-12-12-1830-lot-photos.voix.json"
+  },
+  {
+   "date": "2026-12-12",
+   "creneau": "20h00",
+   "produit": "porte-cartes",
+   "format": "voixoff",
+   "angle": "photos-fiche-plein-cadre",
+   "accroche": "« C'est juste un porte-cartes », qu'ils disaient…",
+   "statut": "envoyé à la propriétaire, en attente de validation",
+   "prix_affiche": "23,94 €",
+   "spec": "specs/2026-12-12-2000-portecartes-photos.voix.json"
+  },
+  {
+   "date": "2026-12-12",
+   "creneau": "21h30",
+   "produit": "petit-portefeuille",
+   "format": "pov-musique",
+   "angle": "photos-pov",
+   "accroche": "POV : tu viens d'acheter ton petit portefeuille ODELE",
+   "statut": "envoyé à la propriétaire, en attente de validation",
+   "prix_affiche": "32,90 €",
+   "spec": "specs/2026-12-12-2130-petit-pov.voix.json"
   }
  ]
 }
