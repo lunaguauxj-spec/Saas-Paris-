@@ -6,14 +6,14 @@ export const OR = () => new THREE.MeshStandardMaterial({ color: '#d8ad5a', metal
 
 /* ---------------------------------------------------------------- matières */
 const _cache = {};
-export function croco(base, { seed = 4, rows = 9, gloss = .35, rough = .42, clear = .35, rep = [1, 1], bump = .8 } = {}) {
-  const k = [base, seed, rows, gloss, rep.join()].join('|');
+export function croco(base, { seed = 4, rows = 9, gloss = .35, rough = .42, clear = .35, rep = [1, 1], bump = .8, groove = null, doux = null, env = 1, reg = 0 } = {}) {
+  const k = [base, seed, rows, gloss, rep.join(), groove, doux, env, reg].join('|');
   if (!_cache[k]) {
     // sur les teintes claires, sillons brun léger (sinon ça fait « mur de pierres »)
     const L = new THREE.Color(base).getHSL({}, THREE.SRGBColorSpace).l, clair = L > .5;
-    const T = crocoTex(base, { seed, rows: clair ? Math.round(rows * 1.5) : rows, gloss, dark: clair ? .25 : .55, doux: clair ? .5 : 1, groove: clair ? 'rgba(105,75,40,.32)' : 'rgba(0,0,0,.55)' });
+    const T = crocoTex(base, { seed, rows: clair ? Math.round(rows * 1.5) : rows, gloss, dark: clair ? .25 : .55, doux: doux ?? (clair ? .5 : 1), groove: groove ?? (clair ? 'rgba(105,75,40,.32)' : 'rgba(0,0,0,.55)'), reg });
     T.map.repeat.set(...rep); T.bump.repeat.set(...rep);
-    _cache[k] = new THREE.MeshPhysicalMaterial({ map: T.map, bumpMap: T.bump, bumpScale: bump, roughness: rough, clearcoat: clear, clearcoatRoughness: .35, sheen: .3, sheenColor: '#ffffff', sheenRoughness: .5 });
+    _cache[k] = new THREE.MeshPhysicalMaterial({ map: T.map, bumpMap: T.bump, bumpScale: bump, roughness: rough, clearcoat: clear, clearcoatRoughness: .35, sheen: .3, sheenColor: '#ffffff', sheenRoughness: .5, envMapIntensity: env });
   }
   return _cache[k];
 }
@@ -328,18 +328,42 @@ export function makeGrosPortefeuille() {
 }
 
 /* ---------------------------------------------------------------- sac à main effet croco verni + portefeuille zippé assorti (3 coloris) */
-export const LOT = { noir: '#1a1716', marron: '#4a2422', rouge: '#9a1f28' };
-const vernis = (c, rep, seed = 51) => croco(c, { seed, rows: 12, gloss: .7, rough: .14, clear: 1, rep, bump: .9 });
+export const LOT = { noir: '#1a1716', marron: '#4a2422', rouge: '#86121c' };
+// Grain croco verni tiré de la vraie photo produit (img/photos/lot-croco/03.png, face avant du sac rouge) :
+// on en garde la luminance (écailles + reflets), en miroir pour un raccord invisible, puis teinté par coloris.
+let _photoCroco = null;
+export async function prepCrocoPhoto() {
+  if (_photoCroco) return;
+  const img = new Image(); img.src = 'img/photos/lot-croco/03.png'; await img.decode();
+  const cx = 300, cy = 500, cw = 240, ch = 170, W = cw * 2, H = ch * 2;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  for (const [fx, fy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { x.save(); x.translate(fx < 0 ? W : 0, fy < 0 ? H : 0); x.scale(fx, fy); x.drawImage(img, cx, cy, cw, ch, 0, 0, cw, ch); x.restore(); }
+  const d = x.getImageData(0, 0, W, H), p = d.data; let sum = 0;
+  for (let i = 0; i < p.length; i += 4) { const l = p[i] * .7 + p[i + 1] * .15 + p[i + 2] * .15; p[i] = l; sum += l; }
+  const mean = sum / (p.length / 4);
+  for (let i = 0; i < p.length; i += 4) { const v = Math.max(0, Math.min(255, 150 + (p[i] / mean - 1) * 260)); p[i] = p[i + 1] = p[i + 2] = v; p[i + 3] = 255; }
+  x.putImageData(d, 0, 0);
+  _photoCroco = c;
+}
+function photoTex(rep) {
+  const t = new THREE.CanvasTexture(_photoCroco); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 8; return t;
+}
+const vernisPhoto = (c, rep) => {
+  const k = 'photo|' + c + '|' + rep.join();
+  if (!_cache[k]) _cache[k] = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(c).multiplyScalar(1.25), map: photoTex(rep), bumpMap: photoTex(rep), bumpScale: .25, roughness: .12, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.6 });
+  return _cache[k];
+};
+const vernis = (c, rep, seed = 51, prep = rep) => _photoCroco ? vernisPhoto(c, prep) : croco(c, { seed, rows: 12, gloss: .9, rough: .1, clear: 1, rep, bump: .45, groove: 'rgba(0,0,0,.32)', doux: .6, env: 1.8, reg: 1 });
 export function makeSacCroco(coloris = 'rouge') {
   const c = LOT[coloris];
   const g = new THREE.Group(); g.name = 'sac-croco-' + coloris;
   const Wb = .3, Wt = .25, Hd = .22, Dd = .12, T = .004;
-  const m = vernis(c, [1.4, 1]), mS = vernis(c, [1.1, 2], 52);
+  const m = vernis(c, [1.4, 1], 51, [1, 1]), mS = vernis(c, [.4, .75], 52, [.4, .95]);
   const doublure = new THREE.MeshStandardMaterial({ color: new THREE.Color(c).lerp(new THREE.Color('#3a2a22'), .4), roughness: .95, side: THREE.DoubleSide });
   const tr = s => { const sh = new THREE.Shape(); sh.moveTo(-Wb / 2 + .012, 0); sh.lineTo(Wb / 2 - .012, 0); sh.quadraticCurveTo(Wb / 2, 0, Wb / 2 - .001, .012); sh.lineTo(Wt / 2, Hd); sh.lineTo(-Wt / 2, Hd); sh.lineTo(-Wb / 2 + .001, .012); sh.quadraticCurveTo(-Wb / 2, 0, -Wb / 2 + .012, 0); return sh; };
   const panel = (z) => { const geo = new THREE.ExtrudeGeometry(tr(), { depth: T, bevelEnabled: true, bevelThickness: .0015, bevelSize: .0015, bevelSegments: 2, curveSegments: 6 }); geo.translate(0, 0, -T / 2); const me = mesh(geo, [m, m]); me.position.z = z; return me; };
   // UV des faces extrudées = (x, y) en mètres : on remet à l'échelle
-  m.map.repeat.set(9, 9); m.bumpMap.repeat.set(9, 9);
+  if (_photoCroco) { m.map.repeat.set(3.1, 4.4); m.bumpMap.repeat.set(3.1, 4.4); } else { m.map.repeat.set(3.2, 3.2); m.bumpMap.repeat.set(3.2, 3.2); }
   g.add(panel(Dd / 2), panel(-Dd / 2));
   // côtés (soufflets) inclinés + fond
   const sideL = Math.hypot((Wb - Wt) / 2, Hd), ang = Math.atan2((Wb - Wt) / 2, Hd);
@@ -351,12 +375,12 @@ export function makeSacCroco(coloris = 'rouge') {
   [-.022, .022].forEach(z => { const dv = mesh(new THREE.BoxGeometry(Wt - .016, Hd - .03, .003), linM); dv.position.set(0, Hd / 2 - .012, z); g.add(dv); });
   const zipc = mesh(new THREE.BoxGeometry(Wt - .03, .002, .004), new THREE.MeshStandardMaterial({ color: '#c8c8cc', metalness: .8, roughness: .3 })); zipc.position.set(0, Hd - .028, 0); g.add(zipc);
   // anses roulées
-  const anse = (z) => { const cu = new THREE.CatmullRomCurve3([V(-.065, Hd - .02, z), V(-.07, Hd + .06, z), V(-.04, Hd + .11, z), V(0, Hd + .122, z), V(.04, Hd + .11, z), V(.07, Hd + .06, z), V(.065, Hd - .02, z)]); return mesh(new THREE.TubeGeometry(cu, 60, .0065, 14), vernis(c, [3, .3], 53)); };
+  const anse = (z) => { const cu = new THREE.CatmullRomCurve3([V(-.065, Hd - .02, z), V(-.07, Hd + .06, z), V(-.04, Hd + .11, z), V(0, Hd + .122, z), V(.04, Hd + .11, z), V(.07, Hd + .06, z), V(.065, Hd - .02, z)]); return mesh(new THREE.TubeGeometry(cu, 60, .0065, 14), vernis(c, [3, .3], 53, [1, .2])); };
   g.add(anse(Dd / 2 + .004), anse(-Dd / 2 - .004));
   const argent = new THREE.MeshStandardMaterial({ color: '#e4e6ea', metalness: .6, roughness: .2 });
   [-1, 1].forEach(s => [Dd / 2 + .004, -Dd / 2 - .004].forEach(z => { const tab = mesh(new RoundedBoxGeometry(.018, .03, .004, 2, .002), m); tab.position.set(s * .065, Hd - .025, z); g.add(tab); const rv = mesh(new THREE.CylinderGeometry(.003, .003, .006, 12), argent); rv.rotation.x = Math.PI / 2; rv.position.set(s * .065, Hd - .03, z + Math.sign(z) * .002); g.add(rv); }));
   // sangle horizontale + fermoir tourniquet à l'avant
-  const belt = mesh(new RoundedBoxGeometry(Wt * .96, .022, .004, 2, .0015), vernis(c, [3, .3], 54)); belt.position.set(0, Hd - .055, Dd / 2 + .005); g.add(belt);
+  const belt = mesh(new RoundedBoxGeometry(Wt * .96, .022, .004, 2, .0015), vernis(c, [3, .3], 54, [.8, .1])); belt.position.set(0, Hd - .055, Dd / 2 + .005); g.add(belt);
   const cl = new THREE.Group(); cl.position.set(0, Hd - .055, Dd / 2 + .009); g.add(cl);
   cl.add(mesh(new RoundedBoxGeometry(.034, .022, .003, 2, .003), argent));
   const tb = mesh(new RoundedBoxGeometry(.008, .016, .005, 2, .002), argent); tb.position.z = .003; tb.rotation.z = Math.PI / 2; cl.add(tb);
@@ -367,7 +391,7 @@ export function makeSacCroco(coloris = 'rouge') {
 export function makePortefeuilleZip(coloris = 'rouge') {
   const c = LOT[coloris];
   const g = new THREE.Group();
-  const m = vernis(c, [1.6, 1.1], 55);
+  const m = vernis(c, [1.1, .75], 55, [1.2, .9]);
   const body = mesh(new RoundedBoxGeometry(.19, .1, .024, 6, .011), m); g.add(body);
   const zipM = new THREE.MeshStandardMaterial({ color: '#c9cbd0', metalness: .85, roughness: .25 });
   const zp = new THREE.CatmullRomCurve3([V(-.085, -.05, 0), V(-.095, -.03, 0), V(-.095, .04, 0), V(-.08, .05, 0), V(.08, .05, 0), V(.095, .04, 0), V(.095, -.03, 0), V(.085, -.05, 0)]);

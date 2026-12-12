@@ -2,13 +2,13 @@
 // Avatar fictif ; produit d'après img/photos/lot-croco (sac structuré, anses roulées, sangle à fermoir, portefeuille zippé).
 import { THREE, V, P, E, mix, clamp, lerp3, path, creerRendu, polices } from '../moteur.js';
 import { makePerso, repos, setFace, lookAt, blinkAt, marche, solveArm, handQuat, poseHand } from '../perso.js';
-import { makeSacCroco, makePortefeuilleZip, makeTel, makeRougeALevres, makeCles, makeSacShopping } from '../objets.js';
+import { prepCrocoPhoto, makeSacCroco, makePortefeuilleZip, makeTel, makeRougeALevres, makeCles, makeSacShopping } from '../objets.js';
 import { makeBureau, makeRue, makeStudio } from '../decors.js';
 
 const SARAH = { sexe: 'f', peau: 'foncee', cheveux: '#120c0a', meche: '#3a2418', yeux: ['#4a2a14', '#2e180a', '#140a04'], manteau: '#3a3f4a', manteau2: '#2c303a', col: '#efe6d8', bas: '#1c1a20', chaussures: '#121010', ongles: '#9a1f28', levres: '#8a3a40' };
 
 export async function init(canvas) {
-  await polices();
+  await polices(); await prepCrocoPhoto();
   const R = creerRendu(canvas);
   const B = makeBureau(R), Ru = makeRue(R), St = makeStudio(R, '#eadfd2'); St.socle2.visible = false;
   const Lb = makePerso(SARAH), Lr = makePerso(SARAH); B.scene.add(Lb.root); Ru.scene.add(Lr.root);
@@ -46,7 +46,7 @@ export async function init(canvas) {
       [tel, rouge, cles].forEach((o, i) => { o.visible = true; const a = .2 + i * .45, kk = E.out(P(lt, a, a + .5)); const end = V(.1 + [-.05, .04, .07][i], Y + [.17, .2, .19][i], -.6 + [-.044, 0, .044][i]); o.position.copy(end.clone().add(V(0, .3 * (1 - kk), 0))); o.rotation.set([-Math.PI / 2 + .1, Math.PI / 2, -.2][i], 0, [0, 1.2, .3][i]); });
       pf.g.visible = false;
       const k = E.sine(clamp(lt / d));
-      R.camera(V(.1 + mix(-.05, .05, k), Y + mix(.95, .85, k), -.6 + .32), V(.1, Y + .12, -.6), 30, t, { shake: .4, aperture: .006, roll: mix(-.1, .1, k) });
+      R.camera(V(.1 + mix(.58, .5, k), Y + mix(.7, .63, k), -.6 + mix(.14, .03, k)), V(.1, Y + .13, -.6), 30, t, { shake: .4, aperture: .008 });
       R.draw(B.scene, { bloom: .2, vig: .3, warm: .5 });
     },
     portefeuille(lt, d, t) {
@@ -93,8 +93,8 @@ export async function init(canvas) {
         solveArm(Lr.armR, V(-.2, 1.3, .1).applyMatrix4(w), V(-.6, .9, -.4).applyMatrix4(w), handQuat(V(.3, 1, .2).transformDirection(w), V(1, 0, .3).transformDirection(w))); poseHand(Lr.armR.hand, .7, .5);
       }
       setFace(Lr, part ? 'rire' : 'malice', blinkAt(l2, .4)); lookAt(Lr, 0, 0);
-      const tgt = V(0, part ? 1.3 : .98, 0).applyMatrix4(w);
-      R.camera(tgt.clone().add(V(part ? .6 : -.85, part ? .1 : .05, part ? 2.2 : 2.5)), tgt, 30, t, { shake: .7, aperture: .01 });
+      const tgt = V(part ? -.08 : 0, part ? 1.25 : 1.12, 0).applyMatrix4(w);
+      R.camera(tgt.clone().add(V(part ? .35 : -.8, part ? .08 : .1, part ? 2.4 : 2.9)), tgt, 30, t, { shake: .7, aperture: .01 });
       R.draw(Ru.scene, { bloom: .7, vig: .4 });
     },
     trio(lt, d, t) {

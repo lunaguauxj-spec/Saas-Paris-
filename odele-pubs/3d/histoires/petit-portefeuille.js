@@ -73,7 +73,7 @@ export async function init(canvas) {
       PP.ouvrir(0); PP.tourner(1 - E.back(P(lt, d * .3, d * .65)));
       PP.g.position.set(CX + .08, Y + PP.H / 2 + .001, CZ + .02); PP.g.rotation.set(-.08, -.1, 0); PP.g.updateMatrixWorld(true);
       const lk = PP.knob.getWorldPosition(new THREE.Vector3());
-      R.camera(lk.clone().add(V(mix(.08, .03, lt / d), .04, .3)), lk, 30, t, { shake: .25, aperture: .03, maxblur: .025 });
+      R.camera(lk.clone().add(V(mix(.12, .05, lt / d), .12, mix(.62, .52, lt / d))), lk, 30, t, { shake: .25, aperture: .015, maxblur: .015 });
       R.draw(D.scene, { bloom: .55, vig: .5 });
     },
     glisse(lt, d, t) {
@@ -106,7 +106,7 @@ export async function init(canvas) {
       // studio : les quatre coloris en éventail
       const k = E.inOut(clamp(lt / d));
       quatre.forEach((q, i) => { q.ouvrir(0); q.tourner(0); q.g.position.set((i - 1.5) * .1, .048 + Math.sin(t * 1.5 + i) * .004 + (i % 2) * .02, -Math.abs(i - 1.5) * .05); q.g.rotation.set(-.05, (i - 1.5) * -.22 + mix(-.15, .15, k), (i - 1.5) * .04); });
-      R.camera(V(mix(-.1, .1, k), .26, mix(1.45, 1.32, k)), V(0, .07, -.04), 30, t, { shake: .3, aperture: .006 });
+      R.camera(V(mix(-.03, .03, k), .24, mix(1.66, 1.56, k)), V(0, .1, -.04), 30, t, { shake: .3, aperture: .004 });
       R.draw(St.scene, { bloom: .2, vig: .25, warm: .6 });
     },
   };

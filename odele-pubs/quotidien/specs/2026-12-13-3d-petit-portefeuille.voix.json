@@ -96,7 +96,8 @@
      "type": "3d",
      "histoire": "petit-portefeuille",
      "plan": "quatre",
-     "legende": "haut"
+     "legende": "haut",
+     "logo": false
     }
    ]
   },

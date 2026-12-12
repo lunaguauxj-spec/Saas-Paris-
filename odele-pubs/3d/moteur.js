@@ -54,15 +54,15 @@ export function roundRect(c, x, y, w, h, r) {
 export const shapeOf = (fn, ...a) => { const s = new THREE.Shape(); fn(s, ...a); return s; };
 // Motif « effet croco » : écailles rectangulaires en quinconce, sillons sombres, reflet sur chaque écaille.
 // Renvoie { map, bump } (bump : sillons en creux), textures répétables.
-export function crocoTex(base, { seed = 1, w = 1024, h = 1024, rows = 9, gloss = .35, dark = .55, groove = 'rgba(0,0,0,.55)', doux = 1 } = {}) {
+export function crocoTex(base, { seed = 1, w = 1024, h = 1024, rows = 9, gloss = .35, dark = .55, groove = 'rgba(0,0,0,.55)', doux = 1, reg = 0 } = {}) {
   const r = srnd(seed), cells = [];
   // rangées d'écailles du « ventre » : longs sillons horizontaux, écailles larges et bombées, sillons fins
   let y = 0;
   for (let i = 0; i < rows * 2 && y < h; i++) {
     const rh = h / rows * (.8 + r() * .4); let x = -r() * 80;
     while (x < w) {
-      const cw = rh * (.9 + r() * 1.8), j = (s = rh) => () => (r() - .5) * s * .3, add = (X, Y, W2, H2) => { const J = j(Math.min(W2, H2)); cells.push([X, Y, W2, H2, 2.5 + r() * 1.5, [J(), J(), J(), J(), J(), J(), J(), J()], r()]); };
-      const q = r();
+      const cw = rh * (reg ? 1.15 + r() * .7 : .9 + r() * 1.8), j = (s = rh) => () => (r() - .5) * s * (reg ? .14 : .3), add = (X, Y, W2, H2) => { const J = j(Math.min(W2, H2)); cells.push([X, Y, W2, H2, 2.5 + r() * 1.5, [J(), J(), J(), J(), J(), J(), J(), J()], r()]); };
+      const q = reg ? .5 + r() * .5 : r();
       if (q < .22) { const k = .35 + r() * .3; add(x, y, cw, rh * k); add(x, y + rh * k, cw * .5, rh * (1 - k)); add(x + cw * .5, y + rh * k, cw * .5, rh * (1 - k)); }
       else if (q < .4) { const k = .4 + r() * .2; add(x, y, cw * k, rh); add(x + cw * k, y, cw * (1 - k), rh); }
       else add(x, y, cw, rh);
