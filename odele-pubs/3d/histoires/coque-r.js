@@ -18,7 +18,7 @@ export async function init(canvas) {
   const C = makeCoque('bordeaux'); M.scene.add(C.g);
   const carte = makeCarte(); M.scene.add(carte);
   const term = makeTerminal(); M.scene.add(term);
-  const gob = makeGobelet(); M.scene.add(gob);
+  const gob = makeGobelet(); M.scene.add(gob); gob.children[2].material.color.set('#c9c1b4'); gob.children[0].material.color.set('#d8cfc0');
   const cinq = Object.keys(COQUE).map(k => makeCoque(k)); cinq.forEach(c => St.scene.add(c.g));
   St.socle.visible = false; St.socle2.visible = false;
 
@@ -47,6 +47,12 @@ export async function init(canvas) {
     ].map(loc);
     C.sangle(new THREE.CatmullRomCurve3([A, A.clone().add(V(0, -.03, 0)), ...pts, B.clone().add(V(0, -.03, 0)), B]));
   }
+  // bras gauche en marche : balancier réduit et écarté de la hanche, pour que la main ne passe jamais devant la coque
+  function brasGauche(ph) {
+    const sw = Math.sin(ph);
+    L.bras('Left', pt('Hips', .31, -.06, .0 + sw * .05), pt('LeftArm', .35, -.3, -.5), { doigts: V(.05, -1, .1).applyQuaternion(yaw()), paume: V(-1, 0, .1).applyQuaternion(yaw()) });
+    L.doigts('Left', .25, .3);
+  }
   const vis = o => { [carte, term, gob].forEach(x => x.visible = o.includes(x)); };
 
   const plans = {
@@ -54,7 +60,7 @@ export async function init(canvas) {
       // grue qui descend au-dessus des chalets ; elle avance vers nous dans l'allée
       const k = clamp(lt / d), v = L.vitesse('Walking') || 1.1; vis([]);
       L.visible = true; L.rotation.set(0, 0, 0); L.position.set(.15, 0, -5.4 + lt * v); L.poser([['Walking', lt]]);
-      const ph = lt / L.duree('Walking') * Math.PI * 2; coqueHanche(Math.sin(ph) * .06);
+      const ph = lt / L.duree('Walking') * Math.PI * 2; brasGauche(ph); coqueHanche(Math.sin(ph) * .06);
       L.regard(V(.15 + Math.sin(lt * .8) * 1.2, 1.5, L.position.z + 3), .5);
       const z = L.position.z, kc = E.inOut(k);
       appoint(V(.8, 2.2, z + 1.8), L.point('Spine2'), 4);
@@ -65,10 +71,10 @@ export async function init(canvas) {
       // travelling bas au ras de la hanche : la coque se balance au rythme des pas
       const v = L.vitesse('Walking') || 1.1; vis([]);
       L.visible = true; L.rotation.set(0, 0, 0); L.position.set(.15, 0, -3.2 + lt * v); L.poser([['Walking', lt + .3]]);
-      const ph = (lt + .3) / L.duree('Walking') * Math.PI * 2; coqueHanche(Math.sin(ph) * .07);
+      const ph = (lt + .3) / L.duree('Walking') * Math.PI * 2; brasGauche(ph); coqueHanche(Math.sin(ph) * .07);
       const cp = C.g.position;
       appoint(V(cp.x + 1, cp.y + .6, cp.z + 1), cp, 2.2);
-      R.camera(V(cp.x + .48, cp.y + .06, cp.z + .5), V(cp.x - .02, cp.y + .03, cp.z), 30, t, { shake: 1, aperture: .016, maxblur: .02 });
+      R.camera(V(cp.x + .12, cp.y + .07, cp.z + .66), V(cp.x - .01, cp.y + .03, cp.z), 30, t, { shake: 1, aperture: .016, maxblur: .02 });
       R.draw(M.scene, { bloom: .5, vig: .45 });
     },
     chocolat(lt, d, t) {
@@ -83,7 +89,7 @@ export async function init(canvas) {
       const k = E.inOut(clamp(lt / d)), tgt = pt('Spine2', 0, .05, 0), fwd = V(0, 0, 1).applyQuaternion(yaw());
       appoint(tgt.clone().add(fwd.clone().multiplyScalar(1.2)).add(V(0, .6, 0)), tgt, 1.2);
       R.camera(tgt.clone().add(fwd.clone().multiplyScalar(mix(1.9, 1.65, k))).add(V(0, .12, 0)).add(new THREE.Vector3().crossVectors(V(0, 1, 0), fwd).multiplyScalar(mix(-.3, .1, k))), tgt.clone().add(V(0, -.05, 0)), 34, t, { shake: .8, aperture: .01 });
-      R.draw(M.scene, { bloom: .35, vig: .4 });
+      R.draw(M.scene, { bloom: .2, vig: .4 });
     },
     zip(lt, d, t) {
       // gros plan sur la coque à sa hanche : la poche zippée s'ouvre, la carte en sort

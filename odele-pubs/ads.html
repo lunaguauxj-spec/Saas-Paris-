@@ -851,12 +851,12 @@ function adVoixoff(cfg) {
     const filme = p.type === '3d' || p.type === 'scene';
     set(logo, { y: 215, o: filme && !p.marque && p.logo !== false && !acc ? .92 : 0, z: 55 });
     if (acc) set(acc, { y: 360, o: p.type === 'fin' ? 1 - P(lt, 0, .3) : 1, z: 56 });
-    if (p.marque) { const km = E.out(P(lt, d * .25, d * .25 + .5)), kz = P(lt, d - .25, d); set(marque, { y: (p.type === 'photo' ? 1700 : 1330) + (1 - km) * 40, s: mix(.9, 1, km), o: km * (1 - kz), z: 54 }); }
+    if (p.marque) { const km = E.out(P(lt, d * .25, d * .25 + .5)), kz = P(lt, d - .25, d); set(marque, { y: (p.marque_y ?? (p.type === 'photo' ? 1700 : 1330)) + (1 - km) * 40, s: mix(.9, 1, km), o: km * (1 - kz), z: 54 }); }
     else set(marque, { o: 0, z: 54 });
     // Sous-titre mot par mot
     const m = cfg.mots.find(w => t >= w.t0 && t < w.t1);
     if (m && p.type !== 'carte' && p.type !== 'fin') {
-      if ((p.type === 'scene' || p.type === '3d') && p.legende === 'haut') { if (cap.dataset.w !== m.txt + m.t0) { cap.textContent = m.txt; cap.dataset.w = m.txt + m.t0; cap.style.color = m.jaune ? '#FFD400' : '#fff'; } set(cap, { y: 420, s: mix(.75, 1, E.back(P(t, m.t0, m.t0 + .12))), o: 1, z: 50 }); } else {
+      if ((p.type === 'scene' || p.type === '3d') && p.legende === 'haut') { if (cap.dataset.w !== m.txt + m.t0) { cap.textContent = m.txt; cap.dataset.w = m.txt + m.t0; cap.style.color = m.jaune ? '#FFD400' : '#fff'; } set(cap, { y: acc ? 610 : 420, s: mix(.75, 1, E.back(P(t, m.t0, m.t0 + .12))), o: 1, z: 50 }); } else {
       if (cap.dataset.w !== m.txt + m.t0) { cap.textContent = m.txt; cap.dataset.w = m.txt + m.t0; cap.style.color = m.jaune ? '#FFD400' : '#fff'; }
       const kp = E.back(P(t, m.t0, m.t0 + .12));
       set(cap, { y: p.type === 'fin' ? 1580 : 1260, s: mix(.75, 1, kp), o: 1, z: 50 }); }
