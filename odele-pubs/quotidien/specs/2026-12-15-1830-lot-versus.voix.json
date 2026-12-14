@@ -17,13 +17,25 @@
    "dit": "Noir, marron ou rouge : tu prends lequel ?",
    "plans": [
     {
-     "type": "grille",
-     "imgs": [
-      "croco-noir",
-      "croco-marron",
-      "croco-rouge"
-     ],
-     "pal": "rouge"
+     "type": "produit",
+     "img": "croco-noir",
+     "pal": "noir",
+     "anim": "monte",
+     "w": 640
+    },
+    {
+     "type": "produit",
+     "img": "croco-marron",
+     "pal": "marron",
+     "anim": "monte",
+     "w": 640
+    },
+    {
+     "type": "produit",
+     "img": "croco-rouge",
+     "pal": "rouge",
+     "anim": "monte",
+     "w": 640
     }
    ]
   },

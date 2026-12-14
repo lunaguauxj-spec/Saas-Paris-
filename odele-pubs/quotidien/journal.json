@@ -279,6 +279,78 @@
       "prix_affiche": "23,94 €",
       "buffer_id": "6b1ff646689c97c3d54ea675",
       "statut": "programmé (rendu le 13/12)"
+    },
+    {
+      "date": "2026-12-15",
+      "creneau": "12h30",
+      "produit": "sac-boite",
+      "format": "voixoff-3d-avatar",
+      "angle": "cles-perdues-pote",
+      "accroche": "Envoie ça à ta pote qui perd TOUJOURS ses clés au fond de son sac 🔑",
+      "prix_affiche": "54,97 €",
+      "buffer_id": "6b2003694cf49780cd1354ff",
+      "statut": "programmé (préparé le 14/12)",
+      "spec": "quotidien/specs/2026-12-15-1230-sacboite-avatar.voix.json"
+    },
+    {
+      "date": "2026-12-15",
+      "creneau": "14h00",
+      "produit": "petit-portefeuille",
+      "format": "voixoff-photos",
+      "angle": "juste-un-portefeuille",
+      "accroche": "« C'est juste un portefeuille », qu'ils disaient… 👛",
+      "prix_affiche": "32,90 €",
+      "buffer_id": "6b20036b44482655869383c0",
+      "statut": "programmé (préparé le 14/12)",
+      "spec": "quotidien/specs/2026-12-15-1400-petit-photos.voix.json"
+    },
+    {
+      "date": "2026-12-15",
+      "creneau": "16h00",
+      "produit": "coque",
+      "format": "voixoff-3d-avatar",
+      "angle": "telephone-en-main",
+      "accroche": "Celles qui ont toujours leur téléphone en main ont BESOIN de ça 📱",
+      "prix_affiche": "28,98 €",
+      "buffer_id": "6b20036dff735548e9bcc855",
+      "statut": "programmé (préparé le 14/12)",
+      "spec": "quotidien/specs/2026-12-15-1600-coque-avatar.voix.json"
+    },
+    {
+      "date": "2026-12-15",
+      "creneau": "18h30",
+      "produit": "lot-croco",
+      "format": "versus-photos",
+      "angle": "sondage-coloris-commentaire",
+      "accroche": "Noir, marron ou rouge : tu prends lequel ? 👇",
+      "prix_affiche": "135,97 €",
+      "buffer_id": "6b20036f19a737144a6576e6",
+      "statut": "programmé (préparé le 14/12)",
+      "spec": "quotidien/specs/2026-12-15-1830-lot-versus.voix.json"
+    },
+    {
+      "date": "2026-12-15",
+      "creneau": "20h00",
+      "produit": "porte-cartes",
+      "format": "voixoff-photos",
+      "angle": "file-caisse-pote",
+      "accroche": "Envoie ça à ta pote qui bloque TOUTE la file à la caisse 💳",
+      "prix_affiche": "23,94 €",
+      "buffer_id": "6b2003705d36e503a428da68",
+      "statut": "programmé (préparé le 14/12)",
+      "spec": "quotidien/specs/2026-12-15-2000-portecartes-photos.voix.json"
+    },
+    {
+      "date": "2026-12-15",
+      "creneau": "21h30",
+      "produit": "sac-boite",
+      "format": "voixoff-photos-scene",
+      "angle": "sortie-soir",
+      "accroche": "Les filles qui sortent ce soir ✖️ 1 seul petit sac 🌙",
+      "prix_affiche": "54,97 €",
+      "buffer_id": "6b200372ff735548e9bcc922",
+      "statut": "programmé (préparé le 14/12)",
+      "spec": "quotidien/specs/2026-12-15-2130-sacboite-soiree.voix.json"
     }
   ]
 }
