@@ -1,0 +1,141 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Envoie ça à ta pote qui perd TOUJOURS ses clés au fond de son sac 🔑",
+ "jaune": [
+  "clés",
+  "retard",
+  "dîner",
+  "essentiel",
+  "forme",
+  "épaule",
+  "beige",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Envoie ça à ta pote qui perd toujours ses clés au fond de son sac.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "fouille",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Et bien sûr, elle est en retard pour son dîner.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "retard"
+    }
+   ]
+  },
+  {
+   "dit": "Tout ce bazar, pour une soirée ?",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "bazar",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Ce soir, elle prend son sac boîte Odèle.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "revele",
+     "legende": "haut",
+     "marque": true
+    }
+   ],
+   "ecrit": "Ce soir, elle prend son sac boîte ODELE."
+  },
+  {
+   "dit": "Juste l'essentiel : téléphone, clés, rouge à lèvres.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "essentiel",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Il garde sa forme.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "forme",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Elle le porte à l'épaule,",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "epaule",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "ou à la main.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "main",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Effet croco, noir ou beige.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "duo",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Le sac boîte Odèle, lien en bio.",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "soiree-bokeh",
+     "imgs": [
+      "box-noir",
+      "box-beige"
+     ],
+     "pal": "noir",
+     "w": 520,
+     "nom": "Le sac boîte effet croco",
+     "prix": "54,97 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ],
+   "ecrit": "Le sac boîte ODELE, lien en bio."
+  }
+ ]
+}

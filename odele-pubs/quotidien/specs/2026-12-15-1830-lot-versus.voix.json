@@ -1,0 +1,130 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "accroche": "Noir, marron ou rouge : tu prends lequel ? 👇",
+ "jaune": [
+  "noir",
+  "marron",
+  "rouge",
+  "portefeuille",
+  "compartiments",
+  "commentaire",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Noir, marron ou rouge : tu prends lequel ?",
+   "plans": [
+    {
+     "type": "grille",
+     "imgs": [
+      "croco-noir",
+      "croco-marron",
+      "croco-rouge"
+     ],
+     "pal": "rouge"
+    }
+   ]
+  },
+  {
+   "dit": "Le sac effet croco Odèle, livré avec son portefeuille assorti.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/02",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ],
+   "ecrit": "Le sac effet croco ODELE, livré avec son portefeuille assorti."
+  },
+  {
+   "dit": "Trois compartiments à l'intérieur.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/04",
+     "anim": "monte",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Le noir, pour tous les jours.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/01",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Le marron, plus doux.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-02",
+     "anim": "gauche"
+    }
+   ]
+  },
+  {
+   "dit": "Le rouge, pour les soirées.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/03",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Et le portefeuille zippé, du même coloris.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/07",
+     "anim": "droite",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Dis-moi en commentaire lequel tu choisis.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#111111",
+     "texte": "NOIR, MARRON<br>OU ROUGE ? 👇",
+     "taille": 120
+    }
+   ]
+  },
+  {
+   "dit": "Le sac et son portefeuille Odèle, cent trente-cinq euros quatre-vingt-dix-sept. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "croco-noir",
+      "croco-rouge"
+     ],
+     "pal": "rouge",
+     "w": 460,
+     "nom": "Sac effet croco + portefeuille assorti",
+     "prix": "135,97 €",
+     "chips": [
+      "Livraison offerte",
+      "3 coloris"
+     ]
+    }
+   ],
+   "ecrit": "Le sac et son portefeuille ODELE, 135,97 €. Lien en bio !"
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "accroche": "« C'est juste un portefeuille », qu'ils disaient… 👛",
+ "jaune": [
+  "juste",
+  "trois",
+  "monnaie",
+  "pochette",
+  "orange",
+  "blanc",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "C'est juste un portefeuille, qu'ils disaient.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-02",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille Odèle.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/01",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ],
+   "ecrit": "Le petit portefeuille ODELE."
+  },
+  {
+   "dit": "Cartes, billets et monnaie, tout tient dedans.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-01",
+     "anim": "monte",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Et il est assez petit pour rentrer dans ta pochette de soirée.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-07",
+     "anim": "gauche",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Orange,",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "small-orange",
+     "pal": "orange",
+     "anim": "monte",
+     "w": 640
+    }
+   ]
+  },
+  {
+   "dit": "noir,",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "small-noir",
+     "pal": "noir",
+     "anim": "monte",
+     "w": 640
+    }
+   ]
+  },
+  {
+   "dit": "gris,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/03",
+     "anim": "droite",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "ou blanc.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "small-blanc",
+     "pal": "blanc",
+     "anim": "monte",
+     "w": 640
+    }
+   ]
+  },
+  {
+   "dit": "Livraison offerte, et moins cinq pour cent dès deux articles.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#1E8A4C",
+     "texte": "−5 % DÈS<br>2 ARTICLES 🛍️",
+     "taille": 130
+    }
+   ],
+   "ecrit": "Livraison offerte, et −5 % dès deux articles."
+  },
+  {
+   "dit": "Le petit portefeuille Odèle, trente-deux euros quatre-vingt-dix. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "small-orange",
+      "small-noir"
+     ],
+     "pal": "orange",
+     "w": 460,
+     "nom": "Le petit portefeuille",
+     "prix": "32,90 €",
+     "chips": [
+      "4 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ],
+   "ecrit": "Le petit portefeuille ODELE, 32,90 €. Lien en bio !"
+  }
+ ]
+}

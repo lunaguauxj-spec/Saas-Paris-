@@ -1,0 +1,132 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "accroche": "Les filles qui sortent ce soir ✖️ 1 seul petit sac 🌙",
+ "jaune": [
+  "soir",
+  "essentiel",
+  "forme",
+  "main",
+  "épaule",
+  "beige",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Les filles qui sortent ce soir : un seul petit sac.",
+   "plans": [
+    {
+     "type": "scene",
+     "decor": "soiree-bokeh",
+     "img": "box-noir",
+     "anim": "approche"
+    }
+   ]
+  },
+  {
+   "dit": "Le sac boîte Odèle, effet croco.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/01",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ],
+   "ecrit": "Le sac boîte ODELE, effet croco."
+  },
+  {
+   "dit": "Juste l'essentiel dedans.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/02",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Et il garde sa forme toute la soirée.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/04",
+     "anim": "monte",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "À la main ou à l'épaule.",
+   "plans": [
+    {
+     "type": "scene",
+     "decor": "resto-soir",
+     "img": "box-beige",
+     "anim": "pan",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Noir,",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "box-noir",
+     "pal": "noir",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "ou beige.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/03",
+     "anim": "droite",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Livraison offerte, et moins cinq pour cent dès deux articles.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#1E8A4C",
+     "texte": "−5 % DÈS<br>2 ARTICLES 🛍️",
+     "taille": 130
+    }
+   ],
+   "ecrit": "Livraison offerte, et −5 % dès deux articles."
+  },
+  {
+   "dit": "Le sac boîte Odèle, cinquante-quatre euros quatre-vingt-dix-sept. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "soiree-bokeh",
+     "imgs": [
+      "box-noir",
+      "box-beige"
+     ],
+     "pal": "noir",
+     "w": 520,
+     "nom": "Le sac boîte effet croco",
+     "prix": "54,97 €",
+     "chips": [
+      "2 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ],
+   "ecrit": "Le sac boîte ODELE, 54,97 €. Lien en bio !"
+  }
+ ]
+}
