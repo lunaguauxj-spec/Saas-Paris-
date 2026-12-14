@@ -1,0 +1,133 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "accroche": "Arrête de fouiller ton sac pour trouver ta carte 💳",
+ "jaune": [
+  "fouiller",
+  "aimant",
+  "toujours",
+  "jaune",
+  "camel",
+  "offerte",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Arrête de fouiller ton sac pour trouver ta carte.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "card-jaune",
+     "pal": "jaune",
+     "anim": "tilt",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Le porte-cartes Odèle se fixe par aimant au dos de ton téléphone.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/02",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ],
+   "ecrit": "Le porte-cartes ODELE se fixe par aimant au dos de ton téléphone."
+  },
+  {
+   "dit": "Tes cartes sont toujours sous la main.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/03",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Pour iPhone 12 et plus récents.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/01",
+     "anim": "gauche",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Noir,",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "card-noir",
+     "pal": "noir",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "jaune,",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "card-jaune",
+     "pal": "jaune",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "ou camel.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "card-camel",
+     "pal": "camel",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Livraison offerte, et moins cinq pour cent dès deux articles.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#1E8A4C",
+     "texte": "−5 % DÈS<br>2 ARTICLES 🛍️",
+     "taille": 130
+    }
+   ],
+   "ecrit": "Livraison offerte, et −5 % dès deux articles."
+  },
+  {
+   "dit": "Le porte-cartes Odèle, vingt-trois euros quatre-vingt-quatorze. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "card-noir",
+      "card-camel"
+     ],
+     "pal": "camel",
+     "w": 440,
+     "nom": "Le porte-cartes magnétique",
+     "prix": "23,94 €",
+     "chips": [
+      "3 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ],
+   "ecrit": "Le porte-cartes ODELE, 23,94 €. Lien en bio !"
+  }
+ ]
+}

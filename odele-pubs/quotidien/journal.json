@@ -224,6 +224,61 @@
       "prix_affiche": "28,98 €",
       "buffer_id": "6b1d3897eb81417f37083982",
       "spec": "quotidien/specs/2026-12-12-2245-coque-avatar.voix.json"
+    },
+    {
+      "date": "2026-12-13",
+      "creneau": "12h30",
+      "produit": "sac-boite",
+      "format": "photos",
+      "angle": "cadeau-maman",
+      "accroche": "Trop dur de trouver un cadeau pour ta mère ? 🎁",
+      "prix_affiche": "54,97 €",
+      "buffer_id": "6b1e69fe2efac0defc0b0711",
+      "statut": "publié"
+    },
+    {
+      "date": "2026-12-14",
+      "creneau": "16h00",
+      "produit": "petit-portefeuille",
+      "format": "avatar-3d",
+      "angle": "pochette-soiree",
+      "accroche": "Les accros aux petites pochettes de soirée, je l'ai fait pour vous 👛",
+      "prix_affiche": "32,90 €",
+      "buffer_id": "6b1ff64055bcb572ae5c1c0d",
+      "statut": "programmé (rendu le 13/12, non posté ce jour-là)"
+    },
+    {
+      "date": "2026-12-14",
+      "creneau": "18h30",
+      "produit": "coque",
+      "format": "photos",
+      "angle": "secret-copine",
+      "accroche": "NE MONTRE PAS ça à ta copine… 🤫",
+      "prix_affiche": "28,98 €",
+      "buffer_id": "6b1ff64358f7e0fed320b872",
+      "statut": "programmé (rendu le 13/12)"
+    },
+    {
+      "date": "2026-12-14",
+      "creneau": "20h00",
+      "produit": "lot-croco",
+      "format": "avatar-3d",
+      "angle": "bureau-diner",
+      "accroche": "Les filles qui passent du bureau au dîner ✖️ 1 seul sac 👜",
+      "prix_affiche": "135,97 €",
+      "buffer_id": "6b1ff64558f7e0fed320b99e",
+      "statut": "programmé (rendu le 13/12)"
+    },
+    {
+      "date": "2026-12-14",
+      "creneau": "21h30",
+      "produit": "porte-cartes",
+      "format": "photos",
+      "angle": "fouiller-sac",
+      "accroche": "Arrête de fouiller ton sac pour trouver ta carte 💳",
+      "prix_affiche": "23,94 €",
+      "buffer_id": "6b1ff646689c97c3d54ea675",
+      "statut": "programmé (rendu le 13/12)"
     }
   ]
 }

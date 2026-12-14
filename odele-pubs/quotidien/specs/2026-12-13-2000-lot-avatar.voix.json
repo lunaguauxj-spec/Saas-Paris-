@@ -1,0 +1,109 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Les filles qui passent du bureau au dîner ✖️ 1 seul sac 👜",
+ "jaune": [
+  "journée",
+  "compartiments",
+  "assorti",
+  "soir",
+  "chic",
+  "rouge",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "La journée, elle travaille avec son sac Odèle effet croco.",
+   "ecrit": "La journée, elle travaille avec son sac ODELE effet croco.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "bureau",
+     "legende": "haut",
+     "logo": false
+    }
+   ]
+  },
+  {
+   "dit": "Trois compartiments : chaque chose a sa place.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "compartiments",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Et son portefeuille assorti est inclus.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "portefeuille",
+     "legende": "haut",
+     "marque": true
+    }
+   ]
+  },
+  {
+   "dit": "Le soir, elle file dîner. Même sac.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "soir",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Toujours aussi chic, porté à la main.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "porte",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Noir, marron ou rouge.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "trio",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Le sac et son portefeuille Odèle, lien en bio.",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "resto-soir",
+     "imgs": [
+      "croco-rouge",
+      "croco-noir"
+     ],
+     "pal": "rouge",
+     "w": 480,
+     "nom": "Sac effet croco + portefeuille assorti",
+     "prix": "135,97 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ],
+   "ecrit": "Le sac et son portefeuille ODELE, lien en bio."
+  }
+ ]
+}

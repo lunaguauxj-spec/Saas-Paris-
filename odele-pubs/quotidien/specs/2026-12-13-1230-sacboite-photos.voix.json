@@ -1,0 +1,132 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "accroche": "Trop dur de trouver un cadeau pour ta mère ? 🎁",
+ "jaune": [
+  "cadeau",
+  "forme",
+  "main",
+  "épaule",
+  "noir",
+  "beige",
+  "offerte",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Trop dur de trouver un cadeau pour ta mère ? Regarde ça.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/01",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Le sac boîte Odèle, effet croco.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/03",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ],
+   "ecrit": "Le sac boîte ODELE, effet croco."
+  },
+  {
+   "dit": "Il s'ouvre en grand : téléphone, clés, rouge à lèvres.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/02",
+     "anim": "monte",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Et il garde sa forme, même rempli.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/04",
+     "anim": "gauche",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "À la main, ou à l'épaule.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "box-noir",
+     "pal": "noir",
+     "anim": "tilt",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "En noir,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/01",
+     "anim": "droite",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "ou en beige.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "box-beige",
+     "pal": "beige",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Livraison offerte, et moins cinq pour cent dès deux articles.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#1E8A4C",
+     "texte": "−5 % DÈS<br>2 ARTICLES 🛍️",
+     "taille": 130
+    }
+   ],
+   "ecrit": "Livraison offerte, et −5 % dès deux articles."
+  },
+  {
+   "dit": "Le sac boîte Odèle, cinquante-quatre euros quatre-vingt-dix-sept. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "box-noir",
+      "box-beige"
+     ],
+     "pal": "noir",
+     "w": 520,
+     "nom": "Le sac boîte effet croco",
+     "prix": "54,97 €",
+     "chips": [
+      "2 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ],
+   "ecrit": "Le sac boîte ODELE, 54,97 €. Lien en bio !"
+  }
+ ]
+}

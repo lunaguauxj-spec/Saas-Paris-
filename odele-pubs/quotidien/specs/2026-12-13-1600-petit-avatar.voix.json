@@ -1,0 +1,129 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "jaune": [
+  "impossible",
+  "petit",
+  "tourniquet",
+  "enfin",
+  "noir",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Ce soir, elle a choisi sa plus petite pochette.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "pochette"
+    }
+   ]
+  },
+  {
+   "dit": "Mais avec son gros portefeuille, impossible de la fermer.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "ferme",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Alors, elle passe au petit portefeuille Odèle.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "revele",
+     "legende": "haut",
+     "marque": true
+    }
+   ],
+   "ecrit": "Alors, elle passe au petit portefeuille ODELE."
+  },
+  {
+   "dit": "Trois volets : cartes, billets et monnaie, en tout petit.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "ouvre",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Son fermoir tourniquet le garde bien fermé.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "fermoir",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Et la pochette se ferme enfin.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "glisse",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Et elle sort, légère.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "sortie",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Gris éléphant, blanc, orange ou noir.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "quatre",
+     "legende": "haut",
+     "logo": false
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille Odèle, lien en bio.",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "resto-soir",
+     "imgs": [
+      "small-orange",
+      "small-noir"
+     ],
+     "pal": "camel",
+     "w": 460,
+     "nom": "Le petit portefeuille",
+     "prix": "32,90 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ],
+   "ecrit": "Le petit portefeuille ODELE, lien en bio."
+  }
+ ],
+ "accroche": "Les accros aux petites pochettes de soirée, je l'ai fait pour vous 👛"
+}
