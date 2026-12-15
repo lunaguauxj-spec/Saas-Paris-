@@ -245,7 +245,7 @@
       "accroche": "Les accros aux petites pochettes de soirée, je l'ai fait pour vous 👛",
       "prix_affiche": "32,90 €",
       "buffer_id": "6b1ff64055bcb572ae5c1c0d",
-      "statut": "programmé (rendu le 13/12, non posté ce jour-là)"
+      "statut": "publié le 14/12 à 16h02"
     },
     {
       "date": "2026-12-14",
@@ -256,7 +256,7 @@
       "accroche": "NE MONTRE PAS ça à ta copine… 🤫",
       "prix_affiche": "28,98 €",
       "buffer_id": "6b1ff64358f7e0fed320b872",
-      "statut": "programmé (rendu le 13/12)"
+      "statut": "publié le 14/12 à 18h31"
     },
     {
       "date": "2026-12-14",
@@ -267,7 +267,7 @@
       "accroche": "Les filles qui passent du bureau au dîner ✖️ 1 seul sac 👜",
       "prix_affiche": "135,97 €",
       "buffer_id": "6b1ff64558f7e0fed320b99e",
-      "statut": "programmé (rendu le 13/12)"
+      "statut": "publié le 14/12 à 20h04"
     },
     {
       "date": "2026-12-14",
@@ -278,7 +278,7 @@
       "accroche": "Arrête de fouiller ton sac pour trouver ta carte 💳",
       "prix_affiche": "23,94 €",
       "buffer_id": "6b1ff646689c97c3d54ea675",
-      "statut": "programmé (rendu le 13/12)"
+      "statut": "publié le 14/12 à 21h32"
     },
     {
       "date": "2026-12-15",
@@ -289,7 +289,7 @@
       "accroche": "Envoie ça à ta pote qui perd TOUJOURS ses clés au fond de son sac 🔑",
       "prix_affiche": "54,97 €",
       "buffer_id": "6b2003694cf49780cd1354ff",
-      "statut": "programmé (préparé le 14/12)",
+      "statut": "programmé (préparé le 14/12) ; routine du 15/12 : prix, stocks et offres revérifiés, inchangés",
       "spec": "quotidien/specs/2026-12-15-1230-sacboite-avatar.voix.json"
     },
     {
@@ -301,7 +301,7 @@
       "accroche": "« C'est juste un portefeuille », qu'ils disaient… 👛",
       "prix_affiche": "32,90 €",
       "buffer_id": "6b20036b44482655869383c0",
-      "statut": "programmé (préparé le 14/12)",
+      "statut": "programmé (préparé le 14/12) ; routine du 15/12 : prix, stocks et offres revérifiés, inchangés",
       "spec": "quotidien/specs/2026-12-15-1400-petit-photos.voix.json"
     },
     {
@@ -313,7 +313,7 @@
       "accroche": "Celles qui ont toujours leur téléphone en main ont BESOIN de ça 📱",
       "prix_affiche": "28,98 €",
       "buffer_id": "6b20036dff735548e9bcc855",
-      "statut": "programmé (préparé le 14/12)",
+      "statut": "programmé (préparé le 14/12) ; routine du 15/12 : prix, stocks et offres revérifiés, inchangés",
       "spec": "quotidien/specs/2026-12-15-1600-coque-avatar.voix.json"
     },
     {
@@ -325,7 +325,7 @@
       "accroche": "Noir, marron ou rouge : tu prends lequel ? 👇",
       "prix_affiche": "135,97 €",
       "buffer_id": "6b20036f19a737144a6576e6",
-      "statut": "programmé (préparé le 14/12)",
+      "statut": "programmé (préparé le 14/12) ; routine du 15/12 : prix, stocks et offres revérifiés, inchangés",
       "spec": "quotidien/specs/2026-12-15-1830-lot-versus.voix.json"
     },
     {
@@ -337,7 +337,7 @@
       "accroche": "Envoie ça à ta pote qui bloque TOUTE la file à la caisse 💳",
       "prix_affiche": "23,94 €",
       "buffer_id": "6b2003705d36e503a428da68",
-      "statut": "programmé (préparé le 14/12)",
+      "statut": "programmé (préparé le 14/12) ; routine du 15/12 : prix, stocks et offres revérifiés, inchangés",
       "spec": "quotidien/specs/2026-12-15-2000-portecartes-photos.voix.json"
     },
     {
@@ -349,7 +349,7 @@
       "accroche": "Les filles qui sortent ce soir ✖️ 1 seul petit sac 🌙",
       "prix_affiche": "54,97 €",
       "buffer_id": "6b200372ff735548e9bcc922",
-      "statut": "programmé (préparé le 14/12)",
+      "statut": "programmé (préparé le 14/12) ; routine du 15/12 : prix, stocks et offres revérifiés, inchangés",
       "spec": "quotidien/specs/2026-12-15-2130-sacboite-soiree.voix.json"
     }
   ]
