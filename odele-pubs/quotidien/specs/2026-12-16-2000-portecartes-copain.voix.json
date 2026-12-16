@@ -1,0 +1,124 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "tenue_fin": 1.4,
+ "accroche": "NE MONTRE PAS ça à ton copain… 🤫",
+ "jaune": [
+  "piquer",
+  "aimant",
+  "portefeuille",
+  "camel",
+  "jaune",
+  "lui",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Ne montre pas ça à ton copain. Il va te le piquer.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/02",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Le porte-cartes Odèle, fixé par aimant au dos du téléphone.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/03",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ],
+   "ecrit": "Le porte-cartes ODELE, fixé par aimant au dos du téléphone."
+  },
+  {
+   "dit": "Plus besoin de portefeuille pour sortir.",
+   "plans": [
+    {
+     "type": "scene",
+     "decor": "resto-soir",
+     "img": "card-noir",
+     "anim": "approche",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Pour iPhone 12 et plus récents.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/01",
+     "anim": "gauche",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Noir, camel ou jaune.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "card-noir",
+     "pal": "noir",
+     "anim": "monte",
+     "w": 620
+    },
+    {
+     "type": "produit",
+     "img": "card-camel",
+     "pal": "camel",
+     "anim": "monte",
+     "w": 620
+    },
+    {
+     "type": "produit",
+     "img": "card-jaune",
+     "pal": "jaune",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Moins cinq pour cent dès deux : un pour toi, un pour lui.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#1E8A4C",
+     "texte": "−5 % DÈS 2<br>UN POUR TOI,<br>UN POUR LUI 💳",
+     "taille": 110
+    }
+   ],
+   "ecrit": "−5 % dès deux : un pour toi, un pour lui."
+  },
+  {
+   "dit": "Le porte-cartes Odèle, vingt-trois euros quatre-vingt-quatorze. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "card-noir",
+      "card-camel"
+     ],
+     "pal": "camel",
+     "w": 440,
+     "nom": "Le porte-cartes magnétique",
+     "prix": "23,94 €",
+     "chips": [
+      "3 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ],
+   "ecrit": "Le porte-cartes ODELE, 23,94 €. Lien en bio !"
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Trop dur de trouver un cadeau pour ta sœur ? 🎁",
+ "jaune": [
+  "sœur",
+  "assorti",
+  "compartiments",
+  "bureau",
+  "soir",
+  "rouge",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Trop dur de trouver un cadeau pour ta sœur ?",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "soir",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Le sac effet croco Odèle, avec son portefeuille assorti.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "portefeuille",
+     "legende": "haut",
+     "marque": true
+    }
+   ],
+   "ecrit": "Le sac effet croco ODELE, avec son portefeuille assorti."
+  },
+  {
+   "dit": "Trois compartiments à l'intérieur.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "compartiments",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Il la suit au bureau,",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "bureau",
+     "legende": "haut",
+     "logo": false
+    }
+   ]
+  },
+  {
+   "dit": "et le soir, porté à la main.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "porte",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Noir, marron ou rouge.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "trio",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Le sac et son portefeuille Odèle, lien en bio.",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "vitrine",
+     "imgs": [
+      "croco-marron",
+      "croco-rouge"
+     ],
+     "pal": "rouge",
+     "w": 480,
+     "nom": "Sac effet croco + portefeuille assorti",
+     "prix": "135,97 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ],
+   "ecrit": "Le sac et son portefeuille ODELE, lien en bio."
+  }
+ ]
+}

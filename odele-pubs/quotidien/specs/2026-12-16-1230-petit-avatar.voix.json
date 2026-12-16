@@ -1,0 +1,131 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Ta pochette ne ferme plus à cause de ton portefeuille ? 😩",
+ "jaune": [
+  "ferme",
+  "pochette",
+  "solution",
+  "glisse",
+  "monnaie",
+  "tourniquet",
+  "légère",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Ta pochette ne ferme plus à cause de ton portefeuille ?",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "ferme",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Ce soir, elle a choisi sa plus petite pochette.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "pochette"
+    }
+   ]
+  },
+  {
+   "dit": "La solution : le petit portefeuille Odèle.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "revele",
+     "legende": "haut",
+     "marque": true
+    }
+   ],
+   "ecrit": "La solution : le petit portefeuille ODELE."
+  },
+  {
+   "dit": "Il se glisse dedans, et la pochette se ferme.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "glisse",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "À l'intérieur : cartes, billets et monnaie.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "ouvre",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Et son fermoir tourniquet le garde bien fermé.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "fermoir",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Gris éléphant, blanc, orange ou noir.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "quatre",
+     "legende": "haut",
+     "logo": false
+    }
+   ]
+  },
+  {
+   "dit": "Et elle sort, légère.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "sortie",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille Odèle, lien en bio.",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "terrasse-paris",
+     "imgs": [
+      "small-gris",
+      "small-blanc"
+     ],
+     "pal": "gris",
+     "w": 460,
+     "nom": "Le petit portefeuille",
+     "prix": "32,90 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ],
+   "ecrit": "Le petit portefeuille ODELE, lien en bio."
+  }
+ ]
+}

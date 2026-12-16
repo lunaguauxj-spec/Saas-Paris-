@@ -1,0 +1,125 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "tenue_fin": 1.4,
+ "accroche": "Celles qui détestent les sacs qui s'affaissent ont BESOIN de ça 👜",
+ "jaune": [
+  "besoin",
+  "forme",
+  "rempli",
+  "bureau",
+  "ville",
+  "beige",
+  "trois",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Celles qui détestent les sacs qui s'affaissent ont besoin de ça.",
+   "plans": [
+    {
+     "type": "scene",
+     "decor": "terrasse-paris",
+     "img": "box-noir",
+     "anim": "approche"
+    }
+   ]
+  },
+  {
+   "dit": "Le sac boîte Odèle garde sa forme.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/03",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ],
+   "ecrit": "Le sac boîte ODELE garde sa forme."
+  },
+  {
+   "dit": "Même rempli de l'essentiel.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/02",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Au bureau,",
+   "plans": [
+    {
+     "type": "scene",
+     "decor": "bureau",
+     "img": "box-beige",
+     "anim": "pose",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "comme en ville.",
+   "plans": [
+    {
+     "type": "scene",
+     "decor": "vitrine",
+     "img": "box-noir",
+     "anim": "pan",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Noir ou beige, effet croco.",
+   "plans": [
+    {
+     "type": "duo",
+     "imgs": [
+      "box-noir",
+      "box-beige"
+     ],
+     "pal": "beige"
+    }
+   ]
+  },
+  {
+   "dit": "Moins cinq pour cent dès deux articles, moins dix pour cent dès trois.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#1E8A4C",
+     "texte": "−5 % DÈS 2<br>−10 % DÈS 3 🛍️",
+     "taille": 120
+    }
+   ],
+   "ecrit": "−5 % dès deux articles, −10 % dès trois."
+  },
+  {
+   "dit": "Le sac boîte Odèle, cinquante-quatre euros quatre-vingt-dix-sept. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "terrasse-paris",
+     "imgs": [
+      "box-noir",
+      "box-beige"
+     ],
+     "pal": "noir",
+     "w": 520,
+     "nom": "Le sac boîte effet croco",
+     "prix": "54,97 €",
+     "chips": [
+      "2 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ],
+   "ecrit": "Le sac boîte ODELE, 54,97 €. Lien en bio !"
+  }
+ ]
+}
