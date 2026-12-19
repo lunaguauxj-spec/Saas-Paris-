@@ -46,3 +46,23 @@ Adaptation ODELE : mains seules (évite le problème des visages sans expression
 le sac boîte / petit portefeuille / lot croco en 3D fidèle qui sort du papier, ouverture du fermoir, sac porté
 à l'épaule devant un miroir, puis carte de fin. Accroche « NE MONTRE SURTOUT PAS ÇA à ta mère… » ; légende
 « Commente « ODELE » si tu le veux ». Ne pas promettre de livraison avant Noël.
+
+## Référence n° 3 : « parle comme si tu arrêtais quelqu'un dans la rue » (TikTok envoyé le 19/12, https://vm.tiktok.com/ZN84WBnRm/)
+
+Créateur face caméra, 54 s, titre « Tips pour faire de bonnes créatives ». Son conseil :
+la personne qui voit la pub n'est PAS là pour acheter. Fais comme si tu l'arrêtais dans la rue pour lui
+présenter ton produit : tu choisis la bonne personne (si le produit est pour les femmes, tu ne vas pas
+arrêter un homme) et tu lui parles naturellement, comme à quelqu'un en face de toi, pas comme une pub.
+
+À appliquer dans CHAQUE vidéo ODELE (voix off et sous-titres) :
+1. La première phrase interpelle UNE personne précise, en « tu », comme dans la rue :
+   « Toi qui sors toujours avec un sac trop lourd… », « Attends, t'as deux secondes ? Regarde ta pochette. »
+   Pas de phrase de catalogue (« Découvrez notre nouveau… », « Le sac idéal pour toutes les occasions »).
+2. Une seule cible par vidéo, et le texte parle comme elle : femme pour le sac boîte, le lot croco, la coque
+   et le petit portefeuille ; pour le porte-cartes, soit elle (« pour ton copain »), soit lui directement.
+3. Ton oral et simple : phrases courtes, mots de tous les jours (« franchement », « regarde », « t'as vu »),
+   comme une amie qui montre un truc. Pas de superlatifs vides ni de faux enthousiasme.
+4. D'abord son problème à elle (pochette qui ne ferme pas, sac qui s'affaisse, cartes perdues au fond du sac),
+   ensuite le produit, le prix et « lien en bio » à la fin seulement.
+5. Avatar : face caméra quand c'est possible, regard vers l'objectif, comme si elle parlait à la personne
+   arrêtée. L'avatar reste présenté comme contenu IA (isAiGenerated) et ne se fait jamais passer pour une cliente.
