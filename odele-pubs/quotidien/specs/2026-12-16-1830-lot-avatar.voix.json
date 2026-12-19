@@ -6,7 +6,6 @@
  "jaune": [
   "sœur",
   "assorti",
-  "compartiments",
   "bureau",
   "soir",
   "rouge",
@@ -37,17 +36,6 @@
     }
    ],
    "ecrit": "Le sac effet croco ODELE, avec son portefeuille assorti."
-  },
-  {
-   "dit": "Trois compartiments à l'intérieur.",
-   "plans": [
-    {
-     "type": "3d",
-     "histoire": "lot-croco-r",
-     "plan": "compartiments",
-     "legende": "haut"
-    }
-   ]
   },
   {
    "dit": "Il la suit au bureau,",

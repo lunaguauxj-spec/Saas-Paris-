@@ -77,7 +77,7 @@ export async function init(canvas) {
       PP.g.position.set(CX + .1, Y + .004, CZ + .04); PP.g.rotation.set(-Math.PI / 2, 0, .12);
       const k = E.sine(clamp(lt / d));
       R.camera(V(CX + .04, Y + mix(.95, .82, k), CZ + .28), V(CX + .03, Y, CZ + .02), 30, t, { shake: .3, aperture: .006, roll: mix(.15, -.05, k) });
-      R.draw(D.scene, { bloom: .3, vig: .4 });
+      R.draw(D.scene, { bloom: .15, vig: .4 });
     },
     fermoir(lt, d, t) {
       // macro : le tourniquet pivote et verrouille
@@ -86,7 +86,7 @@ export async function init(canvas) {
       PP.g.position.set(CX + .08, Y + PP.H / 2 + .001, CZ + .02); PP.g.rotation.set(-.08, -.1, 0); PP.g.updateMatrixWorld(true);
       const lk = PP.knob.getWorldPosition(new THREE.Vector3());
       R.camera(lk.clone().add(V(mix(.12, .05, lt / d), .12, mix(.62, .52, lt / d))), lk, 30, t, { shake: .25, aperture: .015, maxblur: .015 });
-      R.draw(D.scene, { bloom: .4, vig: .5 });
+      R.draw(D.scene, { bloom: .15, vig: .5 });
     },
     glisse(lt, d, t) {
       // il entre dans la pochette… qui se ferme enfin, d'un coup sec
@@ -100,7 +100,7 @@ export async function init(canvas) {
       PP.g.visible = k2 < .4;
       const k = E.sine(clamp(lt / d));
       R.camera(V(CX + mix(.3, .2, k), Y + mix(.3, .2, k), CZ + .55), V(CX, Y + .07, CZ), 30, t, { shake: .4, aperture: .012 });
-      R.draw(D.scene, { bloom: .35, vig: .45 });
+      R.draw(D.scene, { bloom: .12, vig: .45 });
     },
     sortie(lt, d, t) {
       // dans la rue illuminée : elle avance vers nous, la pochette fermée à la main
