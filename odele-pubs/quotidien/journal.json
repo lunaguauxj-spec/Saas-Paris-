@@ -372,7 +372,7 @@
    "accroche": "Ta pochette ne ferme plus à cause de ton portefeuille ? 😩",
    "prix_affiche": "32,90 €",
    "buffer_id": "6b25d7249707a666005a7625",
-   "statut": "programmé le 19/12 (vidéo prête depuis le 16-17/12 ; programmations du 16-17/12 coupées, 18/12 manqué : worker arrêté) ; prix, stocks et offres revérifiés le 18/12, inchangés",
+   "statut": "publié le 19/12 (vérifié dans Buffer le 20/12) ; programmé le 19/12 (vidéo prête depuis le 16-17/12 ; programmations du 16-17/12 coupées, 18/12 manqué : worker arrêté) ; prix, stocks et offres revérifiés le 18/12, inchangés",
    "spec": "quotidien/specs/2026-12-16-1230-petit-avatar.voix.json"
   },
   {
@@ -384,7 +384,7 @@
    "accroche": "Celles qui détestent les sacs qui s'affaissent ont BESOIN de ça 👜",
    "prix_affiche": "54,97 €",
    "buffer_id": "6b25d73e6bf2cf66f5e5ab16",
-   "statut": "programmé le 19/12 (vidéo prête depuis le 16-17/12 ; programmations du 16-17/12 coupées, 18/12 manqué : worker arrêté) ; prix, stocks et offres revérifiés le 18/12, inchangés",
+   "statut": "publié le 19/12 (vérifié dans Buffer le 20/12) ; programmé le 19/12 (vidéo prête depuis le 16-17/12 ; programmations du 16-17/12 coupées, 18/12 manqué : worker arrêté) ; prix, stocks et offres revérifiés le 18/12, inchangés",
    "spec": "quotidien/specs/2026-12-16-1600-sacboite-scene.voix.json"
   },
   {
@@ -396,7 +396,7 @@
    "accroche": "Le cadeau parfait pour elle (et à moins de 30 €) 🎁",
    "prix_affiche": "28,98 €",
    "buffer_id": "6b25d752f769fff11519ec30",
-   "statut": "programmé le 19/12 (vidéo prête depuis le 16-17/12 ; programmations du 16-17/12 coupées, 18/12 manqué : worker arrêté) ; prix, stocks et offres revérifiés le 18/12, inchangés",
+   "statut": "publié le 19/12 (vérifié dans Buffer le 20/12) ; programmé le 19/12 (vidéo prête depuis le 16-17/12 ; programmations du 16-17/12 coupées, 18/12 manqué : worker arrêté) ; prix, stocks et offres revérifiés le 18/12, inchangés",
    "spec": "quotidien/specs/2026-12-17-1600-coque-cadeau.voix.json"
   },
   {
@@ -408,7 +408,7 @@
    "accroche": "Trop dur de trouver un cadeau pour ta sœur ? 🎁",
    "prix_affiche": "135,97 €",
    "buffer_id": "6b25d7639707a666005a8fb5",
-   "statut": "programmé le 19/12 (vidéo prête depuis le 16-17/12 ; programmations du 16-17/12 coupées, 18/12 manqué : worker arrêté) ; prix, stocks et offres revérifiés le 18/12, inchangés",
+   "statut": "publié le 19/12 (vérifié dans Buffer le 20/12) ; programmé le 19/12 (vidéo prête depuis le 16-17/12 ; programmations du 16-17/12 coupées, 18/12 manqué : worker arrêté) ; prix, stocks et offres revérifiés le 18/12, inchangés",
    "spec": "quotidien/specs/2026-12-16-1830-lot-avatar.voix.json"
   },
   {
@@ -420,7 +420,7 @@
    "accroche": "NE MONTRE PAS ça à ton copain… 🤫",
    "prix_affiche": "23,94 €",
    "buffer_id": "6b25d7792b6ec5ec494de461",
-   "statut": "programmé le 19/12 (vidéo prête depuis le 16-17/12 ; programmations du 16-17/12 coupées, 18/12 manqué : worker arrêté) ; prix, stocks et offres revérifiés le 18/12, inchangés",
+   "statut": "publié le 19/12 (vérifié dans Buffer le 20/12) ; programmé le 19/12 (vidéo prête depuis le 16-17/12 ; programmations du 16-17/12 coupées, 18/12 manqué : worker arrêté) ; prix, stocks et offres revérifiés le 18/12, inchangés",
    "spec": "quotidien/specs/2026-12-16-2000-portecartes-copain.voix.json"
   },
   {
@@ -432,8 +432,80 @@
    "accroche": "Envoie ça à ta pote qui a un portefeuille ÉNORME 😅",
    "prix_affiche": "32,90 €",
    "buffer_id": "6b25d77c9707a666005a9f5c",
-   "statut": "programmé le 19/12 (vidéo prête depuis le 16-17/12 ; programmations du 16-17/12 coupées, 18/12 manqué : worker arrêté) ; prix, stocks et offres revérifiés le 18/12, inchangés",
+   "statut": "publié le 19/12 (vérifié dans Buffer le 20/12) ; programmé le 19/12 (vidéo prête depuis le 16-17/12 ; programmations du 16-17/12 coupées, 18/12 manqué : worker arrêté) ; prix, stocks et offres revérifiés le 18/12, inchangés",
    "spec": "quotidien/specs/2026-12-16-2130-petit-enorme.voix.json"
+  },
+  {
+   "date": "2026-12-20",
+   "creneau": "12h30",
+   "produit": "coque",
+   "format": "avatar-3d",
+   "angle": "mains-libres",
+   "accroche": "Attends, t'as deux secondes ? Ton téléphone, tu le tiens ENCORE à la main ? 📱",
+   "prix_affiche": "28,98 €",
+   "buffer_id": "6b27a2f2544619e160f9ce11",
+   "statut": "programmé le 20/12 ; prix, stocks et offres revérifiés le 20/12, inchangés ; accroche style « dans la rue » (référence n° 3)",
+   "spec": "quotidien/specs/2026-12-20-1230-coque-avatar.voix.json"
+  },
+  {
+   "date": "2026-12-20",
+   "creneau": "14h00",
+   "produit": "petit-portefeuille",
+   "format": "voixoff-photos",
+   "angle": "monnaie-fond-du-sac",
+   "accroche": "Toi qui fouilles ton sac 10 minutes pour trouver ta monnaie… regarde 👀",
+   "prix_affiche": "32,90 €",
+   "buffer_id": "6b27a29a425e7504c495b1cf",
+   "statut": "programmé le 20/12 ; prix, stocks et offres revérifiés le 20/12, inchangés ; accroche style « dans la rue » (référence n° 3)",
+   "spec": "quotidien/specs/2026-12-20-1400-petit-monnaie.voix.json"
+  },
+  {
+   "date": "2026-12-20",
+   "creneau": "16h00",
+   "produit": "sac-boite",
+   "format": "avatar-3d",
+   "angle": "tient-debout",
+   "accroche": "Regarde ton sac, là. Il tient debout tout seul ? 👜",
+   "prix_affiche": "54,97 €",
+   "buffer_id": "6b27a2f4c7a6e541bd25d009",
+   "statut": "programmé le 20/12 ; prix, stocks et offres revérifiés le 20/12, inchangés ; accroche style « dans la rue » (référence n° 3)",
+   "spec": "quotidien/specs/2026-12-20-1600-sacboite-avatar.voix.json"
+  },
+  {
+   "date": "2026-12-20",
+   "creneau": "18h30",
+   "produit": "porte-cartes",
+   "format": "voixoff-photos-scene",
+   "angle": "poche-de-jean",
+   "accroche": "Toi, oui toi : ton portefeuille déforme encore ta poche de jean ? 👖",
+   "prix_affiche": "23,94 €",
+   "buffer_id": "6b27a2aacdca2b4c2a748465",
+   "statut": "programmé le 20/12 ; prix, stocks et offres revérifiés le 20/12, inchangés ; accroche style « dans la rue » (référence n° 3)",
+   "spec": "quotidien/specs/2026-12-20-1830-portecartes-poche.voix.json"
+  },
+  {
+   "date": "2026-12-20",
+   "creneau": "20h00",
+   "produit": "lot-croco",
+   "format": "voixoff-photos",
+   "angle": "cadeau-mere",
+   "accroche": "Tu cherches encore quoi offrir à ta mère ? Écoute 🎁",
+   "prix_affiche": "135,97 €",
+   "buffer_id": "6b27a2ac544619e160f9b0a9",
+   "statut": "programmé le 20/12 ; prix, stocks et offres revérifiés le 20/12, inchangés ; accroche style « dans la rue » (référence n° 3)",
+   "spec": "quotidien/specs/2026-12-20-2000-lot-maman.voix.json"
+  },
+  {
+   "date": "2026-12-20",
+   "creneau": "21h30",
+   "produit": "coque",
+   "format": "voixoff-photos",
+   "angle": "carte-a-la-caisse",
+   "accroche": "Toi qui cherches TOUJOURS ta carte à la caisse… 💳",
+   "prix_affiche": "28,98 €",
+   "buffer_id": "6b27a2aec7a6e541bd25b56e",
+   "statut": "programmé le 20/12 ; prix, stocks et offres revérifiés le 20/12, inchangés ; accroche style « dans la rue » (référence n° 3)",
+   "spec": "quotidien/specs/2026-12-20-2130-coque-caisse.voix.json"
   }
  ]
 }

@@ -52,10 +52,39 @@
    "dit": "Cinq coloris : rose, violet, vert, noir ou bordeaux.",
    "plans": [
     {
-     "type": "photo",
-     "src": "photos/coque/05",
-     "anim": "gauche",
-     "couvre": true
+     "type": "produit",
+     "img": "coque-rose",
+     "pal": "rose",
+     "anim": "monte",
+     "w": 420
+    },
+    {
+     "type": "produit",
+     "img": "coque-violet",
+     "pal": "violet",
+     "anim": "monte",
+     "w": 420
+    },
+    {
+     "type": "produit",
+     "img": "coque-vert",
+     "pal": "vert",
+     "anim": "monte",
+     "w": 420
+    },
+    {
+     "type": "produit",
+     "img": "coque-noir",
+     "pal": "noir",
+     "anim": "monte",
+     "w": 420
+    },
+    {
+     "type": "produit",
+     "img": "coque-bordeaux",
+     "pal": "bordeaux",
+     "anim": "monte",
+     "w": 420
     }
    ]
   },
