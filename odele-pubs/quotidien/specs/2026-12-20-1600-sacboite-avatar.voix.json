@@ -1,0 +1,109 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Regarde ton sac, là. Il tient debout tout seul ? 👜",
+ "jaune": [
+  "debout",
+  "forme",
+  "essentiel",
+  "main",
+  "épaule",
+  "beige",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Regarde ton sac, là. Il tient debout tout seul ?",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "forme",
+     "legende": "haut",
+     "logo": false
+    }
+   ]
+  },
+  {
+   "dit": "Elle, elle a pris le sac boîte Odèle.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "revele",
+     "legende": "haut",
+     "marque": true
+    }
+   ],
+   "ecrit": "Elle, elle a pris le sac boîte ODELE."
+  },
+  {
+   "dit": "Dedans, juste l'essentiel.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "essentiel",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Elle le prend à la main,",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "main",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "ou à l'épaule, et il garde sa forme.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "epaule",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Effet croco, noir ou beige.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "sac-boite-r",
+     "plan": "duo",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Le sac boîte Odèle, cinquante-quatre euros quatre-vingt-dix-sept. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "bureau",
+     "imgs": [
+      "box-beige",
+      "box-noir"
+     ],
+     "pal": "noir",
+     "w": 520,
+     "nom": "Le sac boîte effet croco",
+     "prix": "54,97 €",
+     "chips": [
+      "Livraison offerte",
+      "−10 % dès 3 articles"
+     ]
+    }
+   ],
+   "ecrit": "Le sac boîte ODELE, 54,97 €. Lien en bio !"
+  }
+ ]
+}

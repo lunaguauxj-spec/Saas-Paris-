@@ -1,0 +1,123 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "tenue_fin": 1.4,
+ "accroche": "Toi qui fouilles ton sac 10 minutes pour trouver ta monnaie… regarde 👀",
+ "jaune": [
+  "monnaie",
+  "petit",
+  "fermoir",
+  "cartes",
+  "orange",
+  "gris",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Toi qui fouilles ton sac dix minutes pour trouver ta monnaie, regarde.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-07",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille Odèle. Il tient dans ta main.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/01",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ],
+   "ecrit": "Le petit portefeuille ODELE. Il tient dans ta main."
+  },
+  {
+   "dit": "Une poche pour la monnaie, avec son fermoir.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-01",
+     "anim": "droite",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Et tes cartes et tes billets à côté.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-02",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Gris éléphant, blanc, orange ou noir.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "small-gris",
+     "pal": "gris",
+     "anim": "monte",
+     "w": 620
+    },
+    {
+     "type": "produit",
+     "img": "small-blanc",
+     "pal": "noir",
+     "anim": "monte",
+     "w": 620
+    },
+    {
+     "type": "produit",
+     "img": "small-orange",
+     "pal": "orange",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Et la livraison est offerte.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#F28C28",
+     "ink": "#111111",
+     "texte": "LIVRAISON<br>OFFERTE 🎁",
+     "taille": 140
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille Odèle, trente-deux euros quatre-vingt-dix. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "small-orange",
+      "small-gris"
+     ],
+     "pal": "orange",
+     "w": 460,
+     "nom": "Le petit portefeuille",
+     "prix": "32,90 €",
+     "chips": [
+      "4 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ],
+   "ecrit": "Le petit portefeuille ODELE, 32,90 €. Lien en bio !"
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Attends, t'as deux secondes ? Ton téléphone, tu le tiens ENCORE à la main ? 📱",
+ "jaune": [
+  "main",
+  "libres",
+  "bandoulière",
+  "carte",
+  "caisse",
+  "coloris",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Attends, t'as deux secondes ? Ton téléphone, tu le tiens encore à la main ?",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque-r",
+     "plan": "arrivee",
+     "logo": false
+    }
+   ]
+  },
+  {
+   "dit": "Regarde : elle, elle a les mains libres.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque-r",
+     "plan": "chocolat",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Son téléphone est dans la coque Odèle, portée en bandoulière.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque-r",
+     "plan": "bandouliere",
+     "legende": "haut",
+     "marque": true,
+     "marque_y": 1680
+    }
+   ],
+   "ecrit": "Son téléphone est dans la coque ODELE, portée en bandoulière."
+  },
+  {
+   "dit": "Au dos, sa carte, bien rangée.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque-r",
+     "plan": "zip",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "À la caisse, franchement, c'est deux secondes.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque-r",
+     "plan": "paye",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Il y a cinq coloris.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "coque-r",
+     "plan": "cinq",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "La coque Odèle, vingt-huit euros quatre-vingt-dix-huit. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "terrasse-paris",
+     "imgs": [
+      "coque-rose",
+      "coque-bordeaux"
+     ],
+     "pal": "rose",
+     "w": 440,
+     "nom": "La coque portefeuille à bandoulière",
+     "prix": "28,98 €",
+     "chips": [
+      "Livraison offerte",
+      "−5 % dès 2 articles"
+     ]
+    }
+   ],
+   "ecrit": "La coque ODELE, 28,98 €. Lien en bio !"
+  }
+ ]
+}

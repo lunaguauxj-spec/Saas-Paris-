@@ -1,0 +1,122 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "tenue_fin": 1.4,
+ "accroche": "Tu cherches encore quoi offrir à ta mère ? Écoute 🎁",
+ "jaune": [
+  "mère",
+  "portefeuille",
+  "assorti",
+  "compartiments",
+  "rouge",
+  "marron",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Tu cherches encore quoi offrir à ta mère ? Écoute.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-05",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Le sac effet croco Odèle, avec son portefeuille assorti.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/05",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ],
+   "ecrit": "Le sac effet croco ODELE, avec son portefeuille assorti."
+  },
+  {
+   "dit": "Dedans, des compartiments pour tout ranger.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-01",
+     "anim": "monte",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Le portefeuille, du même coloris.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-03",
+     "anim": "droite",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Noir, marron ou rouge.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "croco-noir",
+     "pal": "noir",
+     "anim": "monte",
+     "w": 640
+    },
+    {
+     "type": "produit",
+     "img": "croco-marron",
+     "pal": "marron",
+     "anim": "monte",
+     "w": 640
+    },
+    {
+     "type": "produit",
+     "img": "croco-rouge",
+     "pal": "rouge",
+     "anim": "monte",
+     "w": 640
+    }
+   ]
+  },
+  {
+   "dit": "Livraison offerte.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#8B1E2B",
+     "texte": "LIVRAISON<br>OFFERTE 🎁",
+     "taille": 140
+    }
+   ]
+  },
+  {
+   "dit": "Le sac et son portefeuille Odèle, cent trente-cinq euros quatre-vingt-dix-sept. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "croco-marron",
+      "croco-noir"
+     ],
+     "pal": "marron",
+     "w": 460,
+     "nom": "Sac effet croco + portefeuille assorti",
+     "prix": "135,97 €",
+     "chips": [
+      "Livraison offerte",
+      "3 coloris"
+     ]
+    }
+   ],
+   "ecrit": "Le sac et son portefeuille ODELE, 135,97 €. Lien en bio !"
+  }
+ ]
+}
