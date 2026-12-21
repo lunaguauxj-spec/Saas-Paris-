@@ -66,3 +66,10 @@ arrêter un homme) et tu lui parles naturellement, comme à quelqu'un en face de
    ensuite le produit, le prix et « lien en bio » à la fin seulement.
 5. Avatar : face caméra quand c'est possible, regard vers l'objectif, comme si elle parlait à la personne
    arrêtée. L'avatar reste présenté comme contenu IA (isAiGenerated) et ne se fait jamais passer pour une cliente.
+
+## Avatar qui parle face caméra (depuis le 21/12)
+- Plan `{"type": "3d", "histoire": "parle-r", "plan": "rue"}` : décors `rue`, `marche`, `bureau`, `studio`, et personnage en option avec `"rue:Megan"` (Martha par défaut). La bouche suit la voix (voixoff.py ajoute `spec.bouche`).
+- Pas de `"legende": "haut"` sur ces plans : les sous-titres restent sur la poitrine, pas sur le visage.
+- Une seule histoire 3D par vidéo : les plans face caméra s'alternent avec des plans photo ou produit, jamais avec une autre histoire 3D.
+- Elle interpelle et explique, sans jamais témoigner (pas de « moi je l'utilise depuis… ») : c'est un personnage généré, et la vidéo est marquée contenu IA.
+- Rendu lent : environ 13 min pour 19 s de vidéo.
