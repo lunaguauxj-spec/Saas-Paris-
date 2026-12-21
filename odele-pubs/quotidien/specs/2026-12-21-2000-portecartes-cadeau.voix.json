@@ -1,0 +1,112 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "tenue_fin": 1.4,
+ "accroche": "Tu sais pas quoi offrir à ton frère ? Écoute-moi 2 secondes 🎁",
+ "jaune": [
+  "frère",
+  "aimant",
+  "téléphone",
+  "noir",
+  "camel",
+  "jaune",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Tu sais pas quoi offrir à ton frère ? Écoute-moi deux secondes.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/02",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Le porte-cartes Odèle se fixe par aimant derrière son téléphone.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/01",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ],
+   "ecrit": "Le porte-cartes ODELE se fixe par aimant derrière son téléphone."
+  },
+  {
+   "dit": "Il sort avec juste son téléphone et ses cartes.",
+   "plans": [
+    {
+     "type": "scene",
+     "decor": "terrasse-paris",
+     "img": "card-noir",
+     "anim": "approche",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Pour iPhone 12 et plus récents.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/03",
+     "anim": "droite",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Noir, camel ou jaune.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "card-noir",
+     "pal": "noir",
+     "anim": "monte",
+     "w": 620
+    },
+    {
+     "type": "produit",
+     "img": "card-camel",
+     "pal": "camel",
+     "anim": "monte",
+     "w": 620
+    },
+    {
+     "type": "produit",
+     "img": "card-jaune",
+     "pal": "jaune",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Le porte-cartes Odèle, vingt-trois euros quatre-vingt-quatorze. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "card-camel",
+      "card-noir"
+     ],
+     "pal": "camel",
+     "w": 440,
+     "nom": "Le porte-cartes magnétique",
+     "prix": "23,94 €",
+     "chips": [
+      "3 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ],
+   "ecrit": "Le porte-cartes ODELE, 23,94 €. Lien en bio !"
+  }
+ ]
+}

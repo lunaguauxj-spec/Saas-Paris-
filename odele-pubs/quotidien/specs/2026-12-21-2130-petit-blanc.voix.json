@@ -1,0 +1,115 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "tenue_fin": 1.4,
+ "accroche": "Attends, regarde ça avant d'acheter un portefeuille 👇",
+ "jaune": [
+  "avant",
+  "petit",
+  "fermoir",
+  "blanc",
+  "noir",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Attends, regarde ça avant d'acheter un portefeuille.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-06",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille Odèle. Il tient dans une petite pochette.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/03",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ],
+   "ecrit": "Le petit portefeuille ODELE. Il tient dans une petite pochette."
+  },
+  {
+   "dit": "Son fermoir tourniquet garde tout bien fermé.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-03",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Blanc, noir,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-04",
+     "anim": "gauche",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "orange ou gris éléphant.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "small-orange",
+     "pal": "orange",
+     "anim": "monte",
+     "w": 620
+    },
+    {
+     "type": "produit",
+     "img": "small-gris",
+     "pal": "gris",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Et la livraison est offerte.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#FFFFFF",
+     "ink": "#111111",
+     "texte": "LIVRAISON<br>OFFERTE 🎁",
+     "taille": 140
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille Odèle, trente-deux euros quatre-vingt-dix. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "small-blanc",
+      "small-gris"
+     ],
+     "pal": "gris",
+     "w": 460,
+     "nom": "Le petit portefeuille",
+     "prix": "32,90 €",
+     "chips": [
+      "4 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ],
+   "ecrit": "Le petit portefeuille ODELE, 32,90 €. Lien en bio !"
+  }
+ ]
+}

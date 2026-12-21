@@ -1,0 +1,86 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Dis-moi franchement : ton sac de bureau, il va avec ton portefeuille ? 👜",
+ "jaune": [
+  "bureau",
+  "portefeuille",
+  "assorti",
+  "soir",
+  "rouge",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Dis-moi franchement. Ton sac de bureau, il va avec ton portefeuille ?",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "bureau",
+     "legende": "haut",
+     "logo": false
+    }
+   ]
+  },
+  {
+   "dit": "Elle, elle a le sac effet croco Odèle, avec son portefeuille assorti.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "portefeuille",
+     "legende": "haut",
+     "marque": true
+    }
+   ],
+   "ecrit": "Elle, elle a le sac effet croco ODELE, avec son portefeuille assorti."
+  },
+  {
+   "dit": "Et le soir, elle le prend à la main.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "porte",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Noir, marron ou rouge.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "lot-croco-r",
+     "plan": "trio",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Le sac et son portefeuille Odèle, cent trente-cinq euros quatre-vingt-dix-sept. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "bureau",
+     "imgs": [
+      "croco-noir",
+      "croco-rouge"
+     ],
+     "pal": "noir",
+     "w": 460,
+     "nom": "Sac effet croco + portefeuille assorti",
+     "prix": "135,97 €",
+     "chips": [
+      "Livraison offerte",
+      "3 coloris"
+     ]
+    }
+   ],
+   "ecrit": "Le sac et son portefeuille ODELE, 135,97 €. Lien en bio !"
+  }
+ ]
+}

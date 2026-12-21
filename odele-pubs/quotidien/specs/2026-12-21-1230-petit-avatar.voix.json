@@ -1,0 +1,109 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Excuse-moi… ta pochette, là, elle ferme vraiment ? 👀",
+ "jaune": [
+  "pochette",
+  "ferme",
+  "glisse",
+  "monnaie",
+  "fermoir",
+  "orange",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Excuse-moi. Ta pochette, là, elle ferme vraiment ?",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "pochette",
+     "legende": "haut",
+     "logo": false
+    }
+   ]
+  },
+  {
+   "dit": "Elle, elle a mis le petit portefeuille Odèle dedans.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "revele",
+     "legende": "haut",
+     "marque": true
+    }
+   ],
+   "ecrit": "Elle, elle a mis le petit portefeuille ODELE dedans."
+  },
+  {
+   "dit": "Regarde, il se glisse dedans.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "glisse",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Et la pochette ferme.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "ferme",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Cartes, billets, monnaie, tout y est.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "ouvre",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Il existe en quatre coloris.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "petit-portefeuille-r",
+     "plan": "quatre",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille Odèle, trente-deux euros quatre-vingt-dix. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "soiree-bokeh",
+     "imgs": [
+      "small-noir",
+      "small-orange"
+     ],
+     "pal": "orange",
+     "w": 460,
+     "nom": "Le petit portefeuille",
+     "prix": "32,90 €",
+     "chips": [
+      "4 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ],
+   "ecrit": "Le petit portefeuille ODELE, 32,90 €. Lien en bio !"
+  }
+ ]
+}

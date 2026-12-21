@@ -1,0 +1,107 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.9,
+ "tenue_fin": 1.4,
+ "accroche": "Toi qui portes encore un sac qui s'écrase dès que tu le poses… 😬",
+ "jaune": [
+  "écrase",
+  "forme",
+  "ouvre",
+  "noir",
+  "beige",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Toi qui portes encore un sac qui s'écrase dès que tu le poses, regarde.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/04",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Le sac boîte Odèle, lui, garde sa forme.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/02",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ],
+   "ecrit": "Le sac boîte ODELE, lui, garde sa forme."
+  },
+  {
+   "dit": "Il s'ouvre en grand, tu vois tout d'un coup.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/03",
+     "anim": "monte",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Effet croco, en noir,",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/sac-boite/01",
+     "anim": "gauche",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "ou en beige.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "box-beige",
+     "pal": "beige",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Moins cinq pour cent dès deux articles, moins dix dès trois.",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#111111",
+     "texte": "−5 % DÈS 2<br>−10 % DÈS 3",
+     "taille": 120
+    }
+   ]
+  },
+  {
+   "dit": "Le sac boîte Odèle, cinquante-quatre euros quatre-vingt-dix-sept. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "box-noir",
+      "box-beige"
+     ],
+     "pal": "beige",
+     "w": 520,
+     "nom": "Le sac boîte effet croco",
+     "prix": "54,97 €",
+     "chips": [
+      "Livraison offerte",
+      "2 coloris"
+     ]
+    }
+   ],
+   "ecrit": "Le sac boîte ODELE, 54,97 €. Lien en bio !"
+  }
+ ]
+}
