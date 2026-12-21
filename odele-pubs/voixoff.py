@@ -30,6 +30,26 @@ def tts(texte, voix, vitesse, out):
 def poids(mot):
     return max(1, len(re.findall(r'[aeiouyàâäéèêëîïôöûùü]+', mot.lower()))) + (0.6 if re.search(r'[,.:;!?…]$', mot) else 0)
 
+def enveloppe_bouche(voix, sr, fps=60):
+    """Ouverture de la bouche (0..1, `fps` valeurs/s) d'après l'énergie de la voix dans la bande de la parole.
+    Avance de 40 ms (la bouche s'ouvre avant le son), attaque rapide, retombée un peu plus lente."""
+    a = voix.astype(np.float32)
+    # filtre passe-bande grossier 200–3000 Hz (différence de deux moyennes glissantes)
+    k1, k2 = max(1, int(sr / 3000)), max(2, int(sr / 200))
+    c = np.cumsum(np.concatenate([[0], a]))
+    m1 = (c[k1:] - c[:-k1]) / k1; m2 = (c[k2:] - c[:-k2]) / k2
+    b = m1[:len(m2)] - m2
+    hop = sr // fps; n = len(b) // hop
+    rms = np.sqrt(np.mean(b[:n * hop].reshape(n, hop) ** 2, axis=1) + 1e-9)
+    db = 20 * np.log10(rms / (rms.max() + 1e-9))
+    o = np.clip((db + 38) / 30, 0, 1) ** 1.3
+    sortie, v = np.zeros_like(o), 0.
+    for i, x in enumerate(o):
+        v = v + (x - v) * (0.65 if x > v else 0.35); sortie[i] = v
+    sortie = np.concatenate([sortie[2:], np.zeros(2)])  # 2 images d'avance ≈ 33 ms
+    return [round(float(x), 3) for x in sortie]
+
+
 REGLAGES = json.load(open(os.path.join(DIR, 'img', 'decors', 'reglages.json'))) if os.path.exists(os.path.join(DIR, 'img', 'decors', 'reglages.json')) else {}
 
 
@@ -69,11 +89,14 @@ def main():
     voix = np.zeros(int(dur * sr) + sr, dtype=np.float32)
     for t0, a in audio:
         i = int(t0 * sr); voix[i:i + len(a)] += a
+    bouche = enveloppe_bouche(voix, sr)
     voix = np.clip(voix / max(1, np.abs(voix).max()) * 0.95 * 32767, -32767, 32767).astype(np.int16)
     vw = os.path.join(tmp, 'voix.wav')
     with wave.open(vw, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(voix.tobytes())
     spec = {'format': 'voixoff', 'dur': dur, 'plans': plans, 'mots': mots}
+    if any(p.get('type') == '3d' and p.get('histoire') == 'parle-r' for p in plans):
+        spec['bouche'], spec['bouche_fps'] = bouche, 60
     if S.get('accroche'): spec['accroche'] = S['accroche']
     sp = os.path.join(tmp, nom + '.json'); json.dump(spec, open(sp, 'w'), ensure_ascii=False)
     mid = [round(x, 2) for x in (0.4, dur * .2, dur * .4, dur * .6, dur * .8, dur - .4)]

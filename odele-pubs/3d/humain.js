@@ -33,6 +33,8 @@ export async function chargerHumain(nom, { tenue = {}, peau = null } = {}) {
     o.castShadow = o.receiveShadow = true; o.frustumCulled = false;
     // cheveux : pas d'ombre portée sur eux-mêmes (sinon gros carrés d'ombre visibles en gros plan)
     if (/hair|lash|brow/i.test(o.name)) o.receiveShadow = false;
+    // cheveux ras / cils collés à la peau : toujours dessinés après le corps (sinon la peau les recouvre selon l'ordre des matériaux)
+    if (/hair|lash|brow/i.test(o.name)) o.renderOrder = 1;
     // cheveux en « cartes » plates : chaque carte était éclairée différemment (gros pavés visibles).
     // normales recalculées depuis le centre du crâne → éclairage continu sur toute la chevelure
     if (/hair/i.test(o.name)) {
