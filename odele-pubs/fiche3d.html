@@ -1,0 +1,234 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<style>
+@font-face{font-family:Bodoni;src:url(fonts/BodoniModa-normal-400.woff2)}
+@font-face{font-family:Bodoni;font-style:italic;src:url(fonts/BodoniModa-italic-400.woff2)}
+@font-face{font-family:Inter;src:url(fonts/Inter-normal-400.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#141210}
+#c{position:absolute;inset:0}
+.ov{position:absolute;left:0;right:0;pointer-events:none}
+#haut{top:0;height:380px;background:linear-gradient(#120f0dcc,#120f0d00)}
+#bas{bottom:0;height:640px;background:linear-gradient(#120f0d00,#120f0de6 55%)}
+#logo{top:112px;text-align:center;font:46px Bodoni;letter-spacing:11px;color:#f6f0e6;padding-left:11px}
+#logo:after{content:"";display:block;width:80px;height:1px;background:#f6f0e680;margin:18px auto 0}
+#txt{top:1450px;text-align:center;color:#f6f0e6}
+#k{font:28px Inter;letter-spacing:8px;color:#cdc3b6}
+#l1{font:96px Bodoni;margin-top:26px;line-height:1.1}
+#l2{font:italic 96px Bodoni;line-height:1.1}
+#photo{position:absolute;inset:0;background-size:cover;background-position:center;display:none}
+#noir{position:absolute;inset:0;background:#141210;opacity:0}
+#fin{position:absolute;inset:0;background:#141210;display:none;color:#f0eae2;text-align:center}
+#fin .lg{margin-top:770px;font:46px Bodoni;letter-spacing:11px;padding-left:11px}
+#fin .lg:after{content:"";display:block;width:80px;height:1px;background:#786f67;margin:20px auto 0}
+#fin .a{font:96px Bodoni;margin-top:40px}#fin .b{font:italic 96px Bodoni}
+#fin .n{font:30px Inter;color:#aaa096;margin-top:46px}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="photo"></div>
+<div class="ov" id="haut"></div><div class="ov" id="bas"></div>
+<div class="ov" id="logo">ODELE</div>
+<div class="ov" id="txt"><div id="k"></div><div id="l1"></div><div id="l2"></div></div>
+<div id="noir"></div>
+<div id="fin"><div class="lg">ODELE</div><div class="a">Disponible</div><div class="b">maintenant.</div><div class="n" id="nom"></div></div>
+<script type="module">
+// Vidéo fiche produit en vraie 3D : chaque produit est un volume construit depuis sa silhouette,
+// avec sa vraie photo comme texture (aucun pixel du produit n'est inventé). Décor flou en fond,
+// ombres portées réelles, caméra qui tourne autour.
+import * as THREE from 'three';
+const S = window.SPEC, W = 1080, H = 1920, DUR = 15, FIN = 3;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
+const mix = (a, b, k) => a + (b - a) * k;
+const rad = d => d * Math.PI / 180;
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 60);
+scene.add(cam);
+
+const hemi = new THREE.HemisphereLight(0xfff4e8, 0x6b5a4a, S.hemi ?? 0.35);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xfff1e0, S.key ?? 0.5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.radius = 6;
+key.shadow.bias = -0.0008;
+Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 20 });
+scene.add(key, key.target);
+
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: S.ombre ?? 0.5 }));
+sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+
+function charge(url) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = url; }); }
+
+// ombre de contact (douce, sous l'objet)
+function texOmbre() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(0,0,0,0.75)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+const TOMBRE = texOmbre();
+
+async function produit(pref, plat) {
+  const [img, him] = await Promise.all([charge(pref + '-tex.png'), charge(pref + '-h.png')]);
+  const tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.needsUpdate = true;
+  const hc = document.createElement('canvas'); hc.width = him.width; hc.height = him.height;
+  const hg = hc.getContext('2d'); hg.drawImage(him, 0, 0);
+  const hd = hg.getImageData(0, 0, him.width, him.height).data;
+  // bas réel de la silhouette (premier rang non vide en partant du bas)
+  let bas = him.height - 1;
+  outer: for (let y = him.height - 1; y >= 0; y--) for (let x = 0; x < him.width; x++) if (hd[(y * him.width + x) * 4] > 0) { bas = y; break outer; }
+  const asp = img.width / img.height;
+  const w = asp >= 1 ? 1 : asp, h = asp >= 1 ? 1 / asp : 1;
+  const prof = plat ? 0.012 : (S.profondeur ?? 0.13);
+  const sx = 240, sy = Math.round(240 / asp);
+  const groupe = new THREE.Group();
+  for (const face of [1, -1]) {
+    const g = new THREE.PlaneGeometry(w, h, sx, sy);
+    const p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      const u = uv.getX(i), v = uv.getY(i);
+      const px = Math.min(him.width - 1, Math.round(u * (him.width - 1))), py = Math.min(him.height - 1, Math.round((1 - v) * (him.height - 1)));
+      p.setZ(i, face * prof * w * hd[(py * him.width + px) * 4] / 255);
+    }
+    if (face < 0) { g.scale(1, 1, 1); g.index.array.reverse(); }   // retourne les faces du dos
+    g.computeVertexNormals();
+    const mat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, emissiveMap: tex,
+      emissive: new THREE.Color(S.emissif ?? 0.5, S.emissif ?? 0.5, S.emissif ?? 0.5), side: THREE.FrontSide });
+    if (face < 0) { mat.color.setScalar(0.62); mat.emissive.multiplyScalar(0.62); }
+    const m = new THREE.Mesh(g, mat);
+    m.castShadow = true;
+    m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+    groupe.add(m);
+  }
+  const yb = h / 2 - (bas / him.height) * h;     // décale pour poser le bas de la silhouette sur le sol
+  groupe.children.forEach(m => m.position.y = -yb);
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.92, w * 0.26), new THREE.MeshBasicMaterial({ map: TOMBRE, transparent: true, depthWrite: false, opacity: plat ? 0.4 : 0.5 }));
+  o.rotation.x = -Math.PI / 2; o.position.y = 0.002;
+  const racine = new THREE.Group();
+  const corps = new THREE.Group(); corps.add(groupe);
+  if (plat) { corps.rotation.x = -Math.PI / 2; corps.position.y = prof * w + 0.004; groupe.children.forEach(m => m.position.y = 0); }
+  racine.add(corps, o);
+  racine.userData = { w, h: plat ? 0.02 : h - (h - (bas / him.height) * h) * 0 , haut: plat ? 0 : (bas / him.height) * h };
+  return racine;
+}
+
+// décor : photo floutée, accrochée à la caméra avec une parallaxe douce
+let decor = null;
+async function chargeDecor() {
+  if (!S.decor) return;
+  const img = await charge(S.decor.img);
+  const [x0, y0, x1, y1] = S.decor.crop || [0, 0, 1, 1];
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const g = c.getContext('2d'); g.filter = `blur(${S.decor.flou ?? 10}px) brightness(${S.decor.lum ?? 1})`;
+  g.drawImage(img, x0 * img.width, y0 * img.height, (x1 - x0) * img.width, (y1 - y0) * img.height, -40, -40, 1160, 2000);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const dist = 14, hh = 2 * dist * Math.tan(rad(cam.fov / 2)) * 1.4;
+  decor = new THREE.Mesh(new THREE.PlaneGeometry(hh * W / H, hh), new THREE.MeshBasicMaterial({ map: t, depthWrite: false }));
+  decor.position.z = -dist; decor.renderOrder = -1;
+  cam.add(decor);
+  if (S.decor.sol) {                     // vraie surface 3D (table, lit…) prise dans le décor, fondue sur les bords
+    const [a0, b0, a1, b1] = S.decor.sol;
+    const cs = document.createElement('canvas'); cs.width = cs.height = 1024;
+    const gs = cs.getContext('2d'); gs.filter = `blur(${S.decor.solFlou ?? 2}px)`;
+    gs.drawImage(img, a0 * img.width, b0 * img.height, (a1 - a0) * img.width, (b1 - b0) * img.height, -10, -10, 1044, 1044);
+    const ts = new THREE.CanvasTexture(cs); ts.colorSpace = THREE.SRGBColorSpace;
+    const ca = document.createElement('canvas'); ca.width = ca.height = 256;
+    const ga = ca.getContext('2d'), gr = ga.createRadialGradient(128, 140, 20, 128, 128, 128);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(0.55, '#fff'); gr.addColorStop(1, '#000');
+    ga.fillStyle = gr; ga.fillRect(0, 0, 256, 256);
+    const ta = new THREE.CanvasTexture(ca);
+    const t2 = S.decor.solTaille ?? 7;
+    const plan = new THREE.Mesh(new THREE.PlaneGeometry(t2, t2), new THREE.MeshLambertMaterial({ map: ts, emissiveMap: ts,
+      emissive: new THREE.Color(0.75, 0.75, 0.75), alphaMap: ta, transparent: true, depthWrite: false }));
+    plan.rotation.x = -Math.PI / 2; plan.position.set(0, -0.001, -0.6); plan.receiveShadow = true; plan.renderOrder = 0;
+    scene.add(plan);
+    sol.material.opacity = (S.ombre ?? 0.5) * 0.6;
+  }
+}
+
+const plans = S.plans, n = plans.length, d = (DUR - FIN) / n;
+const objets = {};
+async function prepare() {
+  await chargeDecor();
+  for (const p of plans) {
+    const liste = p.items ? p.items.map(i => i.prod) : (p.prod ? [p.prod] : []);
+    for (const pr of liste) if (!objets[pr]) objets[pr] = await produit(pr, !!S.plat);
+  }
+}
+
+function montre(liste) { for (const k in objets) { objets[k].visible = false; if (objets[k].parent !== scene) scene.add(objets[k]); } liste.forEach(o => o.visible = true); }
+
+function orbite(cx, cy, cz, angle, r, hauteur) {
+  cam.position.set(cx + Math.sin(rad(angle)) * r, hauteur, cz + Math.cos(rad(angle)) * r);
+  cam.lookAt(cx, cy, cz);
+}
+
+function lumiere(angle) {
+  key.position.set(Math.sin(rad(angle)) * 5, 7, Math.cos(rad(angle)) * 5);
+  key.target.position.set(0, 0, 0);
+}
+
+const $ = id => document.getElementById(id);
+function texte(p, nom, a) {
+  $('k').textContent = p.kicker || ''; $('l1').textContent = nom ?? p.l1 ?? ''; $('l2').textContent = p.l2 || '';
+  $('txt').style.opacity = a;
+}
+
+window.renderAt = t => {
+  $('fin').style.display = t >= DUR - FIN ? 'block' : 'none';
+  $('nom').textContent = S.fin || '';
+  if (t >= DUR - FIN) { $('noir').style.opacity = 1 - ease((t - (DUR - FIN)) / 0.3); return; }
+  const i = Math.min(n - 1, Math.floor(t / d)), tl = t - i * d, k = tl / d, p = plans[i];
+  const plat = !!S.plat;
+  // fondu au noir très court entre les plans
+  $('noir').style.opacity = Math.max(1 - tl / 0.18, 1 - (d - tl) / 0.18, 0);
+  texte(p, null, ease((tl - 0.3) / 0.45));
+  $('photo').style.display = 'none'; $('c').style.display = 'block';
+  if (decor) decor.position.x = 0;
+  lumiere(-35 + 20 * k);
+  const el = plat ? 2.0 : 0.0;   // les objets à plat se regardent de plus haut
+  if (p.type === 'photo') {
+    $('c').style.display = 'none'; const ph = $('photo'); ph.style.display = 'block';
+    ph.style.backgroundImage = `url(${p.img})`; ph.style.transform = `scale(${1 + 0.1 * ease(k)}) translateX(${20 - 40 * k}px)`;
+    return;
+  }
+  if (p.type === 'coloris') {
+    const its = p.items.map(it => objets[it.prod]);
+    montre(its);
+    const ecart = 1.35;
+    its.forEach((o, j) => { o.position.set((j - (its.length - 1) / 2) * ecart, 0, -Math.abs(j - (its.length - 1) / 2) * 0.25); o.rotation.y = plat ? 0.25 : -0.28; });
+    const pos = ease(k * 1.08) * (its.length - 1);
+    const cx = (pos - (its.length - 1) / 2) * ecart;
+    const cur = Math.min(its.length - 1, Math.round(pos));
+    texte(p, p.items[cur].nom, ease((tl - 0.3) / 0.45));
+    const o = its[cur];
+    orbite(cx, plat ? 0.02 : 0.42, 0, mix(-22, 18, k), plat ? 2.6 : 3.5, plat ? 2.6 : 0.95);
+    if (decor) decor.position.x = -cx * 0.15;
+  } else {
+    const o = objets[p.prod]; montre([o]); o.position.set(0, 0, 0); o.rotation.y = 0;
+    const hc = plat ? 0.0 : o.userData.haut * 0.5;
+    if (p.type === 'entree') {
+      orbite(0, hc, 0, mix(-48, -14, ease(k)), mix(4.4, 3.5, ease(k)), plat ? mix(3.4, 2.6, ease(k)) : mix(1.5, 0.9, ease(k)));
+    } else if (p.type === 'detail') {
+      const f = p.focus || [0.5, 0.5];
+      const fx = (f[0] - 0.5) * o.userData.w, fy = plat ? 0 : (1 - f[1]) * o.userData.haut, fz = plat ? (f[1] - 0.5) * 0.6 : 0.1;
+      orbite(fx, fy, fz, mix(18, -8, ease(k)), mix(2.4, 1.9, ease(k)), plat ? fy + mix(1.4, 1.0, ease(k)) : fy + mix(0.35, 0.15, ease(k)));
+    } else if (p.type === 'heros') {
+      orbite(0, hc, 0, mix(30, -24, ease(k)), 3.6, plat ? mix(2.9, 2.2, k) : mix(1.25, 0.75, k));
+      lumiere(mix(-70, 40, k));
+    }
+    if (decor) decor.position.x = -cam.position.x * 0.12;
+  }
+  renderer.render(scene, cam);
+};
+
+prepare().then(() => { window.DUR = DUR; window.READY = true; });
+</script></body></html>
