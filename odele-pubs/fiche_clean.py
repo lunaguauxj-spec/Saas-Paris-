@@ -13,7 +13,7 @@ def src(p):
         im = Image.open(p).convert('RGB')
         r = H * 2 / im.height                      # sur-échantillonnage x2 pour des zooms nets
         im = im.resize((round(im.width * r), round(im.height * r)), Image.LANCZOS)
-        cache[p] = im.filter(ImageFilter.UnsharpMask(2, 40, 2))
+        cache[p] = im.filter(ImageFilter.UnsharpMask(1.2, 25, 3))
     return cache[p]
 def ease(k): return k * k * (3 - 2 * k)
 def vue(p, cx, cy, z):
