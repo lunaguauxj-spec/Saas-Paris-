@@ -23,6 +23,10 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#141210
 #fin .lg:after{content:"";display:block;width:80px;height:1px;background:#786f67;margin:20px auto 0}
 #fin .a{font:96px Bodoni;margin-top:40px}#fin .b{font:italic 96px Bodoni}
 #fin .n{font:30px Inter;color:#aaa096;margin-top:46px}
+body.clair #haut{background:linear-gradient(#f4efe7ee,#f4efe700)}
+body.clair #bas{background:linear-gradient(#f4efe700,#f4efe7f2 55%)}
+body.clair #logo{color:#1a1410}body.clair #logo:after{background:#1a141060}
+body.clair #txt{color:#1a1410}body.clair #k{color:#7d746a}
 </style></head><body>
 <canvas id="c" width="1080" height="1920"></canvas>
 <div id="photo"></div>
@@ -48,6 +52,8 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
+if (!S.decor) scene.background = new THREE.Color(S.fond || '#efe8de');
+if (S.clair) document.body.classList.add('clair');
 const cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 60);
 scene.add(cam);
 
