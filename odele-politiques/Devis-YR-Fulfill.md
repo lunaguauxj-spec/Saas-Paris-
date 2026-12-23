@@ -27,3 +27,7 @@ Apolline (lot croco rouge), Romane (sac boîte), Bérénice (portefeuille long),
 Ne jamais citer de grande maison. Coque : seulement iPhone 13 à 16 (sans 16 Plus), 15 Plus, 17 Pro, 17 Pro Max (liste Jenny). Clémence : « Kaki » renommé « Taupe ».
 
 Photos : Héloïse, Suzanne, Lise (rouge, noir, rose, blanc), Eugénie (6 coloris, mises en scène), Clémence (marron, taupe), Apolline rouge en première photo. Manquent : Lou (logo de marque sur la photo), Joséphine (photos trop petites), Lise vert et fuchsia, Clémence noir, café, ébène, blanc.
+
+## 23/12 : thème modèle
+
+Thème « ODELE — modèle nouveaux articles » (204054364504), non publié. Accueil : 5 panneaux couleur (Héloïse gris bleu, Suzanne cognac, Clémence taupe, Apolline rouge, Lise rose), détourés odele-detoure-<nom>-<coloris>.png. Tant qu un article est en brouillon, le panneau affiche apercu_titre / apercu_prix. Publication seulement sur « oui » explicite, après activation des articles.
