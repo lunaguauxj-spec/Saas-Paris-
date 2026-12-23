@@ -31,3 +31,8 @@ Photos : Héloïse, Suzanne, Lise (rouge, noir, rose, blanc), Eugénie (6 colori
 ## 23/12 : thème modèle
 
 Thème « ODELE — modèle nouveaux articles » (204054364504), non publié. Accueil : 5 panneaux couleur (Héloïse gris bleu, Suzanne cognac, Clémence taupe, Apolline rouge, Lise rose), détourés odele-detoure-<nom>-<coloris>.png. Tant qu un article est en brouillon, le panneau affiche apercu_titre / apercu_prix. Publication seulement sur « oui » explicite, après activation des articles.
+
+## 23/12 (2) : noms inventés (remplacent les prénoms)
+
+Orvane (lot croco rouge), Vélis (sac boîte), Lunève (portefeuille long), Brève (petit portefeuille), Ormée (coque), Aimane (porte-cartes magnétique), Soirelle (pochette matelassée), Clavelle (petit sac à fermoir), Hivéa (sac daim ligne 7), Journelle (besace daim), Feuillet (porte-cartes croco), Missive (pochette enveloppe), Ambrelle (sac à rabat ligne 12).
+Thème modèle : Ambrelle retirée de l'accueil (bandoulière coupée sur la photo fournisseur) ; besace sans bandoulière amovible (odele-detoure-besace-*.png) ; tuiles « Nos univers » sans coloris épuisés.
