@@ -20,3 +20,10 @@ Non créés : ligne 2 (porte-cartes magnétique, exclu par la propriétaire), li
 ## 23/12 : lot croco en rouge seulement
 
 Ligne 4 = le lot sac croco + portefeuille déjà en boutique (brouillon en double supprimé). Seul le rouge reste disponible : Noir et Marron passés en épuisé (stock 0, vente refusée), description mise à jour. Dans les vidéos TikTok, ne plus montrer ni citer le noir ou le marron du lot.
+
+## 23/12 : noms des articles (style maison)
+
+Apolline (lot croco rouge), Romane (sac boîte), Bérénice (portefeuille long), Rosalie (petit portefeuille), Céleste (coque), Lison (porte-cartes magnétique), Lou (pochette matelassée), Joséphine (petit sac à fermoir), Héloïse (sac daim ligne 7), Suzanne (besace daim), Lise (porte-cartes croco), Eugénie (pochette enveloppe), Clémence (sac à rabat ligne 12).
+Ne jamais citer de grande maison. Coque : seulement iPhone 13 à 16 (sans 16 Plus), 15 Plus, 17 Pro, 17 Pro Max (liste Jenny). Clémence : « Kaki » renommé « Taupe ».
+
+Photos : Héloïse, Suzanne, Lise (rouge, noir, rose, blanc), Eugénie (6 coloris, mises en scène), Clémence (marron, taupe), Apolline rouge en première photo. Manquent : Lou (logo de marque sur la photo), Joséphine (photos trop petites), Lise vert et fuchsia, Clémence noir, café, ébène, blanc.
