@@ -1,11 +1,10 @@
 # Devis YR Fulfill (Jenny) : nouveaux articles en brouillon (23/12/2026)
 
 Coût = prix « 1 pc to FR » + 5,00 € de frais par pièce. Marge = prix TTC ÷ 1,2 − coût − frais de paiement (3 % + 0,30 €), avant publicité.
-Les 8 fiches sont en **brouillon** sur Shopify (tag `nouveaute-yr`, SKU `YR-Lxx-COLORIS` = ligne du devis). Rien n'est visible en boutique.
+Les 7 fiches sont en **brouillon** sur Shopify (tag `nouveaute-yr`, SKU `YR-Lxx-COLORIS` = ligne du devis). Rien n'est visible en boutique.
 
 | Ligne | Article (nom orienté besoin) | Coloris | Coût | Prix | Marge |
 |---|---|---|---|---|---|
-| 4 | Sac effet croco verni – du bureau au dîner sans se changer | Rouge | 36,14 € | 69,90 € | 19,71 € |
 | 5 | Pochette matelassée à dragonne – les mains libres en soirée | Bleu, Rose (stock limité, pas de réassort) | 12,31 € | 32,90 € | 13,82 € |
 | 6 | Petit sac d'épaule à fermoir – l'essentiel sans s'encombrer | Blanc, Lilas, Noir, Caramel | 17,89 € | 39,90 € | 13,86 € |
 | 7 | Sac à main effet daim – le sac chaleureux de vos tenues d'hiver | Chocolat, Gris bleu | 28,18 € | 59,90 € | 19,64 € |
@@ -17,3 +16,7 @@ Les 8 fiches sont en **brouillon** sur Shopify (tag `nouveaute-yr`, SKU `YR-Lxx-
 Non créés : ligne 2 (porte-cartes magnétique, exclu par la propriétaire), ligne 1 (= petit portefeuille déjà en boutique), ligne 3 (= coque déjà en boutique).
 
 À faire avant mise en ligne : photos HD (les vignettes du PDF font ~130 px), détourés pour le thème « ODELE — modèle nouveaux articles » (copie non publiée du thème actuel), matière exacte des lignes 6, 7, 8 (« suede » : écrit « effet daim »).
+
+## 23/12 : lot croco en rouge seulement
+
+Ligne 4 = le lot sac croco + portefeuille déjà en boutique (brouillon en double supprimé). Seul le rouge reste disponible : Noir et Marron passés en épuisé (stock 0, vente refusée), description mise à jour. Dans les vidéos TikTok, ne plus montrer ni citer le noir ou le marron du lot.

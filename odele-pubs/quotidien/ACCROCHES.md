@@ -73,3 +73,7 @@ arrêter un homme) et tu lui parles naturellement, comme à quelqu'un en face de
 - Une seule histoire 3D par vidéo : les plans face caméra s'alternent avec des plans photo ou produit, jamais avec une autre histoire 3D.
 - Elle interpelle et explique, sans jamais témoigner (pas de « moi je l'utilise depuis… ») : c'est un personnage généré, et la vidéo est marquée contenu IA.
 - Rendu lent : environ 13 min pour 19 s de vidéo.
+
+## Lot croco : rouge seulement (depuis le 23/12)
+
+Le noir et le marron du lot sac + portefeuille ne sont plus disponibles. Ne plus les montrer ni les citer : uniquement le rouge.
