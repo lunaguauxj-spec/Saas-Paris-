@@ -46,7 +46,38 @@ def fond(teinte=None):
 FONDS = {}
 
 
+DECOR = None          # dict : img (float32 agrandie), zoom, dy, ombre
+DECOR_CAM = [0.0, 1.0]  # décalage x (px) et zoom de la caméra sur le décor (parallaxe)
+
+
+def charge_decor(spec):
+    global DECOR
+    d = spec.get('decor')
+    if not d:
+        return
+    im = Image.open(d['img']).convert('RGB')
+    z = d.get('zoom', 1.0) * 1.12                 # marge pour la parallaxe
+    im = im.resize((int(W * z), int(H * z)), Image.LANCZOS)
+    a = np.array(im).astype(np.float32)
+    a = cv2.GaussianBlur(a, (0, 0), d.get('flou', 7))      # profondeur de champ
+    DECOR = {'img': a, 'dy': d.get('dy', 0), 'lum': d.get('lum', 1.0)}
+
+
+def fond_decor():
+    a = DECOR['img']; hh, ww = a.shape[:2]
+    dx, z = DECOR_CAM
+    s = z
+    M = np.array([[s, 0, (W - ww * s) / 2 + dx], [0, s, (H - hh * s) / 2 + DECOR['dy']]], np.float32)
+    bg = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT) * DECOR['lum']
+    y = np.arange(H)[:, None, None]
+    haut = np.clip(1 - y / 330.0, 0, 1) * 0.55             # assombrit le haut pour le logo
+    bas = np.clip((y - 1330) / 260.0, 0, 1) * 0.80          # et le bas pour le texte
+    return bg * (1 - haut - bas) + np.array([18, 15, 13], np.float32) * (haut + bas)
+
+
 def fond_c(teinte):
+    if DECOR is not None:
+        return fond_decor()
     k = tuple(teinte) if teinte is not None else None
     if k not in FONDS:
         FONDS[k] = fond(teinte)
@@ -58,6 +89,16 @@ def charge(p):
     s = PROD_W / max(im.width, im.height * 1.05)
     im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
     a = np.array(im).astype(np.float32)
+    al = a[:, :, 3]
+    al = cv2.erode(al, np.ones((3, 3), np.uint8), iterations=1)
+    al = cv2.GaussianBlur(al, (0, 0), 0.8)
+    # couleur du bord : on reprend celle de l'intérieur pour supprimer le liseré clair du fond d'origine
+    solide = (a[:, :, 3] > 250).astype(np.float32)
+    inter = cv2.dilate(a[:, :, :3] * solide[:, :, None], np.ones((5, 5), np.uint8))
+    cnt = cv2.dilate(solide, np.ones((5, 5), np.uint8))[:, :, None]
+    bord = (al > 0) & (a[:, :, 3] <= 250)
+    a[:, :, :3] = np.where(bord[:, :, None] & (cnt > 0), inter, a[:, :, :3])
+    a[:, :, 3] = al
     return a
 
 
@@ -79,6 +120,8 @@ def projette(img, yaw, pitch, scale, cx, base_y):
 
 
 A_PLAT = False
+REFLET_DECOR = False
+TXT_CLAIR = False
 
 
 def pose(bg, img, yaw=0, pitch=0, scale=1.0, cx=W / 2, base_y=SOL_Y, lum=1.0, reflet=True, balayage=None):
@@ -92,8 +135,12 @@ def pose(bg, img, yaw=0, pitch=0, scale=1.0, cx=W / 2, base_y=SOL_Y, lum=1.0, re
     om = np.zeros((H, W), np.float32)
     cv2.ellipse(om, (int((l + r) / 2), int(base_y)), (int((r - l) * 0.46), int(18 + 10 * scale)), 0, 0, 360, 1, -1)
     om = cv2.GaussianBlur(om, (0, 0), 22)[:, :, None]
-    bg = bg * (1 - 0.30 * om)
-    if reflet:
+    oc = np.zeros((H, W), np.float32)
+    cv2.ellipse(oc, (int((l + r) / 2), int(base_y) - 2), (int((r - l) * 0.40), 6), 0, 0, 360, 1, -1)
+    oc = cv2.GaussianBlur(oc, (0, 0), 5)[:, :, None]
+    fort = 0.45 if DECOR is not None else 0.30
+    bg = bg * (1 - fort * om) * (1 - 0.55 * oc)
+    if reflet and (DECOR is None or REFLET_DECOR):
         fl = lay[::-1].copy()
         sh = int(2 * base_y - H)
         fl = np.roll(fl, sh, axis=0)
@@ -135,9 +182,10 @@ def texte(F, kicker, l1, l2, alpha, dy=0):
     if alpha > 0:
         tx = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d2 = ImageDraw.Draw(tx)
         y0 = 1450 + dy
-        centre(d2, y0, kicker, F['kick'], GRIS + (255,), track=8)
-        centre(d2, y0 + 70, l1, F['titre'], ENCRE + (255,))
-        centre(d2, y0 + 182, l2, F['ital'], ENCRE + (255,))
+        c1, c2 = ((246, 240, 230), (205, 195, 182)) if TXT_CLAIR else (ENCRE, GRIS)
+        centre(d2, y0, kicker, F['kick'], c2 + (255,), track=8)
+        centre(d2, y0 + 70, l1, F['titre'], c1 + (255,))
+        centre(d2, y0 + 182, l2, F['ital'], c1 + (255,))
         tx.putalpha(tx.split()[3].point(lambda v: int(v * alpha)))
         t.alpha_composite(tx)
     return np.array(t).astype(np.float32)
@@ -169,8 +217,11 @@ def camera(fr, z, fx, fy):
 
 class Rendu:
     def __init__(self, spec):
-        global A_PLAT
+        global A_PLAT, REFLET_DECOR, TXT_CLAIR
         A_PLAT = spec.get('a_plat', False)
+        charge_decor(spec)
+        REFLET_DECOR = spec.get('decor', {}).get('reflet', False)
+        TXT_CLAIR = DECOR is not None
         self.F = polices(spec['fonts'])
         self.plans = spec['plans']
         for p in self.plans:
@@ -184,7 +235,7 @@ class Rendu:
         self.fin = ecran_fin(self.F, spec.get('fin', ''))
         self.cache_txt = {}
         lg = Image.new('RGBA', (W, H), (0, 0, 0, 0)); dr = ImageDraw.Draw(lg)
-        centre(dr, 120, 'ODELE', self.F['logo'], ENCRE + (255,), track=11)
+        centre(dr, 120, 'ODELE', self.F['logo'], ((246, 240, 230) if TXT_CLAIR else ENCRE) + (255,), track=11)
         dr.line(((W / 2 - 40, 186), (W / 2 + 40, 186)), fill=(170, 160, 150, 255), width=1)
         self.logo = np.array(lg).astype(np.float32)
 
@@ -196,6 +247,8 @@ class Rendu:
 
     def plan(self, i, t):
         p = self.plans[i]; d = self.d; k = t / d
+        DECOR_CAM[0] = [-60, 40, -30, 50, 0][i % 5] * (1 - 2 * k) * -1
+        DECOR_CAM[1] = 1.0 + 0.04 * k
         a_txt = ease((t - 0.3) / 0.45)
         ty = p['type']
         if ty == 'entree':
@@ -211,7 +264,7 @@ class Rendu:
             fy = SOL_Y - (1 - p.get('focus', [0.5, 0.5])[1]) * h * sc
             fr = camera(fr, 1 + (p.get('zoom', 1.9) - 1) * e, fx, fy)
             grad = np.clip((np.arange(H)[:, None, None] - 1380) / 140.0, 0, 1) * 0.88
-            fr = fr * (1 - grad) + CREME * grad          # bandeau crème sous le zoom pour le texte
+            fr = fr * (1 - grad) + (np.array([18, 15, 13], np.float32) if DECOR is not None else CREME) * grad          # bandeau crème sous le zoom pour le texte
         elif ty == 'carrousel':
             its = p['items']; n = len(its)
             pos = ease(k * 1.08) * (n - 1)               # position continue dans la liste
@@ -221,7 +274,8 @@ class Rendu:
             t0 = np.array(its[j0]['teinte'], np.float32); t1 = np.array(its[j1]['teinte'], np.float32)
             bg = fond_c(None) * (1 - 0.0)
             tint = t0 + (t1 - t0) * fr_t
-            bg = bg * 0.84 + (tint * 0.22 + CREME * 0.78) * 0.16
+            if DECOR is None:
+                bg = bg * 0.84 + (tint * 0.22 + CREME * 0.78) * 0.16
             ordre = sorted(range(n), key=lambda j: -abs(j - pos))
             for j in ordre:
                 dd = j - pos
@@ -242,8 +296,13 @@ class Rendu:
             hh, ww = ph.shape[:2]; s = max(W / ww, H / hh) * z
             M = np.array([[s, 0, (W - ww * s) / 2 + 40 * (1 - 2 * k)], [0, s, (H - hh * s) / 2]], np.float32)
             fr = cv2.warpAffine(ph, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
-            grad = np.clip((np.arange(H)[:, None, None] - 1250) / 300.0, 0, 1) * 0.92
-            fr = fr * (1 - grad) + CREME * grad
+            yy = np.arange(H)[:, None, None]
+            if DECOR is not None:
+                g = np.clip(1 - yy / 330.0, 0, 1) * 0.55 + np.clip((yy - 1330) / 260.0, 0, 1) * 0.80
+                fr = fr * (1 - g) + np.array([18, 15, 13], np.float32) * g
+            else:
+                grad = np.clip((yy - 1250) / 300.0, 0, 1) * 0.92
+                fr = fr * (1 - grad) + CREME * grad
         return sur(fr, self.txt(p['kicker'], p['l1'], p['l2'], a_txt))
 
     def frame(self, t):
