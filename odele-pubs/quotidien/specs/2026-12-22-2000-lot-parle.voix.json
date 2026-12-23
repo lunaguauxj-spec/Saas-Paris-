@@ -1,0 +1,119 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Tu commences un nouveau job en janvier ? Écoute-moi 👂",
+ "jaune": [
+  "janvier",
+  "assorti",
+  "croco",
+  "rouge",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Toi qui commences un nouveau job en janvier, écoute-moi.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "parle-r",
+     "plan": "bureau:Elizabeth",
+     "logo": false
+    }
+   ]
+  },
+  {
+   "dit": "Le premier jour, on remarque tout. Même ton sac.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "parle-r",
+     "plan": "bureau:Elizabeth"
+    }
+   ]
+  },
+  {
+   "dit": "Le lot Odèle : un sac effet croco et son portefeuille assorti.",
+   "ecrit": "Le lot ODELE : un sac effet croco et son portefeuille assorti.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-05",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ]
+  },
+  {
+   "dit": "Et dedans, de la place pour ta journée.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/lot-croco/fourn-01",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Noir, marron ou rouge.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "croco-noir",
+     "pal": "noir",
+     "anim": "monte",
+     "w": 560
+    },
+    {
+     "type": "produit",
+     "img": "croco-marron",
+     "pal": "marron",
+     "anim": "monte",
+     "w": 560
+    },
+    {
+     "type": "produit",
+     "img": "croco-rouge",
+     "pal": "rouge",
+     "anim": "monte",
+     "w": 560
+    }
+   ]
+  },
+  {
+   "dit": "Franchement, tu commences du bon pied.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "parle-r",
+     "plan": "bureau:Elizabeth"
+    }
+   ]
+  },
+  {
+   "dit": "Le lot Odèle, cent trente-cinq euros quatre-vingt-dix-sept. Lien en bio !",
+   "ecrit": "Le lot ODELE, 135,97 €. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "decor": "bureau",
+     "imgs": [
+      "croco-noir",
+      "pochette-croco-noir"
+     ],
+     "pal": "noir",
+     "w": 520,
+     "nom": "Le sac effet croco + portefeuille assorti",
+     "prix": "135,97 €",
+     "chips": [
+      "3 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ]
+  }
+ ]
+}

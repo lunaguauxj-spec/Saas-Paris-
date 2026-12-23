@@ -1,0 +1,103 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Toi qui paies tout avec ton téléphone… écoute 📱",
+ "jaune": [
+  "téléphone",
+  "batterie",
+  "carte",
+  "bandoulière",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Hé, toi qui paies tout avec ton téléphone, écoute-moi deux secondes.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "parle-r",
+     "plan": "rue",
+     "logo": false
+    }
+   ]
+  },
+  {
+   "dit": "Le jour où il n'a plus de batterie, tu fais comment ?",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "parle-r",
+     "plan": "marche"
+    }
+   ]
+  },
+  {
+   "dit": "Avec la coque portefeuille Odèle, ta carte est rangée au dos.",
+   "ecrit": "Avec la coque portefeuille ODELE, ta carte est rangée au dos.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/coque/fourn-06",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ]
+  },
+  {
+   "dit": "Et tu la portes en bandoulière.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/coque/fourn-10",
+     "anim": "monte",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Franchement, c'est le petit truc qui change tout.",
+   "plans": [
+    {
+     "type": "3d",
+     "histoire": "parle-r",
+     "plan": "rue"
+    }
+   ]
+  },
+  {
+   "dit": "Cinq coloris, et la livraison est offerte.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/coque/01",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "La coque Odèle, vingt-huit euros quatre-vingt-dix-huit. Lien en bio !",
+   "ecrit": "La coque ODELE, 28,98 €. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "coque-rose",
+      "coque-bordeaux"
+     ],
+     "pal": "rose",
+     "w": 440,
+     "nom": "La coque portefeuille à bandoulière",
+     "prix": "28,98 €",
+     "chips": [
+      "5 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ]
+  }
+ ]
+}

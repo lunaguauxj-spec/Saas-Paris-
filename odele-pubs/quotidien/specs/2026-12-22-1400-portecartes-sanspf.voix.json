@@ -1,0 +1,110 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Les gars qui sortent sans portefeuille, vous êtes où ? 🙋‍♂️",
+ "jaune": [
+  "portefeuille",
+  "aimant",
+  "cartes",
+  "camel",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Les gars qui sortent sans portefeuille, vous êtes où ?",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/03",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Le porte-cartes Odèle se fixe par aimant au dos du téléphone.",
+   "ecrit": "Le porte-cartes ODELE se fixe par aimant au dos du téléphone.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/01",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ]
+  },
+  {
+   "dit": "Tes cartes essentielles, et c'est tout.",
+   "plans": [
+    {
+     "type": "scene",
+     "decor": "rue-paris",
+     "img": "card-camel",
+     "anim": "approche",
+     "legende": "haut"
+    }
+   ]
+  },
+  {
+   "dit": "Pour iPhone 12 et plus récents.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/porte-cartes/02",
+     "anim": "gauche",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Noir, camel ou jaune.",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "card-noir",
+     "pal": "noir",
+     "anim": "monte",
+     "w": 620
+    },
+    {
+     "type": "produit",
+     "img": "card-camel",
+     "pal": "camel",
+     "anim": "monte",
+     "w": 620
+    },
+    {
+     "type": "produit",
+     "img": "card-jaune",
+     "pal": "jaune",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Le porte-cartes Odèle, vingt-trois euros quatre-vingt-quatorze. Lien en bio !",
+   "ecrit": "Le porte-cartes ODELE, 23,94 €. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "card-noir",
+      "card-jaune"
+     ],
+     "pal": "noir",
+     "w": 440,
+     "nom": "Le porte-cartes magnétique",
+     "prix": "23,94 €",
+     "chips": [
+      "3 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ]
+  }
+ ]
+}

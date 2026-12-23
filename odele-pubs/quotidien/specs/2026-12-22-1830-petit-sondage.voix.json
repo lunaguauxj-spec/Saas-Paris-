@@ -1,0 +1,122 @@
+{
+ "voix": "fr_FR-siwis-medium",
+ "vitesse": 0.92,
+ "tenue_fin": 1.4,
+ "accroche": "Gris éléphant, blanc, orange ou noir : tu prends lequel ? 👇",
+ "jaune": [
+  "lequel",
+  "gris",
+  "blanc",
+  "orange",
+  "noir",
+  "commentaire",
+  "bio",
+  "odele"
+ ],
+ "segments": [
+  {
+   "dit": "Petit sondage : tu prends lequel ?",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-07",
+     "anim": "zoom",
+     "couvre": true
+    }
+   ]
+  },
+  {
+   "dit": "Gris éléphant ?",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "small-gris",
+     "pal": "gris",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Blanc ?",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "small-blanc",
+     "pal": "blanc",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Orange ?",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "small-orange",
+     "pal": "orange",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Ou noir ?",
+   "plans": [
+    {
+     "type": "produit",
+     "img": "small-noir",
+     "pal": "noir",
+     "anim": "monte",
+     "w": 620
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille Odèle : cartes, billets, monnaie, et un fermoir qui tient bien.",
+   "ecrit": "Le petit portefeuille ODELE : cartes, billets, monnaie, et un fermoir qui tient bien.",
+   "plans": [
+    {
+     "type": "photo",
+     "src": "photos/petit-portefeuille/fourn-02",
+     "anim": "recul",
+     "couvre": true,
+     "marque": true
+    }
+   ]
+  },
+  {
+   "dit": "Dis-moi en commentaire !",
+   "plans": [
+    {
+     "type": "carte",
+     "fond": "#F26B1D",
+     "texte": "TON CHOIX<br>EN COMMENTAIRE 👇",
+     "taille": 120
+    }
+   ]
+  },
+  {
+   "dit": "Le petit portefeuille Odèle, trente-deux euros quatre-vingt-dix. Lien en bio !",
+   "ecrit": "Le petit portefeuille ODELE, 32,90 €. Lien en bio !",
+   "plans": [
+    {
+     "type": "fin",
+     "imgs": [
+      "small-orange",
+      "small-gris"
+     ],
+     "pal": "orange",
+     "w": 460,
+     "nom": "Le petit portefeuille",
+     "prix": "32,90 €",
+     "chips": [
+      "4 coloris",
+      "Livraison offerte"
+     ]
+    }
+   ]
+  }
+ ]
+}
