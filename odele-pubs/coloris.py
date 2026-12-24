@@ -2,10 +2,11 @@
 passage au coloris suivant par un cercle qui s'ouvre, fin sur tous les coloris côte à côte.
 Usage : python3 coloris.py spec.json sortie.mp4 [planche.jpg]
 spec = {"nom": "Hivéa", "sous": "sac à main effet daim", "larg": 760, "items": [{"cut": "...png", "nom": "gris bleu"}, ...]}"""
-import sys, json, math, subprocess
+import sys, json, math, subprocess, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-W, H, FPS = 1080, 1350, 30
+W, H, FPS = 1080, int(os.environ.get('ODELE_H', 1350)), 30
+B = 0 if H <= 1350 else 360; T = 0 if H <= 1350 else 130   # marges hautes/basses du format TikTok 9:16
 S = '/tmp/claude-0/s/721190021835/scratchpad/vid/'
 FB, FBI, FI = S + 'BodoniModa-normal-400.ttf', S + 'BodoniModa-italic-400.ttf', S + 'Inter-normal-400.ttf'
 CREME, ENCRE, GRIS = (241, 236, 228), (34, 26, 20), (110, 92, 78)
@@ -46,12 +47,20 @@ F_LOGO = ImageFont.truetype(FB, 30); F_CAP = ImageFont.truetype(FI, 26); F_T = I
 mot = spec['nom'].upper(); tg = 300
 while ImageFont.truetype(FB, tg).getlength(mot) > W * 0.9: tg -= 10
 GEANT = ImageFont.truetype(FB, tg)
+GEANTS = {}
+def geant(m):                                            # mot géant propre à un article (« mot » dans la spec), sinon le nom
+    if m == mot: return GEANT
+    if m not in GEANTS:
+        g = 300
+        while ImageFont.truetype(FB, g).getlength(m) > W * 0.9: g -= 10
+        GEANTS[m] = ImageFont.truetype(FB, g)
+    return GEANTS[m]
 LARG = spec.get('larg', 760); HMAX = spec.get('haut', 820)
-def logo(im): return texte(im, 'ODELE', (W / 2, 80), F_LOGO, ENCRE, track=12)
+def logo(im): return texte(im, 'ODELE', (W / 2, 80 + T), F_LOGO, ENCRE, track=12)
 def scene(i, t):
     it = items[i]; sens = -1 if i % 2 == 0 else 1
     im = Image.new('RGB', (W, H), it['fond'])
-    im = texte(im, mot, (W / 2 + sens * (60 - 40 * t), H * 0.43), GEANT, tuple(int(c * 0.9) for c in it['fond']))
+    m = it.get('mot', mot).upper(); im = texte(im, m, (W / 2 + sens * (60 - 40 * t), H * 0.43), geant(m), tuple(int(c * 0.9) for c in it['fond']))
     haut = 10 + 10 * math.sin(t * 1.6 + i)
     z = it.get('zoom', 1.0); cx, cy = W / 2, H * 0.52
     if z > 1:                                            # plan rapproché sur un détail (mêmes pixels, plus grand)
@@ -62,9 +71,9 @@ def scene(i, t):
         im = poser(im, it, cx, cy, LARG * (1 + 0.03 * ease(t / 3)), HMAX, haut=haut)
     if it.get('zoom', 1) > 1:                            # pastille crème sous la légende pour rester lisible sur l'article
         tw = sum(F_CAP.getlength(ch) + 6 for ch in it['nom'].upper()) + 56
-        c = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(c).rounded_rectangle((W / 2 - tw / 2, H - 178, W / 2 + tw / 2, H - 122), 28, fill=CREME + (235,))
+        c = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(c).rounded_rectangle((W / 2 - tw / 2, H - B - 178, W / 2 + tw / 2, H - B - 122), 28, fill=CREME + (235,))
         im = Image.alpha_composite(im.convert('RGBA'), c).convert('RGB')
-    im = texte(im, it['nom'].upper(), (W / 2, H - 150), F_CAP, ENCRE, track=6)
+    im = texte(im, it['nom'].upper(), (W / 2, H - B - 150), F_CAP, ENCRE, track=6)
     return logo(im)
 SEG, TR, FIN = 3.4, 1.0, 2.6
 DUR = SEG * N + FIN
@@ -94,8 +103,8 @@ def frame(t):
             if j == cols - 1: cx = W / 2 + (cx_f - W / 2) * k; larg = LARG + (lf - LARG) * k; hm = HMAX + (HMAX * lf / LARG - HMAX) * k
             else: cx = cx_f; larg = lf; hm = HMAX * lf / LARG
             im = poser(im, it, cx, H * 0.48, larg, hm, a=(1 if j == cols - 1 else k))
-    im = texte(im, spec['nom'], (W / 2, H - 235), F_T, ENCRE, a=k)
-    im = texte(im, spec['sous'], (W / 2, H - 165), F_TI, GRIS, a=k)
+    im = texte(im, spec['nom'], (W / 2, H - B - 235), F_T, ENCRE, a=k)
+    im = texte(im, spec['sous'], (W / 2, H - B - 165), F_TI, GRIS, a=k)
     return logo(im)
 if len(sys.argv) > 3:
     ts = [DUR * (i + 0.5) / 8 for i in range(8)]; tw, th = 216, 270; sh = Image.new('RGB', (tw * 8, th))
