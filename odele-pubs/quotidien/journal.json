@@ -578,6 +578,42 @@
    "buffer_id": "6b28fbfe5a04c29f7db6ee5e",
    "statut": "programmé le 21/12 ; prix, stocks et offres revérifiés le 21/12, inchangés ; accroche style « dans la rue » (référence n° 3)",
    "spec": "quotidien/specs/2026-12-21-2130-petit-blanc.voix.json"
+  },
+  {
+   "date": "2026-12-25",
+   "note": "programmées dans la nuit (styles des réfs : motion design, coloris)",
+   "posts": [
+    {
+     "h": "12:30",
+     "fichier": "25-12_12h30_collection_motion.mp4",
+     "buffer": "6b2db7482b0a8710749bb33a"
+    },
+    {
+     "h": "14:00",
+     "fichier": "25-12_14h00_breve_coloris.mp4",
+     "buffer": "6b2db74a2b0a8710749bb33d"
+    },
+    {
+     "h": "16:00",
+     "fichier": "25-12_16h00_orvane_coloris.mp4",
+     "buffer": "6b2db74d20526577bb227769"
+    },
+    {
+     "h": "18:30",
+     "fichier": "25-12_18h30_feuillet_motion.mp4",
+     "buffer": "6b2db74f9150bd720a09fec3"
+    },
+    {
+     "h": "20:00",
+     "fichier": "25-12_20h00_hivea_coloris.mp4",
+     "buffer": "6b2db7519150bd720a09fece"
+    },
+    {
+     "h": "21:30",
+     "fichier": "25-12_21h30_journelle_motion.mp4",
+     "buffer": "6b2db7539150bd720a09fed4"
+    }
+   ]
   }
  ]
 }

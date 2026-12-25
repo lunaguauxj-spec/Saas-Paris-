@@ -62,11 +62,22 @@ PIECES = [('Hivéa', 'Sac à main effet daim', '69,90 €', [('gris bleu', (104,
           ('Orvane', 'Sac croco & portefeuille', '99,90 €', [('rouge', (176, 18, 24), 'orvane-marbre')])]
 TOUS = [c for p in PIECES for c in p[3]]                        # les 12 coloris réellement en vente
 IMGS = [c[2] for c in TOUS if c[2]]
+import os
+SOLO = int(os.environ['SOLO']) if os.environ.get('SOLO') else None          # pub d'une seule pièce (index dans PIECES)
+MOTS = {'Hivéa': ('sac.', 'le'), 'Journelle': ('besace.', 'la'), 'Feuillet': ('porte-cartes.', 'le'), 'Orvane': ('ensemble.', 'le')}
+ART = 'la'
+if SOLO is not None:
+    TOUS = PIECES[SOLO][3]; IMGS = [c[2] for c in TOUS if c[2]]; ART = MOTS[PIECES[SOLO][0]][1]
+NC = str(len(TOUS))
 
 T = [0, 2.2, 4.8, 7.2, 13.4, 15.4, 18.6]                         # débuts des scènes, fin
 DUR = T[-1]
 def scene_pieces(img, t):
     k = ease(t / 0.4) * (1 - ease((t - 1.9) / 0.3))
+    if SOLO is not None:
+        texte(img, '1', (W / 2, 470), F(FBI, 250), ROUGE, k); texte(img, MOTS[PIECES[SOLO][0]][0], (W / 2, 640), F(FB, 66), ENC, k)
+        a = back((t - 0.25) / 0.5) * (1 - ease((t - 1.9) / 0.3)); s_ = max(a, 0.01)
+        poser(img, IMGS[0], W / 2, 1150, 640 * s_, 520 * s_, a=min(1, a)); return
     texte(img, '4', (W / 2, 470), F(FBI, 250), ROUGE, k); texte(img, 'pièces.', (W / 2, 640), F(FB, 66), ENC, k)
     pos = [(310, 1010, 'heloise-grisbleu', 'HIVÉA'), (770, 1010, 'suzanne-cognac', 'JOURNELLE'), (310, 1390, 'lise-rouge', 'FEUILLET'), (770, 1390, 'orvane-marbre', 'ORVANE')]
     for j, (x, y, kk, nom) in enumerate(pos):
@@ -75,7 +86,7 @@ def scene_pieces(img, t):
         texte(img, nom, (x, y + 185), F(FI, 24), GRIS, min(1, a) * k, track=6)
 def scene_coloris(img, t):
     k = ease(t / 0.35) * (1 - ease((t - 2.35) / 0.25))
-    texte(img, '12', (W / 2, 470), F(FBI, 250), ROUGE, k); texte(img, 'coloris.', (W / 2, 640), F(FB, 66), ENC, k)
+    texte(img, NC, (W / 2, 470), F(FBI, 250), ROUGE, k); texte(img, 'coloris.', (W / 2, 640), F(FB, 66), ENC, k)
     n = len(TOUS); cx, cy, R = W / 2, 1150, 330
     for j, (nom, col, _) in enumerate(TOUS):
         a = back((t - 0.2 - 0.09 * j) / 0.35) * (1 - ease((t - 2.35) / 0.25)); ang = -math.pi / 2 + 2 * math.pi * j / n
@@ -95,10 +106,10 @@ def scene_mur(img, t):
     v = Image.new('RGBA', img.size, CREME + (0,)); vd = ImageDraw.Draw(v)
     carte(img, (190, 760, 890, 1180), a=k * back((t - 0.25) / 0.5) if t > 0.25 else 0)
     ka = ease((t - 0.4) / 0.4) * (1 - ease((t - 2.15) / 0.25))
-    texte(img, '12', (W / 2, 880), F(FBI, 170), ROUGE, ka)
+    texte(img, NC, (W / 2, 880), F(FBI, 170), ROUGE, ka)
     texte(img, "façons d'avoir", (W / 2, 1020), F(FB, 54), ENC, ka)
-    f1, f2 = F(FB, 54), F(FBI, 54); w1 = f1.getlength('la '); w2 = f2.getlength('vôtre.'); x = W / 2 - (w1 + w2) / 2
-    texte(img, 'la ', (x, 1090), f1, ENC, ka, 'lm'); texte(img, 'vôtre.', (x + w1, 1090), f2, ROUGE, ka, 'lm')
+    f1, f2 = F(FB, 54), F(FBI, 54); w1 = f1.getlength(ART + ' '); w2 = f2.getlength('vôtre.'); x = W / 2 - (w1 + w2) / 2
+    texte(img, ART + ' ', (x, 1090), f1, ENC, ka, 'lm'); texte(img, 'vôtre.', (x + w1, 1090), f2, ROUGE, ka, 'lm')
 def fiche(img, t, piece, coul, tap=0.0, ajoute=0.0, a=1.0, titre_t=('', '')):
     nom, typ, prix, cols = PIECES[piece]; c = cols[coul]
     titre(img, titre_t[0], titre_t[1], 420, a)
@@ -125,6 +136,13 @@ def fiche(img, t, piece, coul, tap=0.0, ajoute=0.0, a=1.0, titre_t=('', '')):
         d.ellipse((W / 2 - r, 1470 - r, W / 2 + r, 1470 + r), outline=(255, 255, 255, al), width=5)
 def scene_fiche(img, t):
     a = ease(t / 0.3) * (1 - ease((t - 5.95) / 0.25))
+    if SOLO is not None:
+        ok = [j for j, c in enumerate(PIECES[SOLO][3]) if c[2]]
+        if t < 4.2:
+            coul = ok[min(int(t / (4.2 / len(ok))), len(ok) - 1)]; fiche(img, t, SOLO, coul, a=a, titre_t=('Choisissez', 'la couleur.'))
+        else:
+            lt = t - 4.6; fiche(img, t, SOLO, ok[0], tap=ease(lt / 0.5) if lt > 0 else 0, ajoute=ease((lt - 0.15) / 0.3), a=a, titre_t=('Ajoutez', 'au panier.'))
+        return
     if t < 2.2:                                                   # choisissez la pièce
         piece = min(int(t / 0.7), 3); fiche(img, t, piece, 0, a=a, titre_t=('Choisissez', 'la pièce.'))
     elif t < 4.2:                                                 # puis la couleur (Journelle)
@@ -152,7 +170,7 @@ def scene_fin(img, t):
     texte(img, 'dès 3 articles', (W / 2, 860), F(FB, 60), ENC, ease((t - 0.4) / 0.4))
     texte(img, '−5 % dès 2 articles · sans code', (W / 2, 950), F(FI, 30), GRIS, ease((t - 0.6) / 0.4))
     texte(img, 'odelemaroquinerie.com', (W / 2, 1140), F(FBI, 54), ENC, ease((t - 0.9) / 0.4))
-    texte(img, '4 PIÈCES  ·  12 COLORIS  ·  LIVRAISON OFFERTE', (W / 2, 1220), F(FI, 24), GRIS, ease((t - 1.1) / 0.4), track=5)
+    texte(img, ('4 PIÈCES' if SOLO is None else PIECES[SOLO][0].upper() + ' · ' + PIECES[SOLO][2]) + '  ·  ' + NC + ' COLORIS  ·  LIVRAISON OFFERTE', (W / 2, 1220), F(FI, 24), GRIS, ease((t - 1.1) / 0.4), track=5)
 SCENES = [scene_pieces, scene_coloris, scene_mur, scene_fiche, scene_livre, scene_fin]
 def frame(t):
     img = Image.new('RGBA', (W, H), CREME + (255,))
