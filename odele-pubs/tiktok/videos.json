@@ -1,0 +1,23 @@
+[
+{"f":"1-orvane","jour":"2026-12-26","bg":"#F4D7D3","ink":"#7A1915","s":[
+ ["orv1","Il y a un cadeau dans le cadeau.",1.7],["orv3","Son portefeuille assorti.",1.3],["orv2","Trois compartiments.",1.3],["orv1","Les deux pour 99,90 €.",2.2,"fin","Orvane, sac effet croco"]],
+ "t":"Un sac, et son portefeuille assorti avec ❤️ Orvane, effet croco rouge. Lien en bio #sacrouge #sacamain #effetcroco #maroquinerie"},
+{"f":"2-breve","jour":"2026-12-27","bg":"#FBE0C9","ink":"#7C3A10","s":[
+ ["bre1","Ta pochette ne ferme plus ?",1.7],["bre1","Prends plus petit.",1.2,"zoom"],["bre2","Cartes, billets, monnaie.",1.3],["bre3","Trois volets.",1.1],["bre1","Brève, 32,90 €.",2,"fin","Petit portefeuille en simili-cuir"]],
+ "t":"Le portefeuille qui laisse ta petite pochette se fermer 👀 Orange, noir ou gris éléphant ? Lien en bio #petitportefeuille #portefeuillefemme #petitsac #maroquinerie"},
+{"f":"3-journelle","jour":"2026-12-28","bg":"#EEDCC6","ink":"#5A2A12","s":[
+ ["besace-daim-cognac","Tu gardes laquelle ?",1.4],["besace-daim-cognac","1. Cognac",1,"zoom"],["besace-daim-noir","2. Noir",1],["besace-daim-chocolat","3. Chocolat",1],["besace-daim-cognac","Dis-moi ton numéro.",2.2,"fin","Journelle, besace effet daim, 49,90 €"]],
+ "t":"1, 2 ou 3 ? Réponds en commentaire 🤎 Journelle, la besace souple effet daim. Lien en bio #besace #effetdaim #sacfemme #maroquinerie"},
+{"f":"4-feuillet","jour":"2026-12-29","bg":"#F4D7D3","ink":"#7A1915","s":[
+ ["lise-rouge","Choisis sans réfléchir.",1.4],["lise-noir","Noir",0.8],["lise-rose","Rose",0.8],["lise-blanc","Blanc",0.8],["lise-rouge","Rouge",0.8,"zoom"],["lise-rouge","Alors, lequel ?",2,"fin","Feuillet, porte-cartes fin, 29,90 €"]],
+ "t":"Le premier qui t'a plu, c'est le bon 😌 Dis-le en commentaire. Feuillet, porte-cartes fin effet croco. Lien en bio #portecartes #effetcroco #petitcadeau #maroquinerie"},
+{"f":"5-hivea","jour":"2026-12-30","bg":"#DCE4EC","ink":"#1F3350","s":[
+ ["sac-daim-gris-bleu","Gris bleu ou chocolat ?",1.6],["sac-daim-chocolat","Chocolat",1.1],["sac-daim-gris-bleu","Gris bleu",1.1,"zoom"],["sac-daim-chocolat","À la main ou en bandoulière.",1.3,"zoom"],["sac-daim-gris-bleu","Tu n’en gardes qu’un.",2.1,"fin","Hivéa, sac effet daim, 69,90 €"]],
+ "t":"Tu n'en gardes qu'un : gris bleu ou chocolat ? 🤎 Hivéa, sac à main effet daim. Lien en bio #sacamain #effetdaim #sacfemme #maroquinerie"},
+{"f":"6-ormee","jour":"2026-12-31","bg":"#F5DBE3","ink":"#7E2A4A","s":[
+ ["orm3","Ce soir, garde les mains libres.",1.8],["orm3","Ta carte est dans la poche.",1.3,"zoom"],["orm6","Et tu la portes en bandoulière.",1.5],["orm3","Ormée, 28,98 €.",2.1,"fin","Coque iPhone 13, 14 et 15 Plus"]],
+ "t":"Ce soir : ton téléphone, ta carte, et rien dans les mains 🥂 Ormée, la coque à bandoulière. Vérifie ton modèle d'iPhone sur la fiche. Lien en bio #coqueiphone #coquebandouliere #nouvelan #soiree"},
+{"f":"7-trio-2027","jour":"2027-01-01","bg":"#F4F0EA","ink":"#1A1410","s":[
+ ["orv1","Un seul sac pour 2027.",1.5],["orv1","1. Orvane",1,"zoom"],["besace-daim-cognac","2. Journelle",1],["sac-daim-gris-bleu","3. Hivéa",1],["orv1","Tu choisis lequel ?",2.2,"fin","Livraison suivie offerte en France"]],
+ "t":"Bonne année ✨ Un seul sac pour 2027 : 1, 2 ou 3 ? Réponds en commentaire. Lien en bio #bonneannee #2027 #sacamain #maroquinerie"}
+]
