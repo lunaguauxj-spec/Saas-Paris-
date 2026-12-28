@@ -4,7 +4,7 @@ const FPS=30,L=12.73,mode=process.argv[2];
 const b64=(f,m)=>`data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
 const im=Object.fromEntries(fs.readdirSync('img').map(f=>[f.slice(0,-4),b64('img/'+f,'image/png')]));
 const S=[ // début, fond, encre, textes [t, titre, ligne, accroche?], objets
- {t:0,bg:'#F6BFC0',ink:'#6E0F16',tx:[[0,'« Il vient d’où, ton sac ? »','',1],[1.27,'Orvane','Avec son portefeuille assorti, 99,90 €']]},
+ {t:0,bg:'#F6BFC0',ink:'#6E0F16',tx:[[0,'« Il vient d’où, ton sac ? »','',1],[1.27,'Orvane','Avec son portefeuille assorti, 69,90 €']]},
  {t:2.81,bg:'#AFC6DE',ink:'#17304F',tx:[[2.81,'Hivéa','Sac à main effet daim, 69,90 €']]},
  {t:4.34,bg:'#F3B173',ink:'#5A230B',tx:[[4.34,'Journelle','Besace souple effet daim, 49,90 €']]},
  {t:5.88,bg:'#F2D879',ink:'#3F2F08',tx:[[5.88,'Brève','Petit portefeuille, 32,90 €']]},
