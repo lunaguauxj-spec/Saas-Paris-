@@ -8,6 +8,6 @@ Vidéos 1080 × 1920 de 6 à 7 secondes, faites avec les vraies photos produits 
 
 `marque/marque.cjs` anime les six produits détourés sur la musique (117 bpm) : `node marque.cjs planche` ou `node marque.cjs video`.
 
-## Un sac, huit mondes
+## Un sac, huit styles
 
-`mondes/mondes.cjs` : le décor de Paris change de style, le sac reste la vraie photo détourée. `node mondes.cjs planche` ou `node mondes.cjs video`.
+`mondes/` : le sac et le décor de Paris changent de style (briques, pâte à modeler, manga, néon, papier, pixel, broderie, vitrail). Les transformations sont calculées depuis la vraie photo (`sacs.js`), qui revient intacte à la fin. `node mondes.cjs planche` ou `node mondes.cjs video`. `three.min.js` : three.js r150, licence MIT.
