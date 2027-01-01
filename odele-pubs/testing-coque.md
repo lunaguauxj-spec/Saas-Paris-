@@ -1,13 +1,19 @@
 # Testing 1 : coque portefeuille Ormée (27 vidéos)
 
-État : **matrice à valider**, aucune vidéo produite, aucune campagne créée.
+État : matrice validée le 1er janvier 2027, aucune campagne créée.
+
+Produire les 27 vidéos (1080×1920, 12 s, muettes) dans `out/testing-coque/` : `node testing-coque.cjs videos`.
+Planche de contrôle avec les zones TikTok : `node testing-coque.cjs planche <dossier> guides`.
+Hooks, corps et fin sont rendus séparément (`testing-coque.html`) : dans un angle, seul le hook change.
+`img/coq-*.webp` : coques redressées depuis les photos de la boutique ; `-poche` est la couche poche.
+
 Boutique vérifiée le 1er janvier 2027. Structure : skill `testing-pub-27`.
 
 ## Cadre commun
 - Prix 28,98 €, livraison suivie offerte, −5 % dès 2 articles, −10 % dès 3.
 - Modèles avec stock : iPhone 13, 13 Pro, 13 Pro Max, 14, 14 Plus, 14 Pro, 14 Pro Max.
 - Coloris montrés : bordeaux, noir, rose (en stock sur tous ces modèles). Violet et vert : iPhone 13 seulement.
-- **Fin identique pour les 27** : « La coque portefeuille Ormée · 28,98 € · Livraison offerte · Pour iPhone 13 et 14 ».
+- **Fin identique pour les 27** : « La coque portefeuille Ormée · 28,98 € · Livraison offerte · Pour iPhone 13 et 14 (sauf mini) ».
 - Durée visée : hook 3 s, corps 6 s, fin 3 s. Tout est faisable en animation avec les photos détourées.
 - Ne pas dire : « cuir », « express », « coque offerte », un nombre de cartes, un avis client.
 
