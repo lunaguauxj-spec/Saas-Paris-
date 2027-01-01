@@ -5,7 +5,11 @@
 Produire les 27 vidéos (1080×1920, 12 s, muettes) dans `out/testing-coque/` : `node testing-coque.cjs videos`.
 Planche de contrôle avec les zones TikTok : `node testing-coque.cjs planche <dossier> guides`.
 Hooks, corps et fin sont rendus séparément (`testing-coque.html`) : dans un angle, seul le hook change.
-`img/coq-*.webp` : coques redressées depuis les photos de la boutique ; `-poche` est la couche poche.
+
+La coque est un modèle 3D (`3d/coque3d.py`, paquet Python `bpy`) : dos projeté depuis les photos de la boutique,
+tranches, face avant et cordon modélisés. Avant le premier rendu vidéo : `PY=<python avec bpy> bash 3d/toutes.sh`
+(environ 40 min, images dans `3d/seq/`, non versionnées). Chaque corps = 3,7 s de démonstration + 2 plans de caméra.
+L'intérieur de la poche n'est pas modélisé : aucune photo ne le montre.
 
 Boutique vérifiée le 1er janvier 2027. Structure : skill `testing-pub-27`.
 
