@@ -41,7 +41,7 @@ const FPS = 30, DIR = __dirname, W = 4;
       fs.writeFileSync(list, [h, h.slice(0, -3), 'FIN'].flatMap(s => fs.readdirSync(path.join(F, s)).sort().map(f => `file '${path.join(F, s, f)}'\nduration ${1 / FPS}`)).join('\n'));
       const out = path.join(O, `COQUE_${h}.mp4`);
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo',
-        '-vf', 'fps=30,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+        '-vf', 'fps=30,scale=in_range=pc:in_color_matrix=bt601:out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
         '-c:v', 'libx264', '-profile:v', 'high', '-crf', '18', '-preset', 'medium', '-c:a', 'aac', '-t', '12', '-movflags', '+faststart', out]);
       console.log(out);
     }
