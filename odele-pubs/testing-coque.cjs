@@ -17,7 +17,7 @@ const FPS = 30, DIR = __dirname, W = 4;
     return p;
   };
   const p0 = await open('FIN'), L = await p0.evaluate(() => window.LISTE); await p0.close();
-  const segs = [...L.hooks, ...L.corps, 'FIN'];
+  const segs = [...L.hooks, ...L.corps, 'FIN'].filter(s => !process.env.SEGS || new RegExp(process.env.SEGS).test(s)); // SEGS=motif pour n'en faire que certains
   const pool = async (list, fn) => { const q = [...list]; await Promise.all(Array.from({ length: W }, async () => { while (q.length) await fn(q.shift()); })); };
   if (mode === 'planche') {
     fs.mkdirSync(dir, { recursive: true });
